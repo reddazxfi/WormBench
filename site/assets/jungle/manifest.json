@@ -1,0 +1,324 @@
+{
+  "objects": [
+    {
+      "name": "floor1",
+      "file": "objects/floor1.png",
+      "w": 292,
+      "h": 228,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor2",
+      "file": "objects/floor2.png",
+      "w": 112,
+      "h": 90,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor3",
+      "file": "objects/floor3.png",
+      "w": 68,
+      "h": 57,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor4",
+      "file": "objects/floor4.png",
+      "w": 48,
+      "h": 52,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor5",
+      "file": "objects/floor5.png",
+      "w": 272,
+      "h": 221,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor6",
+      "file": "objects/floor6.png",
+      "w": 256,
+      "h": 214,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor7",
+      "file": "objects/floor7.png",
+      "w": 48,
+      "h": 39,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor8",
+      "file": "objects/floor8.png",
+      "w": 92,
+      "h": 112,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor9",
+      "file": "objects/floor9.png",
+      "w": 84,
+      "h": 76,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor10",
+      "file": "objects/floor10.png",
+      "w": 148,
+      "h": 114,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "roof1",
+      "file": "objects/roof1.png",
+      "w": 148,
+      "h": 152,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "roof2",
+      "file": "objects/roof2.png",
+      "w": 40,
+      "h": 49,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "roof3",
+      "file": "objects/roof3.png",
+      "w": 80,
+      "h": 117,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "roof4",
+      "file": "objects/roof4.png",
+      "w": 108,
+      "h": 173,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "roof5",
+      "file": "objects/roof5.png",
+      "w": 128,
+      "h": 170,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "roof6",
+      "file": "objects/roof6.png",
+      "w": 144,
+      "h": 120,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "roof7",
+      "file": "objects/roof7.png",
+      "w": 88,
+      "h": 191,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "left1",
+      "file": "objects/left1.png",
+      "w": 128,
+      "h": 141,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "right1",
+      "file": "objects/right1.png",
+      "w": 116,
+      "h": 86,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "right2",
+      "file": "objects/right2.png",
+      "w": 184,
+      "h": 141,
+      "inf": [
+        10,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "clouds": {
+    "cloudl": {
+      "file": "cloudl.png",
+      "fw": 143,
+      "fh": 72,
+      "frames": 20,
+      "cols": 5,
+      "flags": 3
+    },
+    "cloudm": {
+      "file": "cloudm.png",
+      "fw": 121,
+      "fh": 47,
+      "frames": 20,
+      "cols": 5,
+      "flags": 3
+    },
+    "clouds": {
+      "file": "clouds.png",
+      "fw": 51,
+      "fh": 31,
+      "frames": 20,
+      "cols": 5,
+      "flags": 3
+    }
+  },
+  "debris": {
+    "cellW": 60,
+    "cellH": 60,
+    "frameCount": 128,
+    "fps": 0,
+    "flags": 1,
+    "cols": 16,
+    "rows": 8
+  },
+  "backdrop": {
+    "w": 640,
+    "h": 160,
+    "frames": 1
+  }
+}

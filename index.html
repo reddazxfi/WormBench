@@ -4,9 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WormBench</title>
-  <meta http-equiv="refresh" content="0; url=docs.html" />
-  <link rel="canonical" href="https://edlud.github.io/WormBench/docs.html" />
-  <script>location.replace('docs.html' + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url=site/index.html" />
+  <link rel="canonical" href="https://edlud.github.io/WormBench/site/" />
+  <script>
+    (function () {
+      var h = location.hash || '';
+      var isDocHash = /^#(overview|modding-guide|weapon-records|enums|contexts|(toml|profile|lua|sec|fn|class|member|enum|table)-)/.test(h);
+      location.replace((isDocHash ? 'docs.html' : 'site/index.html') + h);
+    })();
+  </script>
   <style>
     body { margin: 0; padding: 48px 16px; background: #eef1f4; color: #1a2330; font: 16px/1.5 system-ui, sans-serif; }
     a { color: #0b6e6a; }
@@ -14,6 +20,6 @@
   </style>
 </head>
 <body>
-  <p>The WormBench Lua reference is at <a href="docs.html">docs.html</a>. Downloads and install steps are on <a href="https://github.com/EdLud/WormBench">GitHub</a>.</p>
+  <p>The WormBench website is at <a href="site/index.html">site/index.html</a>, and the Lua reference is at <a href="docs.html">docs.html</a>. Downloads and install steps are on <a href="https://github.com/EdLud/WormBench">GitHub</a>.</p>
 </body>
 </html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WormBench - Play Worms Armageddon with Mods!</title>
+  <meta name="description" content="A mod loader and Lua API to make and play Worms Armageddon 3.8.1 mods, custom weapons, add-ons, and profiles.">
+  <meta property="og:title" content="WormBench - Play Worms Armageddon with Mods!">
+  <meta property="og:description" content="A mod loader and Lua API to make and play Worms Armageddon 3.8.1 mods.">
+  <meta property="og:image" content="assets/logo.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-i18n-page="home">
+  <div id="page-wrap">
+    <!-- Background world layers: WA Jungle sky + volcano backdrop above, destroyed soil ground below -->
+    <div id="sky-layer" aria-hidden="true">
+      <div id="backdrop-horizon"></div>
+    </div>
+    <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+    <!-- HERO SECTION (tModLoader-inspired full-bleed lander) -->
+    <section id="hero">
+      <header id="hero-top">
+        <a href="#hero" class="logo-link" aria-label="WormBench Home">
+          <img class="wb-logo" src="assets/logo.png" alt="WormBench" width="380" height="96">
+        </a>
+
+        <nav id="hero-nav" aria-label="Main navigation">
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list" aria-label="Toggle navigation">
+            <span class="nav-bar"></span>
+            <span class="nav-bar"></span>
+            <span class="nav-bar"></span>
+          </button>
+          <ul id="nav-list" class="nav-list">
+            <li class="nav-item"><a class="nav-link active" href="index.html" data-i18n="nav.home">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="getting-started.html" data-i18n="nav.gs">Getting Started</a></li>
+            <li class="nav-item"><a class="nav-link nav-soon" href="#mods" data-soon="Mods browser tab is coming soon!" data-i18n="nav.mods" data-i18n-attr="data-soon:nav.soon_mods">Mods</a></li>
+            <li class="nav-item"><a class="nav-link" href="weapon-editor.html" data-i18n="nav.we">Weapon Editor</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.wiki">Worms2d Wiki</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" data-i18n="nav.docs">Documentation</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a></li>
+            <li class="nav-item nav-lang-item">
+              <select class="nav-lang-select" data-site-lang-select aria-label="Language" data-i18n-attr="aria-label:nav.lang_label">
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="pt-BR">PT-BR</option>
+                <option value="ru">RU</option>
+              </select>
+            </li>
+          </ul>
+        </nav>
+      </header>
+
+      <!-- Featured Video encased in WA Jungle terrain -->
+      <div id="hero-middle">
+        <div id="video-stage">
+          <canvas id="terrain-canvas" aria-hidden="true"></canvas>
+          <div id="video-frame">
+            <div class="video-ratio">
+              <div id="yt-facade" class="yt-facade" role="button" tabindex="0" aria-label="Play WormBench featured video">
+                <img
+                  id="yt-thumb"
+                  src="https://i.ytimg.com/vi/fKUrheaRgA8/hqdefault.jpg"
+                  alt="WormBench Featured Video"
+                  class="yt-thumb"
+                >
+                <div class="yt-overlay">
+                  <span class="yt-play-btn" aria-hidden="true">
+                    <svg viewBox="0 0 68 48" width="68" height="48">
+                      <path class="yt-play-bg" d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z"/>
+                      <path d="M 45,24 27,14 27,34" fill="#ffffff"/>
+                    </svg>
+                  </span>
+                  <span class="yt-watch-label" data-i18n="home.watch">Watch WormBench in Action</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Bottom Stats Strip (tModLoader-style) -->
+      <div id="hero-bottom">
+        <div class="container" id="hero-details">
+          <p id="slogan" data-i18n-html="home.slogan">A mod loader &amp; Lua API to make and play Worms Armageddon mods</p>
+
+          <div class="stats-row">
+            <div class="stat-col">
+              <p class="p-bot" data-i18n="home.stat.os">Operating systems</p>
+              <div class="p-icons">
+                <svg class="os-icon" viewBox="0 0 24 24" width="26" height="26" role="img" aria-label="Windows 7+">
+                  <title>Windows 7 SP1+</title>
+                  <path fill="#ffffff" d="M2 3.6l8.9-1.2v8.6H2V3.6zm9.9-1.4L22 .8v10.2h-10.1V2.2zM2 12.1h8.9v8.7L2 19.6v-7.5zm9.9 0H22v10.3l-10.1-1.4v-8.9z"/>
+                </svg>
+                <img class="os-icon" src="assets/icons/steam.png" alt="SteamOS (Linux)" title="SteamOS (Linux)" width="26" height="26">
+                <img class="os-icon os-icon-wine" src="assets/icons/wine.svg" alt="Wine (macOS &amp; Linux)" title="macOS &amp; Linux via Wine / CrossOver" width="20" height="30">
+                <img class="os-icon" src="assets/icons/winlator.svg" alt="Winlator (Android)" title="Android via Winlator" width="26" height="26">
+              </div>
+            </div>
+
+            <div class="stat-col with-borders">
+              <p class="p-bot" data-i18n="home.stat.wa">W:A Version</p>
+              <p class="p-top">3.8.1</p>
+            </div>
+
+            <div class="stat-col with-borders">
+              <p class="p-bot" data-i18n="home.stat.mods">Mods</p>
+              <p class="p-top">40+</p>
+            </div>
+
+            <div class="stat-col stat-col-cta">
+              <a class="cta-link" href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer">
+                <span class="reserve-button" data-i18n="home.cta">Download now</span>
+              </a>
+            </div>
+          </div>
+
+          <div id="hero-arrow-row">
+            <a href="#footer-section" class="arrow-button" aria-label="Scroll to community links">
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                <path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNDERGROUND FOOTER (tModLoader vertical timeline style, on WA destroyed soil) -->
+    <div id="footer-section" class="footer-basic">
+      <footer>
+        <div class="footer-line footer-line-top"></div>
+
+        <div class="footer-node">
+          <a href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" class="footer-node-link">
+            <img src="assets/favicon.png" alt="" class="footer-node-icon" width="46" height="46">
+            <span class="footer-node-text" data-i18n="footer.wiki_node">Explore the Worms2D Wiki</span>
+          </a>
+        </div>
+
+        <div class="footer-line footer-line-short"></div>
+
+        <div class="footer-node">
+          <a href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" class="footer-node-link">
+            <span class="footer-node-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26">
+                <path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2zM9 7h7M9 11h7M9 15h4"/>
+              </svg>
+            </span>
+            <span class="footer-node-text" data-i18n="footer.docs_node">Read the Lua API Documentation</span>
+          </a>
+        </div>
+
+        <div class="footer-line footer-line-bottom"></div>
+
+        <div class="footer-cta-wrap">
+          <a href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" class="reserve-button footer-cta-btn" data-i18n="footer.cta">
+            Get WormBench Now on GitHub
+          </a>
+        </div>
+
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="getting-started.html" data-i18n="nav.gs">Getting Started</a></li>
+          <li><a href="weapon-editor.html" data-i18n="nav.we">Weapon Editor</a></li>
+          <li><a href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.wiki">Worms2d Wiki</a></li>
+          <li><a href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" data-i18n="nav.docs">Documentation</a></li>
+          <li><a href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a></li>
+          <li><a href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Releases</a></li>
+        </ul>
+        <p class="copyright" data-i18n-html="footer.copyright">WormBench Contributors &bull; Requires Worms Armageddon 3.8.1 (Windows 7+, Wine, Winlator)</p>
+        <p class="disclaimer" data-i18n-html="footer.disclaimer">
+          WormBench is an independent, unofficial community project and is not affiliated with, endorsed by, or associated with Team17 Digital Ltd.
+          Worms&trade; and Worms Armageddon&trade; are trademarks of Team17 Digital Ltd.
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Custom WA Worm Scrollbar -->
+  <div id="worm-scrollbar" aria-hidden="true">
+    <div id="worm-thumb">
+      <div class="worm-head"></div>
+      <div class="worm-body"></div>
+      <div class="worm-tail"></div>
+    </div>
+  </div>
+
+  <!-- Lightweight toast for placeholder tabs -->
+  <div id="soon-toast" role="status" aria-live="polite"></div>
+
+  <script src="scene.js"></script>
+  <script src="i18n.js"></script>
+</body>
+</html>

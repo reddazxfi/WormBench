@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weapon Editor - WormBench Sol Tutorial</title>
+  <meta name="description" content="Beginner-friendly step-by-step guide to WormBench Sol Weapon Studio: tour the screen, test weapons live on the 50 Hz stage, build your first custom weapon, add art and FX, and export a ready-to-play mod.">
+  <meta property="og:title" content="Weapon Editor - WormBench Sol Tutorial">
+  <meta property="og:description" content="Build custom Worms Armageddon weapons visually with WormBench Sol, zero coding required.">
+  <meta property="og:image" content="assets/logo.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-guide" data-i18n-page="we">
+  <div id="page-wrap">
+    <!-- Background world layers: WA Jungle sky + volcano backdrop above, destroyed soil ground below -->
+    <div id="sky-layer" aria-hidden="true">
+      <div id="backdrop-horizon"></div>
+    </div>
+    <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+    <!-- ABOVE GROUND: Header + Simple 3-Step Overview + Quick Jump + Good to Know -->
+    <section id="sky-anchor" class="guide-hero">
+      <header id="hero-top">
+        <a href="index.html" class="logo-link" aria-label="WormBench Home">
+          <img class="wb-logo" src="assets/logo.png" alt="WormBench" width="380" height="96">
+        </a>
+
+        <nav id="hero-nav" aria-label="Main navigation">
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list" aria-label="Toggle navigation">
+            <span class="nav-bar"></span>
+            <span class="nav-bar"></span>
+            <span class="nav-bar"></span>
+          </button>
+          <ul id="nav-list" class="nav-list">
+            <li class="nav-item"><a class="nav-link" href="index.html" data-i18n="nav.home">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="getting-started.html" data-i18n="nav.gs">Getting Started</a></li>
+            <li class="nav-item"><a class="nav-link nav-soon" href="#mods" data-soon="Mods browser tab is coming soon!" data-i18n="nav.mods" data-i18n-attr="data-soon:nav.soon_mods">Mods</a></li>
+            <li class="nav-item"><a class="nav-link active" href="weapon-editor.html" aria-current="page" data-i18n="nav.we">Weapon Editor</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.wiki">Wiki</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" data-i18n="nav.docs">Documentation</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a></li>
+            <li class="nav-item nav-lang-item">
+              <select class="nav-lang-select" data-site-lang-select aria-label="Language" data-i18n-attr="aria-label:nav.lang_label">
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="pt-BR">PT-BR</option>
+                <option value="ru">RU</option>
+              </select>
+            </li>
+          </ul>
+        </nav>
+      </header>
+
+      <div class="guide-container">
+        <div class="guide-intro">
+          <h1 class="guide-title" data-i18n="we.title">Weapon Editor Guide</h1>
+          <p class="guide-subtitle" data-i18n-html="we.subtitle">
+            Meet <strong>WormBench Sol</strong>: build custom Worms Armageddon weapons visually in three easy steps, with a live 50 Hz test range and zero coding required.
+          </p>
+        </div>
+
+        <!-- Simple 3-Step Summary -->
+        <div class="install-steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h2 class="step-heading" data-i18n-html="we.card1.h">Pick a Base &amp; Tweak It</h2>
+            <p class="step-text" data-i18n-html="we.card1.p">
+              Start from a familiar weapon (like a Grenade or Bazooka), give it a name, and adjust damage, fuse, bounce, or cluster bits with simple sliders.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h2 class="step-heading" data-i18n-html="we.card2.h">Test Live on Stage</h2>
+            <p class="step-text" data-i18n-html="we.card2.p">
+              Drag on the center stage to aim and press <strong>Space</strong> to fire right inside the studio. Pause or step one frame (20 ms) at a time to check every bounce and spark.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h2 class="step-heading" data-i18n-html="we.card3.h">Export &amp; Drop into Mods</h2>
+            <p class="step-text" data-i18n-html="we.card3.p">
+              Click <strong>Export Mod (.zip)</strong> at the bottom, unzip into <code>WormBench/Mods/</code>, and turn it on inside the WormBench Modloader.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick-Jump Table of Contents -->
+        <nav class="guide-toc" aria-label="Tutorial Sections">
+          <span class="guide-toc-label" data-i18n="we.toc.label">Jump to:</span>
+          <a class="guide-toc-link" href="#tour" data-i18n="we.toc.1">1. Screen Tour</a>
+          <a class="guide-toc-link" href="#stage" data-i18n="we.toc.2">2. Live Stage</a>
+          <a class="guide-toc-link" href="#first-weapon" data-i18n="we.toc.3">3. First Weapon</a>
+          <a class="guide-toc-link" href="#physics" data-i18n="we.toc.4">4. Physics &amp; Blasts</a>
+          <a class="guide-toc-link" href="#art-audio" data-i18n="we.toc.5">5. Art &amp; Sounds</a>
+          <a class="guide-toc-link" href="#fx-libs" data-i18n="we.toc.6">6. FX Libraries</a>
+          <a class="guide-toc-link" href="#packs" data-i18n="we.toc.7">7. Special &amp; Packs</a>
+          <a class="guide-toc-link" href="#export" data-i18n="we.toc.8">8. Export &amp; Play</a>
+          <a class="guide-toc-link" href="#shortcuts" data-i18n="we.toc.9">9. Shortcuts</a>
+        </nav>
+
+        <!-- Friendly Beginner Reassurances -->
+        <div class="caveats-box">
+          <h2 class="caveats-title" data-i18n="we.cav.title">Good to Know Before You Start</h2>
+          <div class="caveats-grid">
+            <div class="caveat-item">
+              <span class="caveat-tag" data-i18n="we.cav.1.tag">Zero Coding</span>
+              <p data-i18n-html="we.cav.1.p">WormBench Sol writes the Lua scripts, <code>mod.toml</code> manifest, and profile files for you behind the scenes automatically. (Advanced creators can still inspect or edit Lua anytime.)</p>
+            </div>
+            <div class="caveat-item">
+              <span class="caveat-tag" data-i18n="we.cav.2.tag">100% Local</span>
+              <p data-i18n-html="we.cav.2.p">Nothing is uploaded to any server. Your sprites, custom <code>.wav</code> sounds, and exported weapon mods stay right on your own computer.</p>
+            </div>
+            <div class="caveat-item">
+              <span class="caveat-tag" data-i18n="we.cav.3.tag">Safe to Experiment</span>
+              <p data-i18n-html="we.cav.3.p">You cannot break your game: every mod exports into its own separate folder inside <code>WormBench/Mods/</code> and can be toggled on or off anytime in the Modloader.</p>
+            </div>
+            <div class="caveat-item">
+              <span class="caveat-tag" data-i18n-html="we.cav.4.tag">Import &amp; Remix</span>
+              <p data-i18n-html="we.cav.4.p">Already have classic Project X <code>.wep</code> files, <code>.pxl</code> sprite libraries, or another WormBench mod? Open them from the bottom bar to inspect or remix them.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-scroll-cue">
+          <a href="#editor-walkthrough" class="arrow-button" aria-label="Scroll to Weapon Editor walkthrough">
+            <span class="scroll-cue-label" data-i18n="we.scroll">Step-by-Step Walkthrough</span>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNDERGROUND: Step-by-Step Weapon Editor Walkthrough -->
+    <main id="editor-walkthrough" class="guide-underground">
+      <div class="guide-container">
+        <div class="ug-header">
+          <h2 class="ug-title" data-i18n="we.ug.title">Making Your First Weapon</h2>
+          <p class="ug-lead" data-i18n="we.ug.lead">
+            Never modded a game before? No problem. Follow these eight short steps in order and you will go from an empty studio to firing your own custom creation in Worms Armageddon.
+          </p>
+        </div>
+
+        <!-- STEP 1: SCREEN TOUR -->
+        <article class="guide-section" id="tour">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s1.badge">Step 1</span>
+            <h3 class="section-title" data-i18n="we.s1.title">A 60-Second Tour of the Screen</h3>
+            <p class="section-desc" data-i18n-html="we.s1.desc">
+              WormBench Sol has just <strong>five areas</strong> to recognize. Think of it like a real workbench: your live test range sits right in the middle, and small floating toolboxes open around it whenever you need them.
+            </p>
+          </div>
+
+          <div class="mode-switcher" role="group" aria-label="Workspace theme preview">
+            <button type="button" class="mode-btn active" data-swap-target="sol-workspace-shot" data-swap-src="assets/screenshots/sol_01_workspace_dark.png" data-swap-alt="WormBench Sol full workspace overview in Dark Mode" data-i18n="gs.mode.dark">Dark Mode</button>
+            <button type="button" class="mode-btn" data-swap-target="sol-workspace-shot" data-swap-src="assets/screenshots/sol_01_workspace_light.png" data-swap-alt="WormBench Sol full workspace overview in Light Mode" data-i18n="gs.mode.light">Light Mode</button>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="sol-workspace-shot" src="assets/screenshots/sol_01_workspace_dark.png" alt="WormBench Sol full workspace overview in Dark Mode" width="1280" height="720">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="we.s1.p1"><strong>Top Bar:</strong> Shows your active weapon pill (click it to open Loadout), <strong>Quick-Find</strong> (<code>Ctrl+K</code>) to search any setting by typing its name, <strong>Pins</strong>, a Language picker, <strong>Help</strong>, and the Light/Dark theme toggle.</li>
+            <li data-i18n-html="we.s1.p2"><strong>Left Tool Rail:</strong> Your vertical toolbelt, grouped into <strong>Weapon</strong>, <strong>Record</strong>, <strong>FX</strong>, and <strong>Output</strong>. Clicking any icon opens a small floating window you can drag around without losing sight of the stage.</li>
+            <li data-i18n-html="we.s1.p3"><strong>Center Live Stage:</strong> Your real-time 50 Hz Worms test range. Every tweak you make shows up here right away.</li>
+            <li data-i18n-html="we.s1.p4"><strong>Right Sidebar (Bundle &amp; Weapons):</strong> Holds your mod folder name, author name, the list of weapons inside your pack, and the live <strong>Active Snapshot</strong> health card.</li>
+            <li data-i18n-html="we.s1.p5"><strong>Bottom Bar:</strong> Holds the big orange <strong>Export Mod (.zip)</strong> button, the importers (<strong>Read .wep</strong>, <strong>Read .pxl</strong>, <strong>Read Mods</strong>), and the <strong>Map / Theme</strong> stage backdrop switcher.</li>
+          </ul>
+        </article>
+
+        <!-- STEP 2: LIVE 50 HZ STAGE -->
+        <article class="guide-section" id="stage">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s2.badge">Step 2</span>
+            <h3 class="section-title" data-i18n="we.s2.title">Playing With the Live 50 Hz Stage</h3>
+            <p class="section-desc" data-i18n="we.s2.desc">
+              Before touching any sliders, fire the starting weapon on the center stage! It runs at Worms Armageddon's exact 50 ticks-per-second rhythm so you can see how your shot behaves before ever launching the game.
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="sol-stage-shot" src="assets/screenshots/sol_02_stage_controls.png" alt="WormBench Sol center live stage mid-fire with camera presets and playback HUD" width="942" height="644">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="we.s2.p1"><strong>Aim and fire:</strong> Left-drag anywhere on the stage to point your worm (or place the target crosshair for air strikes), then press <strong>Space</strong> or click the orange <strong>Fire</strong> button in the bottom HUD.</li>
+            <li data-i18n-html="we.s2.p2"><strong>Move worms around:</strong> Click and drag your shooter worm or the target worms across the ground to test close-up shots, high arcs, or bouncing off the <strong>Right Test Wall</strong>.</li>
+            <li data-i18n-html="we.s2.p3"><strong>Slow-motion inspection:</strong> Press <strong>P</strong> to pause mid-explosion, then click <strong>Step 1 tick (20 ms)</strong> or drag the frame scrubber to check every individual animation frame.</li>
+            <li data-i18n-html="we.s2.p4"><strong>Camera &amp; custom maps:</strong> Click <strong>Stage</strong>, <strong>Worm</strong>, <strong>Targets</strong>, <strong>Sky</strong>, or <strong>1:1</strong> at top-left to snap the view, scroll the mouse wheel to zoom, or <strong>Shift+Drag</strong> (or <strong>Right-Drag</strong>) to pan. You can even drag and drop a Worms Armageddon <code>level.dir</code> folder or PNG map straight onto the stage!</li>
+          </ul>
+        </article>
+
+        <!-- STEP 3: BUILD YOUR FIRST WEAPON -->
+        <article class="guide-section" id="first-weapon">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s3.badge">Step 3</span>
+            <h3 class="section-title" data-i18n="we.s3.title">Start Your First Custom Weapon</h3>
+            <p class="section-desc" data-i18n-html="we.s3.desc">
+              Let's build a real custom weapon together: a super-bouncy cluster grenade. Click <strong>Loadout</strong> at the top of the Left Tool Rail (or click your active weapon pill in the Top Bar).
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="sol-loadout-shot" src="assets/screenshots/sol_03_loadout.png" alt="Weapon Loadout floating window showing name, icon upload, base weapon donor, and fire type" width="1280" height="720">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="we.s3.p1"><strong>1. Name it:</strong> Type a fun name (like <em>Lemon Bomb</em>). Players will see this exact name when picking your weapon on the in-game panel.</li>
+            <li data-i18n-html="we.s3.p2"><strong>2. Pick a Base Weapon (Donor):</strong> Choose the stock Worms weapon that feels closest to your idea (like <strong>Grenade</strong>, <strong>Bazooka</strong>, <strong>Banana Bomb</strong>, <strong>Mine</strong>, or <strong>Air Strike</strong>). WormBench Sol copies its proven physics so you only adjust what you want to change.</li>
+            <li data-i18n-html="we.s3.p3"><strong>3. Add a Panel Icon (optional):</strong> Upload a small <code>32x32</code> PNG picture for the F1-F12 weapon panel. Leave it blank if you want a clean default icon for now.</li>
+            <li data-i18n-html="we.s3.p4"><strong>4. Set ammo &amp; slot:</strong> Choose starting ammo, turn delay, and which slot position your weapon prefers on the panel.</li>
+          </ul>
+        </article>
+
+        <!-- STEP 4: PHYSICS, ACTION & PAYLOAD -->
+        <article class="guide-section" id="physics">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s4.badge">Step 4</span>
+            <h3 class="section-title" data-i18n-html="we.s4.title">Tune Physics, Bounces &amp; Clusters</h3>
+            <p class="section-desc" data-i18n-html="we.s4.desc">
+              Look at the <strong>Record</strong> buttons on the Left Tool Rail: <strong>Physics</strong>, <strong>Action</strong>, and <strong>Payload</strong>. This is where a plain grenade turns into something unforgettable.
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="sol-physics-shot" src="assets/screenshots/sol_04_physics_payload.png" alt="Physics and Payload floating windows tuning blast radius, max damage, and cluster bits live on stage" width="1280" height="720">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="we.s4.p1"><strong>Physics:</strong> Adjust <strong>Max Damage</strong>, <strong>Blast Radius</strong> (crater size), <strong>Gravity</strong> (heavy vs. floaty), <strong>Wind</strong> pull, and <strong>Fuse</strong> timer.</li>
+            <li data-i18n-html="we.s4.p2"><strong>Action:</strong> Decide how the shot behaves in flight: plain impact, <strong>Bounce</strong> (crank bounce up for a rubber ball!), <strong>Homing</strong> toward a cursor target, <strong>Roam</strong> like a sheep, or <strong>Dig</strong> through terrain.</li>
+            <li data-i18n-html="we.s4.p3"><strong>Payload:</strong> Choose what pops out on detonation: a single clean blast, <strong>Clusters</strong> that split into mini-bombs, or <strong>Fire</strong> that splashes burning petrol embers.</li>
+            <li data-i18n-html="we.s4.p4"><strong>Test as you go:</strong> Press <strong>Space</strong> after every change to feel it immediately. If you open lots of windows and the screen gets crowded, click <strong>Cascade</strong> or <strong>Hide</strong> on the right end of the stage HUD.</li>
+          </ul>
+        </article>
+
+        <!-- STEP 5: ART & AUDIO -->
+        <article class="guide-section" id="art-audio">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s5.badge">Step 5</span>
+            <h3 class="section-title" data-i18n-html="we.s5.title">Add Custom Sprites, Worm Poses &amp; Sounds</h3>
+            <p class="section-desc" data-i18n-html="we.s5.desc">
+              Want your worm to hold a giant rubber duck and launch flying lemons with a squeaky sound? Open <strong>Hold</strong>, <strong>Flight</strong>, and <strong>Audio</strong> on the Left Tool Rail.
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="sol-art-shot" src="assets/screenshots/sol_05_hold_flight.png" alt="Hold and Flight sprite windows with an uploaded vertical PNG strip and 6 flight role tabs" width="1280" height="720">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="we.s5.p1"><strong>Hold (in the worm's hands):</strong> Upload how the weapon looks while your worm aims, charges, and fires. Fine-tune hand offset and rotation right next to the live worm preview.</li>
+            <li data-i18n-html="we.s5.p2"><strong>Flight (flying through the air):</strong> Upload vertical PNG strips for your <strong>Main</strong> shot, plus optional separate sprites for <strong>Home</strong> (homing), <strong>Bits</strong> (cluster fragments), <strong>HomeBit</strong>, <strong>Sheep</strong> (roaming), and <strong>Dig</strong>.</li>
+            <li data-i18n-html="we.s5.p3"><strong>The One Sprite Strip Rule:</strong> Worms sprite sheets stack frames vertically in one PNG (for example, 32 frames stacked top to bottom). Enter the frame count and WormBench Sol checks the height automatically, warning you right away if it does not divide evenly.</li>
+            <li data-i18n-html="we.s5.p4"><strong>Audio (Custom WAVs):</strong> Open <strong>Audio</strong> in the <strong>FX</strong> section to drop in standard <code>.wav</code> sound effects for firing, bouncing, charging, or exploding.</li>
+          </ul>
+        </article>
+
+        <!-- STEP 6: FX LIBRARIES & SEQUENCES -->
+        <article class="guide-section" id="fx-libs">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s6.badge">Step 6</span>
+            <h3 class="section-title" data-i18n="we.s6.title">Power Up With Built-In FX Libraries</h3>
+            <p class="section-desc" data-i18n-html="we.s6.desc">
+              Click <strong>Libs</strong> (Libraries) or <strong>Seq</strong> (Fire Sequential) in the <strong>FX</strong> group to bolt on glowing trails, custom explosions, particle emitters, or multi-shot volleys with a couple of clicks.
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="sol-fx-shot" src="assets/screenshots/sol_06_libraries_fx.png" alt="Libraries floating window with Ribbon Trail, Explosion FX, and Emitter previewing live on stage" width="1280" height="720">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="we.s6.p1"><strong>Ribbon Trail:</strong> Draws a smooth colored or textured comet ribbon behind missiles and cluster bits.</li>
+            <li data-i18n-html="we.s6.p2"><strong>Explosion FX:</strong> Replaces or layers the normal blast with custom animated burst rings, flashes, and shockwaves.</li>
+            <li data-i18n-html="we.s6.p3"><strong>Emitter:</strong> Attaches continuous sparks, smoke, electric arcs, or particles to your muzzle, flying rounds, or placed mines.</li>
+            <li data-i18n-html="we.s6.p4"><strong>Special Gameplay Modules:</strong> Stamp custom shapes into the map (<strong>Terrain Stamp</strong>), tunnel smoothly (<strong>Dig Land</strong>), ride your own projectile (<strong>Owner Ride</strong>), or toss live mines (<strong>Thrown Mine</strong>).</li>
+            <li data-i18n-html="we.s6.p5"><strong>Seq (Fire Sequential):</strong> Launch rapid-fire bursts, volleys, or timed waves from a single trigger press.</li>
+          </ul>
+        </article>
+
+        <!-- STEP 7: SPECIAL TYPES, PACKS & IMPORTING -->
+        <article class="guide-section" id="packs">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s7.badge">Step 7</span>
+            <h3 class="section-title" data-i18n-html="we.s7.title">Beams, Air Strikes &amp; Multi-Weapon Packs</h3>
+            <p class="section-desc" data-i18n="we.s7.desc">
+              Once you are comfortable with one weapon, you can branch into laser beams, air strikes, melee swings, or pack a whole arsenal into a single mod using the Right Sidebar.
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="sol-pack-shot" src="assets/screenshots/sol_07_bundle_sidebar.png" alt="Right Sidebar Bundle and Weapons panel showing multi-weapon pack list, icon, and Active Snapshot" width="282" height="762">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="we.s7.p1"><strong>Special Weapon Types:</strong> Changing the Fire Type in <strong>Loadout</strong> automatically reveals matching panels on the Left Rail: <strong>Beam / Pre-Buf / Impact</strong> for lasers, <strong>Strike</strong> for air strikes, <strong>Melee</strong> for swings, <strong>Firearm</strong> for guns, <strong>Flame</strong> for flamethrowers, and <strong>Meteor</strong> for Armageddon (plus <strong>Actor</strong> for custom walking helpers).</li>
+            <li data-i18n-html="we.s7.p2"><strong>Build a Weapon Pack:</strong> In the Right Sidebar (<strong>Bundle &amp; Weapons</strong>), set your Bundle ID, Author, Version, and Bundle Icon. Click <strong>Add</strong> or <strong>Duplicate</strong> to ship multiple weapons inside one single <code>.zip</code> mod.</li>
+            <li data-i18n-html="we.s7.p3"><strong>Import &amp; Study Existing Mods:</strong> Use the Bottom Bar to click <strong>Read .wep</strong> (classic Project X weapons), <strong>Read .pxl</strong> (sprite libraries), or <strong>Read Mods</strong> (installed WormBench bundles) to see how other creators built theirs.</li>
+          </ul>
+        </article>
+
+        <!-- STEP 8: EXPORT & PLAY -->
+        <article class="guide-section" id="export">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s8.badge">Step 8</span>
+            <h3 class="section-title" data-i18n-html="we.s8.title">Check, Export &amp; Play in Worms Armageddon</h3>
+            <p class="section-desc" data-i18n="we.s8.desc">
+              Ready to try your creation in a real match? Exporting takes one click, and installing into WormBench takes ten seconds.
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="sol-export-shot" src="assets/screenshots/sol_08_export_lua.png" alt="Lua and Bundle Export panel showing Clean check alongside the orange Export Mod zip button" width="1280" height="720">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="we.s8.p1"><strong>1. Check the health badge:</strong> Glance at <strong>Active Snapshot</strong> in the Right Sidebar (or open <strong>Lua</strong> on the left rail). When <strong>Lua Check</strong> says <strong>Clean</strong>, your mod has zero errors and is ready to go.</li>
+            <li data-i18n-html="we.s8.p2"><strong>2. Click Export Mod (.zip):</strong> Press the big orange <strong>Export Mod (.zip)</strong> button on the bottom-left bar. WormBench Sol packages your <code>mod.toml</code>, Lua code, profiles, sprites, and sounds into one zip file.</li>
+            <li data-i18n-html="we.s8.p3"><strong>3. Unzip into Mods:</strong> Extract the zip straight into your <code>WormBench/Mods/</code> folder so your mod's <code>mod.toml</code> sits inside <code>WormBench/Mods/&lt;your_mod&gt;/mod.toml</code>.</li>
+            <li data-i18n-html="we.s8.p4"><strong>4. Turn it on &amp; play:</strong> Open the <strong>WormBench Modloader</strong>, click <strong>Refresh</strong> on the <strong>Mods Config</strong> tab, drag your new weapon onto your <strong>Weapon Panel</strong>, and launch Worms Armageddon! Need a refresher on the Modloader? Visit <a class="guide-inline-link" href="getting-started.html">Getting Started</a>.</li>
+          </ul>
+        </article>
+
+        <!-- STEP 9: HANDY SHORTCUTS CHEAT SHEET -->
+        <article class="guide-section" id="shortcuts">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="we.s9.badge">Cheat Sheet</span>
+            <h3 class="section-title" data-i18n-html="we.s9.title">Handy Shortcuts &amp; Stage Controls</h3>
+            <p class="section-desc" data-i18n="we.s9.desc">
+              Every action has a clickable button on screen, so you never have to memorize these. Still, these few shortcuts make testing twice as fast.
+            </p>
+          </div>
+
+          <div class="shortcut-grid">
+            <div class="shortcut-card">
+              <h3 data-i18n="we.s9.kb_h">Keyboard Shortcuts</h3>
+              <ul class="shortcut-list">
+                <li><span class="key-combo"><kbd>Space</kbd></span><span data-i18n="we.s9.kb1">Fire (or re-fire) on the live stage</span></li>
+                <li><span class="key-combo"><kbd>P</kbd></span><span data-i18n="we.s9.kb2">Play or Pause the 50 Hz simulation</span></li>
+                <li><span class="key-combo"><kbd>1</kbd> - <kbd>6</kbd></span><span data-i18n="we.s9.kb3">Open Left Tool Rail panels quickly</span></li>
+                <li><span class="key-combo"><kbd>Ctrl</kbd> + <kbd>K</kbd></span><span data-i18n="we.s9.kb4">Quick-Find any panel or setting</span></li>
+                <li><span class="key-combo"><kbd>Esc</kbd></span><span data-i18n="we.s9.kb5">Close the active modal or overlay</span></li>
+              </ul>
+            </div>
+
+            <div class="shortcut-card">
+              <h3 data-i18n="we.s9.ms_h">Mouse &amp; Stage Tricks</h3>
+              <ul class="shortcut-list">
+                <li><span class="key-combo" data-i18n="we.s9.ms1_k">Left-Drag</span><span data-i18n="we.s9.ms1_v">Aim weapon, place cursor, or drag worms</span></li>
+                <li><span class="key-combo" data-i18n="we.s9.ms2_k">Wheel / Pinch</span><span data-i18n="we.s9.ms2_v">Zoom the live stage in and out</span></li>
+                <li><span class="key-combo" data-i18n="we.s9.ms3_k">Shift + Drag</span><span data-i18n="we.s9.ms3_v">Pan the camera (or Right-Drag)</span></li>
+                <li><span class="key-combo" data-i18n="we.s9.ms4_k">Drop Files</span><span data-i18n-html="we.s9.ms4_v">Drop a WA <code>level.dir</code> or PNG map onto stage</span></li>
+                <li><span class="key-combo" data-i18n="we.s9.ms5_k">Cascade / Hide</span><span data-i18n="we.s9.ms5_v">Tidy up or hide floating windows in one click</span></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- SHARED UNDERGROUND FOOTER -->
+    <div id="footer-section" class="footer-basic">
+      <footer>
+        <div class="footer-line footer-line-top"></div>
+
+        <div class="footer-node">
+          <a href="getting-started.html" class="footer-node-link">
+            <img src="assets/favicon.png" alt="" class="footer-node-icon" width="46" height="46">
+            <span class="footer-node-text" data-i18n="footer.gs_node">Install WormBench (Getting Started)</span>
+          </a>
+        </div>
+
+        <div class="footer-line footer-line-short"></div>
+
+        <div class="footer-node">
+          <a href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" class="footer-node-link">
+            <span class="footer-node-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26">
+                <path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2zM9 7h7M9 11h7M9 15h4"/>
+              </svg>
+            </span>
+            <span class="footer-node-text" data-i18n="footer.docs_node">Read the Lua API Documentation</span>
+          </a>
+        </div>
+
+        <div class="footer-line footer-line-bottom"></div>
+
+        <div class="footer-cta-wrap">
+          <a href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" class="reserve-button footer-cta-btn" data-i18n="footer.cta">
+            Get WormBench Now on GitHub
+          </a>
+        </div>
+
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="getting-started.html" data-i18n="nav.gs">Getting Started</a></li>
+          <li><a href="weapon-editor.html" data-i18n="nav.we">Weapon Editor</a></li>
+          <li><a href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.wiki">Wiki</a></li>
+          <li><a href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" data-i18n="nav.docs">Documentation</a></li>
+          <li><a href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a></li>
+          <li><a href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Releases</a></li>
+        </ul>
+        <p class="copyright" data-i18n-html="footer.copyright">WormBench Contributors &bull; Requires Worms Armageddon 3.8.1 (Windows 7+, Wine, Winlator)</p>
+        <p class="disclaimer" data-i18n-html="footer.disclaimer">
+          WormBench is an independent, unofficial community project and is not affiliated with, endorsed by, or associated with Team17 Digital Ltd.
+          Worms&trade; and Worms Armageddon&trade; are trademarks of Team17 Digital Ltd.
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Custom WA Worm Scrollbar -->
+  <div id="worm-scrollbar" aria-hidden="true">
+    <div id="worm-thumb">
+      <div class="worm-head"></div>
+      <div class="worm-body"></div>
+      <div class="worm-tail"></div>
+    </div>
+  </div>
+
+  <!-- Lightweight toast for placeholder tabs -->
+  <div id="soon-toast" role="status" aria-live="polite"></div>
+
+  <script src="scene.js"></script>
+  <script src="i18n-editor.js"></script>
+  <script src="i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Getting Started - WormBench for Worms Armageddon</title>
+  <meta name="description" content="Install WormBench (wkLua.dll) for Worms Armageddon 3.8.1 and learn how to use the Modloader, Profiles, Mods Config, Weapon Panel, and WSC Scheme Editor.">
+  <meta property="og:title" content="Getting Started - WormBench for Worms Armageddon">
+  <meta property="og:description" content="Quick 3-step install guide and Modloader walkthrough for Worms Armageddon 3.8.1.">
+  <meta property="og:image" content="assets/logo.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-guide" data-i18n-page="gs">
+  <div id="page-wrap">
+    <!-- Background world layers: WA Jungle sky + volcano backdrop above, destroyed soil ground below -->
+    <div id="sky-layer" aria-hidden="true">
+      <div id="backdrop-horizon"></div>
+    </div>
+    <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+    <!-- ABOVE GROUND: Header + Simple 3-Step Install + Caveats -->
+    <section id="sky-anchor" class="guide-hero">
+      <header id="hero-top">
+        <a href="index.html" class="logo-link" aria-label="WormBench Home">
+          <img class="wb-logo" src="assets/logo.png" alt="WormBench" width="380" height="96">
+        </a>
+
+        <nav id="hero-nav" aria-label="Main navigation">
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list" aria-label="Toggle navigation">
+            <span class="nav-bar"></span>
+            <span class="nav-bar"></span>
+            <span class="nav-bar"></span>
+          </button>
+          <ul id="nav-list" class="nav-list">
+            <li class="nav-item"><a class="nav-link" href="index.html" data-i18n="nav.home">Home</a></li>
+            <li class="nav-item"><a class="nav-link active" href="getting-started.html" data-i18n="nav.gs">Getting Started</a></li>
+            <li class="nav-item"><a class="nav-link nav-soon" href="#mods" data-soon="Mods browser tab is coming soon!" data-i18n="nav.mods" data-i18n-attr="data-soon:nav.soon_mods">Mods</a></li>
+            <li class="nav-item"><a class="nav-link" href="weapon-editor.html" data-i18n="nav.we">Weapon Editor</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.wiki">Wiki</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" data-i18n="nav.docs">Documentation</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a></li>
+            <li class="nav-item nav-lang-item">
+              <select class="nav-lang-select" data-site-lang-select aria-label="Language" data-i18n-attr="aria-label:nav.lang_label">
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="pt-BR">PT-BR</option>
+                <option value="ru">RU</option>
+              </select>
+            </li>
+          </ul>
+        </nav>
+      </header>
+
+      <div class="guide-container">
+        <div class="guide-intro">
+          <h1 class="guide-title" data-i18n="gs.title">Getting Started</h1>
+          <p class="guide-subtitle" data-i18n-html="gs.subtitle">Install <code>wkLua.dll</code> in three quick steps and start playing modded Worms Armageddon 3.8.1.</p>
+        </div>
+
+        <!-- Simple 3-Step Install -->
+        <div class="install-steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h2 class="step-heading" data-i18n-html="gs.step1.h">Download <code>wkLua.dll</code></h2>
+            <p class="step-text" data-i18n-html="gs.step1.p">
+              Grab the latest <code>wkLua.zip</code> from
+              <a href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+              and extract <code>wkLua.dll</code>.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h2 class="step-heading" data-i18n-html="gs.step2.h">Drop beside <code>WA.exe</code></h2>
+            <p class="step-text" data-i18n-html="gs.step2.p">
+              Place <code>wkLua.dll</code> directly inside your Worms Armageddon 3.8.1 folder.
+              If this is your first WormKit mod, open W:A and go to <strong>Options &rarr; Advanced &rarr; Load WormKit modules</strong> to turn it on.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h2 class="step-heading" data-i18n="gs.step3.h">Launch the game</h2>
+            <p class="step-text" data-i18n-html="gs.step3.p">
+              Start W:A normally. The <strong>WormBench Modloader</strong> window opens alongside the game and creates a <code>WormBench/</code> folder for your mods and profiles.
+            </p>
+          </div>
+        </div>
+
+        <!-- Caveats (clearly separated AFTER the simple install) -->
+        <div class="caveats-box">
+          <h2 class="caveats-title" data-i18n="gs.cav.title">Before You Play: Important Notes</h2>
+          <div class="caveats-grid">
+            <div class="caveat-item">
+              <span class="caveat-tag" data-i18n="gs.cav.1.tag">Renderer</span>
+              <p data-i18n-html="gs.cav.1.p">Enable <strong>Direct3D 9 (shader)</strong> in <strong>W:A Options &rarr; Advanced</strong>. WormBench draws its truecolor sprites and maps on the GPU, so other renderers aren't supported.</p>
+            </div>
+            <div class="caveat-item">
+              <span class="caveat-tag" data-i18n="gs.cav.2.tag">WormKit Modules</span>
+              <p data-i18n-html="gs.cav.2.p">
+                <strong>Incompatible:</strong> remove <code>wkPX.dll</code>, <code>wkFOW.dll</code>, <code>wkJellyWorm.dll</code>, <code>wkMapZoom.dll</code>, <code>wkVista.dll</code>, and <code>wkRealTime.dll</code> (WormBench already includes Fog of War, Zoom, and PX ports).<br>
+                <strong>Compatible:</strong> popular modules like <code>wkRemapKeys.dll</code>, <code>wkTerrainSync.dll</code>, <code>wkTrackMeBetter.dll</code>, and <code>wkSuperFrontend.dll</code> work alongside WormBench.
+              </p>
+            </div>
+            <div class="caveat-item">
+              <span class="caveat-tag" data-i18n-html="gs.cav.3.tag">Vanilla &amp; Online</span>
+              <p data-i18n-html="gs.cav.3.p">Uncheck <strong>WormBench enabled</strong> (and restart W:A) whenever you want to play vanilla matches. Online play requires every player in the lobby to run the same <code>wkLua.dll</code> build.</p>
+            </div>
+            <div class="caveat-item">
+              <span class="caveat-tag" data-i18n="gs.cav.4.tag">Requirements</span>
+              <p data-i18n-html="gs.cav.4.p">Works with <strong>Worms Armageddon 3.8.1</strong> on Windows 7 SP1+, macOS/Linux via Wine or CrossOver, and Android via Winlator.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-scroll-cue">
+          <a href="#modloader-guide" class="arrow-button" aria-label="Scroll to Modloader guide">
+            <span class="scroll-cue-label" data-i18n="gs.scroll">Modloader Walkthrough</span>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNDERGROUND: Modloader GUI Walkthrough (screenshots encased in WA Jungle terrain) -->
+    <main id="modloader-guide" class="guide-underground">
+      <div class="guide-container">
+        <div class="ug-header">
+          <h2 class="ug-title" data-i18n="gs.ug.title">Using the Modloader</h2>
+          <p class="ug-lead" data-i18n-html="gs.ug.lead">
+            When you launch W:A, the Modloader window opens beside it. Installing mods, picking a profile,
+            building your weapon panel, and editing <code>.wsc</code> rules all happen right here.
+          </p>
+        </div>
+
+        <!-- SECTION 1: PROFILES -->
+        <article class="guide-section">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="gs.t1.badge">Tab 1</span>
+            <h3 class="section-title" data-i18n="gs.t1.title">Profiles: Pick One and Play</h3>
+            <p class="section-desc" data-i18n-html="gs.t1.desc">
+              A <strong>Profile</strong> bundles your active mods, weapon panel, and <code>.wsc</code> scheme into one ready-to-play preset.
+            </p>
+          </div>
+
+          <div class="mode-switcher" role="group" aria-label="Preview theme">
+            <button type="button" class="mode-btn active" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_dark.png" data-i18n="gs.mode.dark">Dark Mode</button>
+            <button type="button" class="mode-btn" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_screenshot.png" data-i18n="gs.mode.light">Light Mode</button>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img id="profiles-img" src="assets/screenshots/new_loader_dark.png" alt="WormBench Modloader Profiles tab in Dark Mode" width="901" height="495">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="gs.t1.p1"><strong>First-time download:</strong> Click <strong>Check online</strong> (bottom-left) and then <strong>Install all</strong> (or <strong>Auto-update all</strong>) to grab the entire community catalogue of mods and ready-made profiles in one click.</li>
+            <li data-i18n-html="gs.t1.p2"><strong>Instant play:</strong> Simply click any profile card (like <em>Highlander Orange</em>, <em>Holy War</em>, or <em>Full Wormforage</em>) and start a match, either offline or as the online host. No extra setup required.</li>
+            <li data-i18n-html="gs.t1.p3"><strong>Create your own:</strong> Click <strong>New</strong> or <strong>Save as...</strong> to save your custom setup as a shareable <code>WormBench/Profiles/&lt;name&gt;.toml</code> file.</li>
+            <li data-i18n-html="gs.t1.p4"><strong>Global controls (top-right):</strong> Toggle <strong>Dark / Light Mode</strong>, adjust window <strong>Size</strong>, toggle <strong>GPU drawing</strong>, or uncheck <strong>WormBench enabled</strong> whenever you want to return to vanilla W:A.</li>
+          </ul>
+        </article>
+
+        <!-- SECTION 2: MODS CONFIG -->
+        <article class="guide-section">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="gs.t2.badge">Tab 2</span>
+            <h3 class="section-title" data-i18n-html="gs.t2.title">Mods Config: Toggle &amp; Tune Add-ons</h3>
+            <p class="section-desc" data-i18n="gs.t2.desc">
+              Installing a mod doesn't change the game until your profile turns on its add-ons or uses its weapons.
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img src="assets/screenshots/new_loader_screenshot_mods.png" alt="WormBench Modloader Mods config tab" width="901" height="495">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="gs.t2.p1"><strong>Configure add-ons:</strong> Click the <strong>gear icon</strong> on any mod card (such as <em>Core utilities</em>, <em>Project X ports</em>, or <em>Weather</em>) to enable and tweak add-ons like Live HP, Fog of War, damage numbers, weather, or custom rulesets.</li>
+            <li data-i18n-html="gs.t2.p2"><strong>Manage your folder:</strong> Use <strong>Display all mods</strong> to browse every installed bundle, <strong>Refresh</strong> after adding files by hand, or <strong>Open Mods folder</strong> to jump straight to <code>WormBench/Mods/</code>.</li>
+          </ul>
+        </article>
+
+        <!-- SECTION 3: WEAPON PANEL (2 modes) -->
+        <article class="guide-section">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="gs.t3.badge">Tab 3</span>
+            <h3 class="section-title" data-i18n="gs.t3.title">Weapon Panel: 130 Freely Assignable Slots</h3>
+            <p class="section-desc" data-i18n-html="gs.t3.desc">
+              Mix stock and custom weapons anywhere across <code>F1</code>&ndash;<code>F12</code> and <code>Util</code>. The panel has two modes:
+            </p>
+          </div>
+
+          <div class="shot-pair">
+            <div class="shot-pair-col">
+              <p class="shot-caption" data-i18n-html="gs.t3.cap1"><strong>Mode 1: Available weapons</strong> (drag &amp; drop weapons onto the panel)</p>
+              <div class="terrain-shot terrain-shot-compact">
+                <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+                <div class="shot-inner">
+                  <img src="assets/screenshots/new_loader_screenshot_panel.png" alt="Weapon Panel in Available weapons mode" width="901" height="585">
+                </div>
+              </div>
+            </div>
+
+            <div class="shot-pair-col">
+              <p class="shot-caption" data-i18n-html="gs.t3.cap2"><strong>Mode 2: Weapon settings</strong> (click any slotted weapon to tune its stats)</p>
+              <div class="terrain-shot terrain-shot-compact">
+                <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+                <div class="shot-inner">
+                  <img src="assets/screenshots/new_loader_screenshot_panel_2.png" alt="Weapon Panel in Weapon settings mode" width="901" height="585">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="gs.t3.p1"><strong>Drag &amp; arrange:</strong> In <strong>Available weapons</strong> mode, drag any weapon onto the grid, swap slots, or drag a weapon off to remove it. Filter by mod in the bottom-left list or search by name.</li>
+            <li data-i18n-html="gs.t3.p2"><strong>Quick presets:</strong> Use <strong>Set to Intermediate</strong> to start from the classic stock loadout, or <strong>Clear panel</strong> to build a scheme from scratch.</li>
+            <li data-i18n-html="gs.t3.p3"><strong>Per-weapon tuning:</strong> Click any weapon on the left grid to open <strong>Weapon settings</strong>, where you can adjust starting ammo, turn delay, crate chance, crate type, shots per use, and more.</li>
+          </ul>
+        </article>
+
+        <!-- SECTION 4: SCHEME (.WSC) -->
+        <article class="guide-section">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="gs.t4.badge">Tab 4</span>
+            <h3 class="section-title" data-i18n="gs.t4.title">Scheme (.WSC): Managed by the Modloader</h3>
+            <p class="section-desc" data-i18n="gs.t4.desc">
+              While WormBench is enabled, W:A's built-in scheme editor is hidden, and all scheme rules live right here instead.
+            </p>
+          </div>
+
+          <div class="terrain-shot">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img src="assets/screenshots/new_loader_screenshot_scheme.png" alt="WormBench Modloader WSC Scheme Editor tab" width="901" height="585">
+            </div>
+          </div>
+
+          <ul class="guide-points">
+            <li data-i18n-html="gs.t4.p1"><strong>One place for all rules:</strong> Turn &amp; Round timers, Worms, Crates, Physics &amp; Wind, Rope, Glitches, RubberWorm, and Extended Rules are organized into clean category tabs (with a live search bar) and saved straight into your Profile.</li>
+            <li data-i18n-html="gs.t4.p2"><strong>Bring your old schemes:</strong> Click <strong>Import .WSC...</strong> (top-right) to load any classic Worms Armageddon scheme file in one click.</li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <!-- SHARED UNDERGROUND FOOTER -->
+    <div id="footer-section" class="footer-basic">
+      <footer>
+        <div class="footer-line footer-line-top"></div>
+
+        <div class="footer-node">
+          <a href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" class="footer-node-link">
+            <img src="assets/favicon.png" alt="" class="footer-node-icon" width="46" height="46">
+            <span class="footer-node-text" data-i18n="footer.wiki_node">Explore the Worms2D Wiki</span>
+          </a>
+        </div>
+
+        <div class="footer-line footer-line-short"></div>
+
+        <div class="footer-node">
+          <a href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" class="footer-node-link">
+            <span class="footer-node-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26">
+                <path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2zM9 7h7M9 11h7M9 15h4"/>
+              </svg>
+            </span>
+            <span class="footer-node-text" data-i18n="footer.docs_node">Read the Lua API Documentation</span>
+          </a>
+        </div>
+
+        <div class="footer-line footer-line-bottom"></div>
+
+        <div class="footer-cta-wrap">
+          <a href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" class="reserve-button footer-cta-btn" data-i18n="footer.cta">
+            Get WormBench Now on GitHub
+          </a>
+        </div>
+
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="getting-started.html" data-i18n="nav.gs">Getting Started</a></li>
+          <li><a href="weapon-editor.html" data-i18n="nav.we">Weapon Editor</a></li>
+          <li><a href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.wiki">Wiki</a></li>
+          <li><a href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" data-i18n="nav.docs">Documentation</a></li>
+          <li><a href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a></li>
+          <li><a href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Releases</a></li>
+        </ul>
+        <p class="copyright" data-i18n-html="footer.copyright">WormBench Contributors &bull; Requires Worms Armageddon 3.8.1 (Windows 7+, Wine, Winlator)</p>
+        <p class="disclaimer" data-i18n-html="footer.disclaimer">
+          WormBench is an independent, unofficial community project and is not affiliated with, endorsed by, or associated with Team17 Digital Ltd.
+          Worms&trade; and Worms Armageddon&trade; are trademarks of Team17 Digital Ltd.
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Custom WA Worm Scrollbar -->
+  <div id="worm-scrollbar" aria-hidden="true">
+    <div id="worm-thumb">
+      <div class="worm-head"></div>
+      <div class="worm-body"></div>
+      <div class="worm-tail"></div>
+    </div>
+  </div>
+
+  <!-- Lightweight toast for placeholder tabs -->
+  <div id="soon-toast" role="status" aria-live="polite"></div>
+
+  <script src="scene.js"></script>
+  <script src="i18n.js"></script>
+</body>
+</html>
