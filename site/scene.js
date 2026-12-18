@@ -818,7 +818,7 @@
     var wrapRect = pageWrap.getBoundingClientRect();
     var anchorBottom = Math.round(anchorRect.bottom - wrapRect.top);
     var extra = anchor.id === 'video-stage' ? 28 : 0;
-    var horizonY = Math.max(460, anchorBottom + extra);
+    var horizonY = Math.max(300, anchorBottom + extra);
 
     skyLayer.style.height = horizonY + 'px';
 

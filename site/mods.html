@@ -5,7 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mods Showcase - WormBench for Worms Armageddon</title>
-  <meta name="description" content="Watch live 50 Hz interactive showcases of WormBench community mods for Worms Armageddon 3.8.1, including Saw and Portal Gun.">
+  <meta name="description" content="Watch live 50 Hz interactive showcases of WormBench community mods for Worms Armageddon 3.8.1, including Saw, Portal Gun, Helicopter, Keeper Bee, Sentry Gun, EMP, and Trampoline.">
   <meta property="og:title" content="Mods Showcase - WormBench for Worms Armageddon">
   <meta property="og:description" content="Interactive 50 Hz live showcase of WormBench mods for Worms Armageddon.">
   <meta property="og:image" content="assets/logo.png">
@@ -60,23 +60,25 @@
       <div class="guide-container">
         <div class="guide-intro mods-intro">
           <h1 class="guide-title" data-i18n="mods.title">Mods Showcase</h1>
-          <p class="guide-subtitle" data-i18n="mods.subtitle">
-            Click a mod below to watch it live on the Jungle platform, or let the showcase cycle through presets automatically.
-          </p>
         </div>
 
         <!-- Live 50 Hz Interactive Island Stage floating directly in the WA Jungle sky -->
         <div class="showcase-stage-wrap">
           <canvas id="showcase-canvas" class="showcase-canvas" width="720" height="350" role="img" aria-label="Interactive 50 Hz WormBench mod showcase stage"></canvas>
+        </div>
+      </div>
+    </section>
 
-          <div class="showcase-toolbar">
-            <button type="button" id="showcase-cycle-btn" class="showcase-pill active" aria-pressed="true" data-i18n="mods.ctrl.auto">Auto-Cycle Mods</button>
-            <button type="button" id="showcase-next-var" class="showcase-pill" data-i18n="mods.ctrl.next_var">Next Variation</button>
-            <span class="showcase-var-pill">
-              <span data-i18n="mods.ctrl.variation">Variation</span>
-              <strong id="showcase-var-badge">1 / 2</strong>
-            </span>
-          </div>
+    <!-- UNDERGROUND: Showcase Controls, Mod Picker & One-Click Install Guide -->
+    <main id="mods-details" class="guide-underground mods-underground">
+      <div class="guide-container">
+        <div class="showcase-toolbar">
+          <button type="button" id="showcase-cycle-btn" class="showcase-pill active" aria-pressed="true" data-i18n="mods.ctrl.auto">Auto-Cycle Mods</button>
+          <button type="button" id="showcase-next-var" class="showcase-pill" data-i18n="mods.ctrl.next_var">Next Variation</button>
+          <span class="showcase-var-pill">
+            <span data-i18n="mods.ctrl.variation">Variation</span>
+            <strong id="showcase-var-badge">1 / 2</strong>
+          </span>
         </div>
 
         <!-- Clickable Mod Preset Cards -->
@@ -132,97 +134,45 @@
               </span>
             </span>
           </button>
-        </div>
 
-        <div class="guide-scroll-cue">
-          <a href="#mods-details" class="arrow-button" aria-label="Scroll to featured mod details">
-            <span class="scroll-cue-label" data-i18n="mods.scroll">Mod Highlights &amp; Install</span>
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-            </svg>
-          </a>
-        </div>
-      </div>
-    </section>
+          <button type="button" class="mod-preset-card" data-showcase-mod="sentry" aria-pressed="false">
+            <img class="mod-preset-icon" src="assets/showcase/sentry_icon.png" alt="Sentry Gun weapon icon" width="44" height="44">
+            <span class="mod-preset-body">
+              <span class="mod-preset-head">
+                <strong class="mod-preset-name" data-i18n="mods.sentry.name">Sentry Gun</strong>
+                <span class="mod-preset-tag" data-i18n="mods.sentry.tag">Automated Turret</span>
+              </span>
+              <span class="mod-preset-desc" data-i18n="mods.sentry.short">
+                Deployable automated machine-gun turret. Scans its arc, locks onto approaching worms, and unleashes a relentless hail of bullets.
+              </span>
+            </span>
+          </button>
 
-    <!-- UNDERGROUND: Featured Mods Breakdown & One-Click Install Guide -->
-    <main id="mods-details" class="guide-underground">
-      <div class="guide-container">
-        <div class="ug-header">
-          <h2 class="ug-title" data-i18n="mods.ug.title">Play 40+ Community Mods in One Click</h2>
-          <p class="ug-lead" data-i18n-html="mods.ug.lead">
-            All four showcased mods (and dozens more like Sentry Gun, Gravity Gun, Lightning Strike, and Bowling Ball) are included in the WormBench Modloader online catalogue.
-          </p>
-        </div>
+          <button type="button" class="mod-preset-card" data-showcase-mod="emp" aria-pressed="false">
+            <img class="mod-preset-icon" src="assets/showcase/emp_icon.png" alt="EMP weapon icon" width="44" height="44">
+            <span class="mod-preset-body">
+              <span class="mod-preset-head">
+                <strong class="mod-preset-name" data-i18n="mods.emp.name">EMP</strong>
+                <span class="mod-preset-tag" data-i18n="mods.emp.tag">Tactical Utility</span>
+              </span>
+              <span class="mod-preset-desc" data-i18n="mods.emp.short">
+                Triggers an expanding electromagnetic shockwave that shuts down nearby mines, sentry guns, and gadgets so you can stroll right past.
+              </span>
+            </span>
+          </button>
 
-        <div class="mods-detail-grid">
-          <article class="mod-detail-card">
-            <div class="mod-detail-head">
-              <img class="mod-detail-icon" src="assets/showcase/saw_icon.png" alt="Saw icon" width="48" height="48">
-              <div>
-                <span class="section-badge" data-i18n="mods.saw.tag">Hazard &amp; Weapon</span>
-                <h3 class="mod-detail-title" data-i18n="mods.saw.name">Saw</h3>
-              </div>
-            </div>
-            <p class="mod-detail-text" data-i18n="mods.saw.detail">
-              Throw it like a grenade, place it neatly, or seed the whole map with random saws. Its spinning teeth slice worms on contact and bounce crates and missiles across the landscape.
-            </p>
-            <ul class="guide-points">
-              <li data-i18n-html="mods.saw.b1"><strong>Includes 4 components:</strong> Saw Grenade, Saw (Place), Random Saws, and Map Saws.</li>
-              <li data-i18n-html="mods.saw.b2"><strong>Configurable in Modloader:</strong> Scale blade size from 10% to 100%, tune spin speed, or place behind terrain.</li>
-            </ul>
-          </article>
-
-          <article class="mod-detail-card">
-            <div class="mod-detail-head">
-              <img class="mod-detail-icon" src="assets/showcase/portal_icon.png" alt="Portal Gun icon" width="48" height="48">
-              <div>
-                <span class="section-badge" data-i18n="mods.portal.tag">Project X Port</span>
-                <h3 class="mod-detail-title" data-i18n="mods.portal.name">Portal Gun</h3>
-              </div>
-            </div>
-            <p class="mod-detail-text" data-i18n="mods.portal.detail">
-              Shoot an Orange portal on one wall and a Blue portal on another to bend the map to your will. Works with worms, missiles, mines, crates, oil drums, and even mid-air aiming while jumping.
-            </p>
-            <ul class="guide-points">
-              <li data-i18n-html="mods.portal.b1"><strong>Momentum preserved:</strong> Jump in fast and rocket out the other side while keeping speed and direction.</li>
-              <li data-i18n-html="mods.portal.b2"><strong>Full Project X feel:</strong> Custom glowing crosshair, switchable portal colours, EMP support, and layered glow bursts.</li>
-            </ul>
-          </article>
-
-          <article class="mod-detail-card">
-            <div class="mod-detail-head">
-              <img class="mod-detail-icon" src="assets/showcase/heli_icon.png" alt="Helicopter icon" width="48" height="48">
-              <div>
-                <span class="section-badge" data-i18n="mods.heli.tag">Utility &amp; Vehicle</span>
-                <h3 class="mod-detail-title" data-i18n="mods.heli.name">Helicopter</h3>
-              </div>
-            </div>
-            <p class="mod-detail-text" data-i18n="mods.heli.detail">
-              Hop into a piloted helicopter with realistic wind and gravity. Steer smoothly with the arrow keys, hit Shift to boost past the jetpack speed cap with streaming airflow lines, and watch your landings.
-            </p>
-            <ul class="guide-points">
-              <li data-i18n-html="mods.heli.b1"><strong>Shift to dash:</strong> Dedicated HUD dash meter lets you burst across maps with smooth coast-down drag.</li>
-              <li data-i18n-html="mods.heli.b2"><strong>High-speed crashes:</strong> Slamming into terrain or water at full speed detonates the helicopter on impact.</li>
-            </ul>
-          </article>
-
-          <article class="mod-detail-card">
-            <div class="mod-detail-head">
-              <img class="mod-detail-icon" src="assets/showcase/bee_icon.png" alt="Keeper Bee icon" width="48" height="48">
-              <div>
-                <span class="section-badge" data-i18n="mods.bee.tag">AI Swarm</span>
-                <h3 class="mod-detail-title" data-i18n="mods.bee.name">Keeper Bee</h3>
-              </div>
-            </div>
-            <p class="mod-detail-text" data-i18n="mods.bee.detail">
-              Launch smart terrain-avoiding bees or populate the map with patrol swarms. When a moving worm enters sensor range, the bee dives in to kidnap it straight upward or detonate on impact.
-            </p>
-            <ul class="guide-points">
-              <li data-i18n-html="mods.bee.b1"><strong>Smart pathfinding:</strong> Bees weave cleanly around caves and ledges while patrolling or chasing enemies.</li>
-              <li data-i18n-html="mods.bee.b2"><strong>Swarm or launcher:</strong> Works as both a map hazard swarm and a team weapon with custom hats and health bars.</li>
-            </ul>
-          </article>
+          <button type="button" class="mod-preset-card" data-showcase-mod="trampoline" aria-pressed="false">
+            <img class="mod-preset-icon" src="assets/showcase/tramp_ico.png" alt="Trampoline weapon icon" width="44" height="44">
+            <span class="mod-preset-body">
+              <span class="mod-preset-head">
+                <strong class="mod-preset-name" data-i18n="mods.trampoline.name">Trampoline</strong>
+                <span class="mod-preset-tag" data-i18n="mods.trampoline.tag">Physics &amp; Utility</span>
+              </span>
+              <span class="mod-preset-desc" data-i18n="mods.trampoline.short">
+                Deployable bouncy trampoline pad. Launches falling worms, missiles, and mines high back into the air across the map.
+              </span>
+            </span>
+          </button>
         </div>
 
         <div class="caveats-box mods-install-banner">

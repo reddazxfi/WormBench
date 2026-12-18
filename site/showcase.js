@@ -1,7 +1,7 @@
 /* ==========================================================================
    WormBench Mods Interactive 50 Hz Canvas Showcase (ES5, Win7-safe)
-   Renders an inverted-trapezium WA Jungle terrain platform (using real WA
-   rock texture + ApplyGrassFringe grass edges) with 4 interactive presets:
+   Renders an inverted-trapezium WA Jungle terrain platform (real WA rock
+   texture + top grass & bottom ceiling fringes) with 6 interactive presets:
      1. Saw (z-plane behind terrain, 2 non-electric variations)
      2. Portal Gun (center wall + orange/blue portals, multi-glow alpha blend,
         authentic portal_velocity rules, 3 variations)
@@ -9,6 +9,12 @@
         streamlines, 2 variations)
      4. Keeper Bee (kidnaps walking worm upward OR explodes with WA elipse50,
         circle50 & comic POW/BAM! launching worm sideways, 2 variations)
+     5. Sentry Gun (left-side sentry detects walking worm on right, tracks &
+        guns it down with muzzle flare, brass casings & uzihit sparks, 2 variations)
+     6. EMP (worm encounters armed mines + sentry, pops expanding EMPFlash
+        glow circle matching emp_limited.lua, disables all & walks past, 2 variations)
+     7. Trampoline (worm falls from above onto bouncy trampoline pads and launches
+        high across the island, 2 variations)
    Uses authentic WA worm sprite sheets with 2x Fast Walk wwalk inchworm
    stepping and wfly1/wfly2/wfly3 32-angle directional track animation.
    ========================================================================== */
@@ -41,6 +47,18 @@
     { key: 'circle50', src: SHOW_BASE + 'circle50.png' },
     { key: 'elipse50', src: SHOW_BASE + 'elipse50.png' },
     { key: 'expow', src: SHOW_BASE + 'expow.png' },
+    { key: 'sentry_base', src: SHOW_BASE + 'sentry_base.png' },
+    { key: 'sentry_gun', src: SHOW_BASE + 'sentry_gun.png' },
+    { key: 'sentry_flare', src: SHOW_BASE + 'sentry_flare.png' },
+    { key: 'sentry_light', src: SHOW_BASE + 'sentry_light.png' },
+    { key: 'sentry_casing', src: SHOW_BASE + 'sentry_casing.png' },
+    { key: 'emp_flash', src: SHOW_BASE + 'emp_flash.png' },
+    { key: 'mineoff', src: SHOW_BASE + 'mineoff.png' },
+    { key: 'mineon', src: SHOW_BASE + 'mineon.png' },
+    { key: 'uzihit', src: SHOW_BASE + 'uzihit.png' },
+    { key: 'wselbak', src: SHOW_BASE + 'wselbak.png' },
+    { key: 'tramp', src: SHOW_BASE + 'tramp.png' },
+    { key: 'jumptramp', src: SHOW_BASE + 'jumptramp.png' },
     { key: 'wwalk', src: SHOW_BASE + 'wwalk.png' },
     { key: 'wjump', src: SHOW_BASE + 'wjump.png' },
     { key: 'wflyup', src: SHOW_BASE + 'wflyup.png' },
@@ -51,21 +69,27 @@
     { key: 'wfly3', src: SHOW_BASE + 'wfly3.png' }
   ];
 
-  var MOD_ORDER = ['saw', 'portal', 'heli', 'bee'];
+  var MOD_ORDER = ['saw', 'portal', 'heli', 'bee', 'sentry', 'emp', 'trampoline'];
 
   var imgs = {};
   var glowCanvases = {
     orange: [],
     blue: []
   };
+  var tintedSentryGuns = {
+    red: null,
+    blue: null
+  };
+  var tintedEmpCyan = null;
   var loaded = 0;
   var ready = false;
 
   /* ---- Platform geometry (inverted trapezium island in WA pixels) ---- */
-  var PLAT_Y = 236;          // Top flat grass surface Y
+  var PLAT_Y = 236;          // Graphical rock surface Y (top grass cap extends above this)
+  var FLOOR_Y = PLAT_Y - 12; // Physical walking/object floor 12px above rock line (WA grass height)
   var PLAT_LEFT = 86;        // Top-left edge X
   var PLAT_RIGHT = 634;      // Top-right edge X
-  var PLAT_BOT_Y = 318;      // Bottom rock keel Y
+  var PLAT_BOT_Y = 312;      // Bottom rock keel Y (leaves room for hanging ceiling fringe)
   var PLAT_BOT_LEFT = 186;   // Bottom-left trapezium inset X
   var PLAT_BOT_RIGHT = 534;  // Bottom-right trapezium inset X
   var CENTER_X = 360;
@@ -83,7 +107,7 @@
   var terrainBaseCanvas = null;
   var terrainPortalCanvas = null;
 
-  /* ---- Luminance-to-alpha tinted glow baker (prevents black squares on transparent canvas!) ---- */
+  /* ---- Offscreen sprite tinting helpers ---- */
   function bakeTintedGlow(srcImg, r, g, b) {
     var gw = srcImg.width;
     var gh = srcImg.height;
@@ -99,7 +123,6 @@
       lum = d[i];
       if (d[i + 1] > lum) lum = d[i + 1];
       if (d[i + 2] > lum) lum = d[i + 2];
-      // Boost soft radial falloff slightly while guaranteeing pure black (0,0,0) -> alpha 0
       d[i] = r;
       d[i + 1] = g;
       d[i + 2] = b;
@@ -109,27 +132,55 @@
     return c;
   }
 
-  function bakeAllGlows() {
-    var src = imgs.lightning_glow;
-    if (!src) return;
-    // Matches portal_effects.lua palette(colour, shift):
-    // Orange: {255, 255-shift, 0} -> {255, 80-shift, 0}
-    // Blue:   {0, 120-shift, 255} -> {0, 80-shift, 255}
-    glowCanvases.orange = [
-      bakeTintedGlow(src, 255, 235, 90),
-      bakeTintedGlow(src, 255, 195, 20),
-      bakeTintedGlow(src, 255, 130, 10),
-      bakeTintedGlow(src, 255, 75, 0)
-    ];
-    glowCanvases.blue = [
-      bakeTintedGlow(src, 130, 215, 255),
-      bakeTintedGlow(src, 40, 155, 255),
-      bakeTintedGlow(src, 10, 110, 255),
-      bakeTintedGlow(src, 0, 72, 255)
-    ];
+  function bakeMultiplyTint(srcImg, tr, tg, tb) {
+    var sw = srcImg.width;
+    var sh = srcImg.height;
+    var c = document.createElement('canvas');
+    c.width = sw;
+    c.height = sh;
+    var tctx = c.getContext('2d');
+    tctx.drawImage(srcImg, 0, 0);
+    var id = tctx.getImageData(0, 0, sw, sh);
+    var d = id.data;
+    var i;
+    for (i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      d[i] = (d[i] * tr) >> 8;
+      d[i + 1] = (d[i + 1] * tg) >> 8;
+      d[i + 2] = (d[i + 2] * tb) >> 8;
+    }
+    tctx.putImageData(id, 0, 0);
+    return c;
   }
 
-  /* ---- Grass analysis & WA terrain baker (matches scene.js ApplyGrassFringe) ---- */
+  function bakeAllTints() {
+    if (imgs.lightning_glow) {
+      var src = imgs.lightning_glow;
+      glowCanvases.orange = [
+        bakeTintedGlow(src, 255, 235, 90),
+        bakeTintedGlow(src, 255, 195, 20),
+        bakeTintedGlow(src, 255, 130, 10),
+        bakeTintedGlow(src, 255, 75, 0)
+      ];
+      glowCanvases.blue = [
+        bakeTintedGlow(src, 130, 215, 255),
+        bakeTintedGlow(src, 40, 155, 255),
+        bakeTintedGlow(src, 10, 110, 255),
+        bakeTintedGlow(src, 0, 72, 255)
+      ];
+    }
+    if (imgs.sentry_gun) {
+      // Matches sentry_gun.lua TEAM_TINT: Red 0xFF6447, Blue 0x4764FF
+      tintedSentryGuns.red = bakeMultiplyTint(imgs.sentry_gun, 255, 115, 92);
+      tintedSentryGuns.blue = bakeMultiplyTint(imgs.sentry_gun, 92, 130, 255);
+    }
+    if (imgs.emp_flash) {
+      // Slight crisp electric blue-white tint matching emp_limited.lua 0xD7D7D7 + sky contrast
+      tintedEmpCyan = bakeMultiplyTint(imgs.emp_flash, 175, 225, 255);
+    }
+  }
+
+  /* ---- Grass & Ceiling Fringe analysis + WA terrain baker ---- */
   function analyzeGrass(grassImg) {
     var gw = grassImg.width;
     var gh = grassImg.height;
@@ -145,41 +196,34 @@
       return data[(y * gw + x) * 4 + 3] > 16;
     }
 
-    var raw = [];
-    var minTop = gh;
-    var maxBot = -1;
-    var x, y, top, bot;
-    for (x = 0; x < 128; x++) {
-      top = 0;
-      while (top < gh && !isOpaque(x, top)) top++;
-      bot = gh - 1;
-      while (bot >= 0 && !isOpaque(x, bot)) bot--;
-      raw.push([top, bot]);
-      if (x < 64) {
-        if (top < minTop) minTop = top;
-      } else if (bot > maxBot) {
-        maxBot = bot;
-      }
-    }
-    if (minTop >= gh) minTop = 0;
-    if (maxBot < 0) maxBot = gh - 1;
-
     var topFirst = [];
     var topLast = [];
     var botFirst = [];
     var botLast = [];
-    var shift = gh - maxBot - 1;
+    var x, top, bot;
+
+    // Left 64px = top grass cap; Right 64px (x = 64..127) = bottom ceiling fringe!
     for (x = 0; x < 64; x++) {
-      topFirst.push(raw[x][0] - minTop);
-      topLast.push(raw[x][1] - minTop);
-      botFirst.push(raw[x + 64][0] + shift);
-      botLast.push(raw[x + 64][1] + shift);
+      top = 0;
+      while (top < gh && !isOpaque(x, top)) top++;
+      bot = gh - 1;
+      while (bot >= 0 && !isOpaque(x, bot)) bot--;
+      topFirst.push(top < gh ? top : 0);
+      topLast.push(bot >= 0 ? bot : 0);
+
+      var bx = x + 64;
+      top = 0;
+      while (top < gh && !isOpaque(bx, top)) top++;
+      bot = gh - 1;
+      while (bot >= 0 && !isOpaque(bx, bot)) bot--;
+      botFirst.push(top < gh ? top : 0);
+      botLast.push(bot >= 0 ? bot : 0);
     }
+
     return {
       width: gw,
       height: gh,
       data: data,
-      minTop: minTop,
       topFirst: topFirst,
       topLast: topLast,
       botFirst: botFirst,
@@ -191,7 +235,7 @@
     var mask = new Uint8Array(W * H);
     var x, y;
 
-    // 1. Inverted trapezium island with subtle organic rock contour on sides/bottom, flat top for clean walking
+    // 1. Inverted trapezium island with subtle organic rock contour on sides/bottom, flat top for walking
     for (y = PLAT_Y; y <= PLAT_BOT_Y + 6; y++) {
       var t = (y - PLAT_Y) / (PLAT_BOT_Y - PLAT_Y);
       if (t < 0) t = 0;
@@ -256,12 +300,11 @@
       }
     }
 
-    // Apply authentic WA Jungle grass fringe along top/bottom exposed edges
+    // Apply authentic WA Jungle top grass AND bottom ceiling sprites from grass.png
     var g = analyzeGrass(imgs.grass);
     var gw = g.width;
-    var gh = g.height;
     var gd = g.data;
-    var gy, srcY, si2, di2, a, ia;
+    var gy, si2, di2, a, ia;
 
     for (x = 0; x < W; x++) {
       var gxTop = x & 63;
@@ -269,15 +312,15 @@
       var prevSolid = 0;
       for (y = 0; y < H; y++) {
         var solid = mask[y * W + x];
+        // Air -> Solid transition (top surface): WA top grass cap (x = 0..63)
         if (solid && !prevSolid) {
-          var first = g.topFirst[gxTop];
-          var last = g.topLast[gxTop];
-          for (gy = first; gy <= last; gy++) {
-            var dy = y + gy - Math.floor((last - first) * 0.45);
+          var tFirst = g.topFirst[gxTop];
+          var tLast = g.topLast[gxTop];
+          var tSpan = tLast - tFirst;
+          for (gy = tFirst; gy <= tLast; gy++) {
+            var dy = y + (gy - tFirst) - Math.floor(tSpan * 0.45);
             if (dy < 0 || dy >= H) continue;
-            srcY = gy + g.minTop;
-            if (srcY < 0 || srcY >= gh) continue;
-            si2 = (srcY * gw + gxTop) * 4;
+            si2 = (gy * gw + gxTop) * 4;
             a = gd[si2 + 3];
             if (a < 16) continue;
             di2 = (dy * W + x) * 4;
@@ -295,20 +338,30 @@
             }
           }
         }
+        // Solid -> Air transition (bottom keel & angled underside): WA ceiling sprite (x = 64..127)
         if (!solid && prevSolid) {
-          var bFirst = g.botFirst[gxBot];
-          var bLast = g.botLast[gxBot];
+          var bFirst = g.botFirst[gxTop];
+          var bLast = g.botLast[gxTop];
+          var bSpan = bLast - bFirst;
           for (gy = bFirst; gy <= bLast; gy++) {
-            var dy2 = y - (bLast - gy) + 2;
+            var dy2 = y + (gy - bFirst) - Math.floor(bSpan * 0.52);
             if (dy2 < 0 || dy2 >= H) continue;
             si2 = (gy * gw + gxBot) * 4;
             a = gd[si2 + 3];
             if (a < 16) continue;
             di2 = (dy2 * W + x) * 4;
-            out[di2] = gd[si2];
-            out[di2 + 1] = gd[si2 + 1];
-            out[di2 + 2] = gd[si2 + 2];
-            out[di2 + 3] = Math.max(out[di2 + 3], a);
+            if (a > 240) {
+              out[di2] = gd[si2];
+              out[di2 + 1] = gd[si2 + 1];
+              out[di2 + 2] = gd[si2 + 2];
+              out[di2 + 3] = 255;
+            } else {
+              ia = 255 - a;
+              out[di2] = (gd[si2] * a + out[di2] * ia) >> 8;
+              out[di2 + 1] = (gd[si2 + 1] * a + out[di2 + 1] * ia) >> 8;
+              out[di2 + 2] = (gd[si2 + 2] * a + out[di2 + 2] * ia) >> 8;
+              out[di2 + 3] = Math.min(255, out[di2 + 3] + a);
+            }
           }
         }
         prevSolid = solid;
@@ -425,15 +478,13 @@
     }
   ];
 
-  // Portal parabolas tuned so worm body center hits the exact middle of leftY,
-  // then applies portal_velocity.lua rules.worm[3][7] exiting rightY cleanly!
   var PORTAL_VARIATIONS = [
     {
       name: 'low_to_high',
-      leftColor: 1,   // 1 = orange, 2 = blue
+      leftColor: 1,
       rightColor: 2,
-      leftY: 194,
-      rightY: 146,
+      leftY: 182,
+      rightY: 134,
       walkStartX: 124,
       jumpAtX: 274,
       jumpVx: 2.65,
@@ -443,8 +494,8 @@
       name: 'high_to_low',
       leftColor: 2,
       rightColor: 1,
-      leftY: 156,
-      rightY: 196,
+      leftY: 144,
+      rightY: 184,
       walkStartX: 120,
       jumpAtX: 264,
       jumpVx: 2.65,
@@ -454,8 +505,8 @@
       name: 'straight_through',
       leftColor: 1,
       rightColor: 2,
-      leftY: 182,
-      rightY: 182,
+      leftY: 170,
+      rightY: 170,
       walkStartX: 126,
       jumpAtX: 270,
       jumpVx: 2.8,
@@ -463,7 +514,6 @@
     }
   ];
 
-  // Helicopter flies smoothly through waypoints around the Jungle island, then dashes away!
   var HELI_VARIATIONS = [
     {
       name: 'patrol_dash_right',
@@ -495,7 +545,6 @@
     }
   ];
 
-  // Bee preset: Variation 1 kidnaps the walking worm upward; Variation 2 explodes on contact!
   var BEE_VARIATIONS = [
     {
       name: 'kidnap',
@@ -524,23 +573,105 @@
     }
   ];
 
+  // Sentry Gun on left detects walking worm from right and guns it down to oblivion, fading on the right
+  var SENTRY_VARIATIONS = [
+    {
+      name: 'red_gun_down',
+      team: 'red',
+      sentryX: 188,
+      walkStartX: 596,
+      detectAtX: 505,
+      wormHop: false,
+      shotEvery: 4,
+      pushVx: 1.55,
+      pushVy: -2.2
+    },
+    {
+      name: 'blue_midair_shred',
+      team: 'blue',
+      sentryX: 222,
+      walkStartX: 596,
+      detectAtX: 520,
+      wormHop: true,
+      hopAtX: 468,
+      shotEvery: 4,
+      pushVx: 1.7,
+      pushVy: -2.5
+    }
+  ];
+
+  // EMP: worm approaches armed mines & sentry, pops expanding EMPFlash circle, disables all & walks right past!
+  var EMP_VARIATIONS = [
+    {
+      name: 'left_to_right',
+      walkFacing: 1,
+      walkStartX: 122,
+      empAtX: 228,
+      exitX: PLAT_RIGHT - 16,
+      sentryTeam: 'red',
+      sentryX: 495,
+      sentrySide: -1,
+      mines: [328, 398]
+    },
+    {
+      name: 'right_to_left',
+      walkFacing: -1,
+      walkStartX: 596,
+      empAtX: 490,
+      exitX: PLAT_LEFT + 16,
+      sentryTeam: 'blue',
+      sentryX: 225,
+      sentrySide: 1,
+      mines: [406, 344, 294]
+    }
+  ];
+
+  // Trampoline: worm falls from above onto bouncy pad(s) and springs across the platform (trampoline.lua)
+  var TRAMPOLINE_VARIATIONS = [
+    {
+      name: 'single_bounce_right',
+      trampolines: [310],
+      startX: 292,
+      startY: -22,
+      startVx: 0.2,
+      startVy: 1.4,
+      facing: 1,
+      bounceVx: 3.0,
+      bounceBaseVy: 7.0
+    },
+    {
+      name: 'double_bounce_chain',
+      trampolines: [230, 435],
+      startX: 214,
+      startY: -22,
+      startVx: 0.25,
+      startVy: 1.6,
+      facing: 1,
+      bounceVx: 3.0,
+      bounceBaseVy: 7.0
+    }
+  ];
+
   function variationsFor(mode) {
     if (mode === 'saw') return SAW_VARIATIONS;
     if (mode === 'portal') return PORTAL_VARIATIONS;
     if (mode === 'heli') return HELI_VARIATIONS;
-    return BEE_VARIATIONS;
+    if (mode === 'bee') return BEE_VARIATIONS;
+    if (mode === 'sentry') return SENTRY_VARIATIONS;
+    if (mode === 'emp') return EMP_VARIATIONS;
+    return TRAMPOLINE_VARIATIONS;
   }
 
   /* ---- Runtime showcase state ---- */
   var state = {
-    mode: 'saw',        // 'saw' | 'portal' | 'heli' | 'bee'
+    mode: 'saw',        // 'saw' | 'portal' | 'heli' | 'bee' | 'sentry' | 'emp' | 'trampoline'
     autoCycle: true,
     varIndex: 0,
     tick: 0,
     pauseTicks: 0,
     saw: {
       x: CENTER_X,
-      y: PLAT_Y + 4,    // Center tucked slightly into grass so upper teeth protrude cleanly behind terrain
+      y: FLOOR_Y + 4,
       angle: 0,
       rotSpeed: 0.11,
       size: 0.56,
@@ -565,7 +696,7 @@
       facing: 1,
       angle: 0,
       frame: 0,
-      phase: 'patrol',  // 'patrol' | 'windup' | 'dash' | 'done'
+      phase: 'patrol',
       wpIndex: 0,
       holdTicks: 0,
       windupTicks: 0,
@@ -582,9 +713,37 @@
       rot: 0,
       frame: 0,
       animTick: 0,
-      phase: 'hover',   // 'hover' | 'chase' | 'kidnap' | 'gone'
+      phase: 'hover',
       carrying: false
     },
+    sentry: {
+      active: false,
+      x: 188,
+      y: FLOOR_Y + 2,
+      team: 'red',
+      side: 1,          // +1 facing right (idle=90), -1 facing left (idle=270)
+      angle: 90,        // turret.lua convention: 0=down, 90=right, 180=up, 270=left
+      idle: 90,
+      sweepDir: 1,
+      phase: 'idle',    // 'idle' | 'lock' | 'firing' | 'disabled'
+      lockTicks: 0,
+      cooldown: 0,
+      anim: 0,
+      flareTicks: 0,
+      disabled: false
+    },
+    emp: {
+      active: false,
+      x: 0,
+      y: 0,
+      age: 0,
+      triggered: false
+    },
+    mines: [],          // { x, y, disabled, blinkOffset }
+    trampolines: [],    // { x, y, jumpTicks, lift, cooldown }
+    casings: [],        // { x, y, vx, vy, age }
+    tracers: [],        // { x0, y0, x1, y1, age, life }
+    hitFlashes: [],     // { x, y, age }
     explosion: {
       active: false,
       x: 0,
@@ -593,19 +752,22 @@
     },
     worm: {
       visible: true,
-      phase: 'walk',    // 'walk' | 'jump_prep' | 'jump_air' | 'hurt_fly' | 'kidnapped' | 'walk_out' | 'done'
+      phase: 'walk',    // 'walk' | 'jump_prep' | 'jump_air' | 'hurt_fly' | 'kidnapped' | 'emp_cast' | 'walk_out' | 'done'
       x: 590,
-      y: PLAT_Y,
+      y: FLOOR_Y,
       vx: 0,
       vy: 0,
-      facing: -1,       // -1 = left, +1 = right
+      facing: -1,
       walkStartX: 590,
       walkPhase: 0,
       prepTick: 0,
       lnkTick: -1,
       flySheetTick: 0,
       alpha: 1,
-      teleported: false
+      teleported: false,
+      hopped: false,
+      hitCount: 0,
+      bounces: 0
     },
     particles: []
   };
@@ -637,7 +799,6 @@
     });
   }
 
-  // Standard multi-glow particle matching portal_effects.lua (Effects:particle with lightning_glow.png)
   function spawnGlowParticle(x, y, vx, vy, colour, shadeIdx, life, startSize, endSize, resistance, gravity, randomness, alpha) {
     if (state.particles.length > 220) return;
     state.particles.push({
@@ -664,7 +825,6 @@
     for (i = 0; i < 24; i++) {
       a = rand(0, Math.PI * 2);
       sp = rand(1.6, 6.2);
-      // Authentic saw.lua blood red (190, 20, 20) + bright crimson droplets
       spawnSpark(x, y, Math.cos(a) * sp - 1.4, Math.sin(a) * sp - 2.0, Math.floor(rand(175, 235)), Math.floor(rand(16, 36)), 22, Math.floor(rand(20, 42)), rand(2.5, 5.0), 0.16);
     }
     for (i = 0; i < 8; i++) {
@@ -674,7 +834,15 @@
     }
   }
 
-  // Exact feel of portal_effects.lua Effects:ambient (cluster of standard glows rising softly)
+  function spawnEmpShortSparks(x, y) {
+    var i, a, sp;
+    for (i = 0; i < 9; i++) {
+      a = rand(0, Math.PI * 2);
+      sp = rand(1.0, 3.4);
+      spawnSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 0.8, 155, 225, 255, Math.floor(rand(12, 24)), rand(2, 3.6), 0.1);
+    }
+  }
+
   function spawnPortalAmbient(x, y, colour) {
     var a = rand(0, Math.PI * 2);
     var sp = rand(1.4, 3.2);
@@ -697,7 +865,6 @@
     );
   }
 
-  // Exact feel of portal_effects.lua Effects:transport (layered standard glows bursting outward)
   function spawnPortalBurst(x, y, colour) {
     var i, a, sp, shade, sz;
     for (i = 0; i < 10; i++) {
@@ -730,12 +897,27 @@
     return (from + d + 360) % 360;
   }
 
+  function turretAngleTo(ax, ay, tx, ty) {
+    var deg = Math.atan2(tx - ax, ty - ay) * (180 / Math.PI);
+    if (deg < 0) deg += 360;
+    return deg;
+  }
+
   function resetScenario() {
     state.particles = [];
+    state.casings = [];
+    state.tracers = [];
+    state.hitFlashes = [];
+    state.mines = [];
+    state.trampolines = [];
     state.pauseTicks = 0;
     state.heli.active = false;
     state.bee.active = false;
     state.bee.carrying = false;
+    state.sentry.active = false;
+    state.emp.active = false;
+    state.emp.age = 0;
+    state.emp.triggered = false;
     state.explosion.active = false;
     state.explosion.tick = 0;
 
@@ -747,6 +929,9 @@
     w.flySheetTick = 0;
     w.walkPhase = 0;
     w.teleported = false;
+    w.hopped = false;
+    w.hitCount = 0;
+    w.bounces = 0;
 
     if (state.mode === 'saw') {
       var sv = SAW_VARIATIONS[state.varIndex % SAW_VARIATIONS.length];
@@ -758,7 +943,7 @@
       w.facing = -1;
       w.walkStartX = sv.walkStartX;
       w.x = sv.walkStartX;
-      w.y = PLAT_Y;
+      w.y = FLOOR_Y;
       w.vx = 0;
       w.vy = 0;
     } else if (state.mode === 'portal') {
@@ -774,7 +959,7 @@
       w.facing = 1;
       w.walkStartX = pv.walkStartX;
       w.x = pv.walkStartX;
-      w.y = PLAT_Y;
+      w.y = FLOOR_Y;
       w.vx = 0;
       w.vy = 0;
     } else if (state.mode === 'heli') {
@@ -803,7 +988,7 @@
       w.facing = bv.walkFacing;
       w.walkStartX = bv.walkStartX;
       w.x = bv.walkStartX;
-      w.y = PLAT_Y;
+      w.y = FLOOR_Y;
       w.vx = 0;
       w.vy = 0;
 
@@ -819,6 +1004,83 @@
       b.animTick = 0;
       b.phase = 'hover';
       b.carrying = false;
+    } else if (state.mode === 'sentry') {
+      var snv = SENTRY_VARIATIONS[state.varIndex % SENTRY_VARIATIONS.length];
+      w.phase = 'walk';
+      w.facing = -1;
+      w.walkStartX = snv.walkStartX;
+      w.x = snv.walkStartX;
+      w.y = FLOOR_Y;
+      w.vx = 0;
+      w.vy = 0;
+
+      var s = state.sentry;
+      s.active = true;
+      s.x = snv.sentryX;
+      s.y = FLOOR_Y + 2;
+      s.team = snv.team;
+      s.side = 1;
+      s.idle = 90;
+      s.angle = 90;
+      s.sweepDir = 1;
+      s.phase = 'idle';
+      s.lockTicks = 0;
+      s.cooldown = 0;
+      s.anim = 0;
+      s.flareTicks = 0;
+      s.disabled = false;
+    } else if (state.mode === 'emp') {
+      var ev = EMP_VARIATIONS[state.varIndex % EMP_VARIATIONS.length];
+      w.phase = 'walk';
+      w.facing = ev.walkFacing;
+      w.walkStartX = ev.walkStartX;
+      w.x = ev.walkStartX;
+      w.y = FLOOR_Y;
+      w.vx = 0;
+      w.vy = 0;
+
+      var es = state.sentry;
+      es.active = true;
+      es.x = ev.sentryX;
+      es.y = FLOOR_Y + 2;
+      es.team = ev.sentryTeam;
+      es.side = ev.sentrySide;
+      es.idle = ev.sentrySide < 0 ? 270 : 90;
+      es.angle = es.idle;
+      es.sweepDir = 1;
+      es.phase = 'idle';
+      es.lockTicks = 0;
+      es.cooldown = 0;
+      es.anim = 0;
+      es.flareTicks = 0;
+      es.disabled = false;
+
+      for (var mi = 0; mi < ev.mines.length; mi++) {
+        state.mines.push({
+          x: ev.mines[mi],
+          y: FLOOR_Y - 3,
+          disabled: false,
+          blinkOffset: mi * 9
+        });
+      }
+    } else if (state.mode === 'trampoline') {
+      var tv = TRAMPOLINE_VARIATIONS[state.varIndex % TRAMPOLINE_VARIATIONS.length];
+      for (var ti = 0; ti < tv.trampolines.length; ti++) {
+        state.trampolines.push({
+          x: tv.trampolines[ti],
+          y: FLOOR_Y,
+          jumpTicks: 0,
+          lift: 0,
+          cooldown: 0
+        });
+      }
+      w.phase = 'jump_air';
+      w.facing = tv.facing;
+      w.x = tv.startX;
+      w.y = tv.startY;
+      w.vx = tv.startVx;
+      w.vy = tv.startVy;
+      w.lnkTick = 14;
     }
     syncUiStatus();
   }
@@ -842,7 +1104,7 @@
   function stepSim() {
     state.tick++;
 
-    // Update particles (saw blood sparks + portal standard glows)
+    // Update particles
     var i, p, ra, rs;
     for (i = state.particles.length - 1; i >= 0; i--) {
       p = state.particles[i];
@@ -863,11 +1125,67 @@
       }
     }
 
+    // Update brass casings (sentry_gun.lua lines 27-55)
+    for (i = state.casings.length - 1; i >= 0; i--) {
+      var c = state.casings[i];
+      c.age++;
+      c.x += c.vx;
+      c.y += c.vy;
+      c.vy += GRAVITY * 0.85;
+      if (c.age >= 55 || c.y > H + 30) {
+        state.casings.splice(i, 1);
+      }
+    }
+
+    // Update bullet tracers
+    for (i = state.tracers.length - 1; i >= 0; i--) {
+      state.tracers[i].age++;
+      if (state.tracers[i].age >= state.tracers[i].life) {
+        state.tracers.splice(i, 1);
+      }
+    }
+
+    // Update uzihit impact flashes
+    for (i = state.hitFlashes.length - 1; i >= 0; i--) {
+      state.hitFlashes[i].age++;
+      if (state.hitFlashes[i].age >= 10) {
+        state.hitFlashes.splice(i, 1);
+      }
+    }
+
     // Update WA stock explosion (elipse50 + circle50 + expow only)
     if (state.explosion.active) {
       state.explosion.tick++;
       if (state.explosion.tick >= 44) {
         state.explosion.active = false;
+      }
+    }
+
+    // Update EMP expanding wave (emp_limited.lua lines 133-144)
+    if (state.emp.active) {
+      state.emp.age++;
+      var n = state.emp.age;
+      var factor = 0.5 + 0.25 * Math.min(n, 31) + 0.075 * Math.max(0, n - 31);
+      var waveR = 128 * factor;
+
+      // Disable mines the moment the expanding EMP circle reaches them
+      for (i = 0; i < state.mines.length; i++) {
+        var m = state.mines[i];
+        if (!m.disabled && Math.abs(m.x - state.emp.x) <= waveR) {
+          m.disabled = true;
+          spawnEmpShortSparks(m.x, m.y - 4);
+        }
+      }
+      // Disable sentry the moment the expanding EMP circle reaches it
+      if (state.sentry.active && !state.sentry.disabled && Math.abs(state.sentry.x - state.emp.x) <= waveR) {
+        state.sentry.disabled = true;
+        state.sentry.phase = 'disabled';
+        state.sentry.flareTicks = 0;
+        spawnEmpShortSparks(state.sentry.x, state.sentry.y - 22);
+      }
+
+      if (state.emp.age >= 95) {
+        state.emp.active = false;
       }
     }
 
@@ -899,6 +1217,12 @@
       stepHeli();
     } else if (state.mode === 'bee') {
       stepBeeScenario(w);
+    } else if (state.mode === 'sentry') {
+      stepSentryScenario(w);
+    } else if (state.mode === 'emp') {
+      stepEmpScenario(w);
+    } else if (state.mode === 'trampoline') {
+      stepTrampolineScenario(w);
     }
   }
 
@@ -911,7 +1235,7 @@
     var idx = Math.floor((15 * (w.walkPhase & 65535)) / 65536);
     if (idx > 14) idx = 14;
     w.x = w.walkStartX + w.facing * WALK_EASE[idx];
-    w.y = PLAT_Y;
+    w.y = FLOOR_Y;
   }
 
   function stepSawWorm(w) {
@@ -1002,7 +1326,6 @@
         w.lnkTick++;
       }
 
-      // Check real portal opening crossing (worm body center against left portal face)
       var bodyY = w.y - WORM_FEET_OFFSET;
       if (
         !w.teleported &&
@@ -1013,27 +1336,24 @@
         spawnPortalBurst(state.portal.leftX, state.portal.leftY, state.portal.leftColor);
         state.portal.entryFlash = 14;
 
-        // Authentic portal_velocity.lua rules.worm[3][7] (left-wall entry -> right-wall exit):
         var nvx = w.vx;
         if (nvx < 2.2) nvx = Math.max(2.4, Math.abs(nvx));
         var nvy = w.vy > 0 ? -Math.max(1.8, Math.min(2.6, w.vy)) : Math.min(-1.6, w.vy);
 
-        // Place worm right outside exit portal plane, keeping natural vertical offset
         var offsetFromCenter = Math.max(-10, Math.min(10, bodyY - state.portal.leftY));
         w.x = state.portal.rightX + 8;
         w.y = state.portal.rightY + offsetFromCenter + WORM_FEET_OFFSET;
         w.vx = nvx;
         w.vy = nvy;
         w.facing = 1;
-        w.lnkTick = -1; // Clean exit arc: wflyup -> wflylnk -> wflydn!
+        w.lnkTick = -1;
 
         spawnPortalBurst(state.portal.rightX, state.portal.rightY, state.portal.rightColor);
         state.portal.exitFlash = 14;
       }
 
-      // Land cleanly on right platform surface
-      if (w.teleported && w.vy > 0 && w.y >= PLAT_Y) {
-        w.y = PLAT_Y;
+      if (w.teleported && w.vy > 0 && w.y >= FLOOR_Y) {
+        w.y = FLOOR_Y;
         w.vx = 0;
         w.vy = 0;
         w.phase = 'walk_out';
@@ -1054,7 +1374,6 @@
     }
   }
 
-  /* ---- Helicopter Simulation (helicopter.lua flight + dash + airflow streamlines) ---- */
   function stepHeli() {
     var hv = HELI_VARIATIONS[state.varIndex % HELI_VARIATIONS.length];
     var h = state.heli;
@@ -1070,7 +1389,6 @@
       var maxSpeed = dist < 60 ? Math.max(1.2, (dist / 60) * 4.4) : 4.4;
       var wantVx = dist > 1 ? (dx / dist) * maxSpeed : 0;
       var wantVy = dist > 1 ? (dy / dist) * maxSpeed : 0;
-      // Gentle hover bobbing
       wantVy += Math.sin(state.tick * 0.14) * 0.45;
 
       h.vx += (wantVx - h.vx) * 0.1;
@@ -1097,7 +1415,6 @@
         }
       }
     } else if (h.phase === 'windup') {
-      // Brief anticipation bank before hitting Shift to dash!
       h.windupTicks++;
       h.facing = hv.dashFacing;
       h.vx *= 0.86;
@@ -1110,7 +1427,6 @@
         h.phase = 'dash';
       }
     } else if (h.phase === 'dash') {
-      // High-speed helicopter dash (helicopter.lua lines 282-292, 359-364)
       h.vx += (hv.dashVx - h.vx) * 0.24;
       h.vy += (hv.dashVy - h.vy) * 0.24;
       h.x += h.vx;
@@ -1131,12 +1447,10 @@
     h.flow = (h.flow + flowStep) % 100000;
   }
 
-  /* ---- Keeper Bee Simulation (bee.lua kidnap upward OR explode -> WA blast) ---- */
   function stepBeeScenario(w) {
     var bv = BEE_VARIATIONS[state.varIndex % BEE_VARIATIONS.length];
     var b = state.bee;
 
-    // 1. Update bee wing-flap animation (bee.lua lines 675-684)
     if (b.active) {
       var speedPx = Math.abs(b.vx) + Math.abs(b.vy);
       var hold = Math.max(2, 5 - speedPx * 0.45);
@@ -1147,7 +1461,6 @@
       }
     }
 
-    // 2. Worm movement
     if (w.phase === 'walk') {
       stepWalkCycle(w);
       if (bv.walkFacing > 0) {
@@ -1169,9 +1482,7 @@
 
     if (!b.active) return;
 
-    // 3. Bee AI states
     if (b.phase === 'hover') {
-      // Swoop down to patrol/hover spot over the island while waiting for worm to enter sensor range
       var hdx = bv.hoverX - b.x;
       var hdy = (bv.hoverY + Math.sin(state.tick * 0.16) * 8) - b.y;
       var hdist = Math.sqrt(hdx * hdx + hdy * hdy);
@@ -1211,7 +1522,6 @@
 
       if (cdist <= 22) {
         if (bv.mode === 'kidnap') {
-          // Authentic bee.lua startSting: head down (90 deg), stinger up under worm, lift upward!
           b.phase = 'kidnap';
           b.carrying = true;
           b.vx = bv.liftDriftVx;
@@ -1221,7 +1531,6 @@
           w.x = b.x;
           w.y = b.y - 12;
         } else {
-          // Variation 2: Explode on contact with WA elipse50 + circle50 + POW/BAM! (no particles!)
           b.active = false;
           b.phase = 'gone';
           state.explosion.active = true;
@@ -1237,20 +1546,312 @@
         }
       }
     } else if (b.phase === 'kidnap') {
-      // Lift the worm straight upward off the top of the screen
       b.vx = bv.liftDriftVx + Math.sin(state.tick * 0.22) * 0.45;
       b.vy = -3.6;
       b.x += b.vx;
       b.y += b.vy;
       b.rot = 90;
 
-      // Worm sits perched right above the bee's stinger (bee.lua STING_GAP_PX = 18)
       w.x = b.x;
       w.y = b.y - 8;
 
       if (b.y < -45) {
         b.active = false;
         b.phase = 'gone';
+        w.visible = false;
+        w.phase = 'done';
+        state.pauseTicks = 24;
+      }
+    }
+  }
+
+  /* ---- Sentry Gun Simulation (sentry_gun.lua + turret.lua) ---- */
+  function stepSentryScenario(w) {
+    var snv = SENTRY_VARIATIONS[state.varIndex % SENTRY_VARIATIONS.length];
+    var s = state.sentry;
+    var pivotX = s.x;
+    var pivotY = s.y - 22;
+
+    if (s.flareTicks > 0) s.flareTicks--;
+
+    // Worm walking in from right (or mid-air hop in Variation 2) before being gunned down
+    if (w.phase === 'walk') {
+      stepWalkCycle(w);
+      w.alpha = Math.min(1, Math.max(0, (PLAT_RIGHT - 16 - w.x) / 36));
+      if (snv.wormHop && !w.hopped && w.x <= snv.hopAtX) {
+        w.hopped = true;
+        w.phase = 'jump_prep';
+        w.prepTick = 0;
+      }
+    } else if (w.phase === 'jump_prep') {
+      w.prepTick++;
+      if (w.prepTick >= 8) {
+        w.phase = 'jump_air';
+        w.vx = -2.2;
+        w.vy = -4.9;
+        w.lnkTick = -1;
+      }
+    } else if (w.phase === 'jump_air') {
+      w.x += w.vx;
+      w.y += w.vy;
+      w.vy += GRAVITY;
+      if (w.lnkTick < 0 && w.vy >= -0.9) w.lnkTick = 0;
+      else if (w.lnkTick >= 0 && w.lnkTick < 14) w.lnkTick++;
+      if (w.vy > 0 && w.y >= FLOOR_Y) {
+        w.y = FLOOR_Y;
+        w.vx = 0;
+        w.vy = 0;
+        w.phase = 'walk';
+        w.walkStartX = w.x;
+        w.walkPhase = 0;
+      }
+    } else if (w.phase === 'hurt_fly') {
+      w.x += w.vx;
+      w.y += w.vy;
+      w.vy += GRAVITY;
+      // Bounce lightly along grass while still over the island as bullets keep shredding it right
+      if (w.x <= PLAT_RIGHT + 10 && w.y >= FLOOR_Y && w.vy > 0) {
+        w.y = FLOOR_Y;
+        w.vy = -Math.abs(w.vy) * 0.35;
+        w.vx *= 0.88;
+      }
+      // Fade cleanly out on the right side as gunned down into oblivion!
+      if (w.x > PLAT_RIGHT - 48) {
+        w.alpha = Math.max(0, 1 - (w.x - (PLAT_RIGHT - 48)) / 92);
+      }
+      if (w.x > W + 18 || w.alpha <= 0.01 || w.y > H + 50) {
+        w.visible = false;
+        w.phase = 'done';
+        s.phase = 'idle';
+        state.pauseTicks = 24;
+      }
+    }
+
+    // Sentry AI: idle sweep -> acquire & lock -> rapid-fire shredding!
+    if (s.phase === 'idle') {
+      var sweepWant = s.idle + s.sweepDir * 10;
+      s.angle = turnTowardDeg(s.angle, sweepWant, 0.55);
+      if (Math.abs(((s.angle - sweepWant + 540) % 360) - 180) < 0.8) {
+        s.sweepDir = -s.sweepDir;
+      }
+      if (w.visible && w.phase !== 'done' && w.x <= snv.detectAtX) {
+        s.phase = 'lock';
+        s.lockTicks = 14;
+      }
+    } else if (s.phase === 'lock') {
+      var aimLock = turretAngleTo(pivotX, pivotY, w.x, w.y - 12);
+      s.angle = turnTowardDeg(s.angle, aimLock, 3.0);
+      s.lockTicks--;
+      if (s.lockTicks <= 0) {
+        s.phase = 'firing';
+        s.cooldown = 0;
+        s.anim = 0;
+      }
+    } else if (s.phase === 'firing') {
+      if (!w.visible || w.phase === 'done' || w.alpha < 0.08) {
+        s.phase = 'idle';
+        return;
+      }
+      s.anim++;
+      var aim = turretAngleTo(pivotX, pivotY, w.x, w.y - 12);
+      s.angle = turnTowardDeg(s.angle, aim, 3.5);
+      if (s.cooldown > 0) {
+        s.cooldown--;
+      } else {
+        s.cooldown = snv.shotEvery;
+        s.flareTicks = 3;
+
+        // Muzzle point + bullet spread (sentry_gun.lua lines 64-68)
+        var dev = rand(-2.2, 2.2);
+        var rad = (s.angle + dev) * (Math.PI / 180);
+        var mx = pivotX + Math.sin(rad) * 16;
+        var my = pivotY + Math.cos(rad) * 16;
+
+        // Eject brass shell casing
+        var ejectRad = rad + (90 * s.side + rand(-17, 17)) * (Math.PI / 180);
+        var ejectSp = rand(2.0, 3.1);
+        state.casings.push({
+          x: pivotX,
+          y: pivotY,
+          vx: Math.sin(ejectRad) * ejectSp,
+          vy: Math.cos(ejectRad) * ejectSp - 1.2,
+          age: 0
+        });
+
+        // Bullet tracer streak + WA uzihit spark right on worm
+        var hitX = w.x + rand(-6, 6);
+        var hitY = w.y - 12 + rand(-7, 5);
+        state.tracers.push({ x0: mx, y0: my, x1: hitX, y1: hitY, age: 0, life: 3 });
+        state.hitFlashes.push({ x: hitX, y: hitY, age: 0 });
+
+        // Knock worm relentlessly rightward & juggle it off screen
+        w.hitCount++;
+        if (w.phase !== 'hurt_fly') {
+          w.phase = 'hurt_fly';
+          w.vx = snv.pushVx + 1.4;
+          w.vy = snv.pushVy;
+          w.facing = 1;
+        } else {
+          w.vx = Math.min(7.8, Math.max(2.4, w.vx + snv.pushVx));
+          w.vy = Math.max(-4.8, Math.min(-1.4, w.vy - 1.55));
+        }
+      }
+    }
+  }
+
+  /* ---- EMP Simulation (emp_limited.lua expanding glow ring + disabling mines & sentry) ---- */
+  function stepEmpScenario(w) {
+    var ev = EMP_VARIATIONS[state.varIndex % EMP_VARIATIONS.length];
+    var s = state.sentry;
+
+    // Sentry either sweeps / spots worm before EMP, or droops powerless 45 deg down after EMP
+    if (s.disabled) {
+      var restWant = s.idle - 45 * s.side;
+      s.angle = turnTowardDeg(s.angle, restWant, 1.4);
+    } else {
+      var distW = Math.abs(w.x - s.x);
+      if (distW < 290 && w.phase !== 'done') {
+        // Alert red LED and tracking just as the worm pops EMP!
+        s.phase = 'lock';
+        var aimW = turretAngleTo(s.x, s.y - 22, w.x, w.y - 12);
+        s.angle = turnTowardDeg(s.angle, aimW, 1.8);
+      } else {
+        s.phase = 'idle';
+        var swWant = s.idle + s.sweepDir * 10;
+        s.angle = turnTowardDeg(s.angle, swWant, 0.55);
+        if (Math.abs(((s.angle - swWant + 540) % 360) - 180) < 0.8) {
+          s.sweepDir = -s.sweepDir;
+        }
+      }
+    }
+
+    if (w.phase === 'walk') {
+      stepWalkCycle(w);
+      if (ev.walkFacing > 0) {
+        w.alpha = Math.min(1, Math.max(0, (w.x - (PLAT_LEFT + 16)) / 36));
+        if (!state.emp.triggered && w.x >= ev.empAtX) {
+          w.phase = 'emp_cast';
+          w.prepTick = 0;
+          w.alpha = 1;
+        }
+      } else {
+        w.alpha = Math.min(1, Math.max(0, (PLAT_RIGHT - 16 - w.x) / 36));
+        if (!state.emp.triggered && w.x <= ev.empAtX) {
+          w.phase = 'emp_cast';
+          w.prepTick = 0;
+          w.alpha = 1;
+        }
+      }
+    } else if (w.phase === 'emp_cast') {
+      w.prepTick++;
+      if (w.prepTick === 12 && !state.emp.triggered) {
+        state.emp.triggered = true;
+        state.emp.active = true;
+        state.emp.x = w.x;
+        state.emp.y = w.y - 14;
+        state.emp.age = 0;
+      }
+      if (w.prepTick >= 24) {
+        w.phase = 'walk_out';
+        w.walkStartX = w.x;
+        w.walkPhase = 0;
+      }
+    } else if (w.phase === 'walk_out') {
+      stepWalkCycle(w);
+      var distExit = ev.walkFacing > 0 ? (ev.exitX - w.x) : (w.x - ev.exitX);
+      if (distExit < 44) {
+        w.alpha = Math.max(0, distExit / 44);
+      }
+      if (distExit <= 0) {
+        w.visible = false;
+        w.phase = 'done';
+        state.pauseTicks = 26;
+      }
+    }
+  }
+
+  /* ---- Trampoline Simulation (trampoline.lua BOUNCE=7 + lift 1..2, ACROSS=3) ---- */
+  function stepTrampolineScenario(w) {
+    var tv = TRAMPOLINE_VARIATIONS[state.varIndex % TRAMPOLINE_VARIATIONS.length];
+    var i, tr;
+    for (i = 0; i < state.trampolines.length; i++) {
+      tr = state.trampolines[i];
+      if (tr.jumpTicks > 0) tr.jumpTicks--;
+      if (tr.cooldown > 0) tr.cooldown--;
+    }
+
+    if (w.phase === 'jump_air') {
+      w.x += w.vx;
+      w.y += w.vy;
+      w.vy += GRAVITY;
+
+      if (w.lnkTick < 0 && w.vy >= -0.9) {
+        w.lnkTick = 0;
+      } else if (w.lnkTick >= 0 && w.lnkTick < 14) {
+        w.lnkTick++;
+      }
+
+      // Check contact with trampoline top pad while falling
+      if (w.vy > 0) {
+        for (i = 0; i < state.trampolines.length; i++) {
+          tr = state.trampolines[i];
+          var padY = tr.y - 14;
+          if (tr.cooldown === 0 && Math.abs(w.x - tr.x) <= 34 && w.y >= padY && w.y <= tr.y + 8) {
+            tr.jumpTicks = 9;
+            tr.cooldown = 14;
+            tr.lift = (tr.lift % 2) + 1;
+            w.bounces++;
+            w.y = padY;
+            var boostLift = w.bounces >= 2 ? 1.6 : tr.lift;
+            w.vy = -(tv.bounceBaseVy + boostLift);
+            w.vx = w.x <= tr.x ? tv.bounceVx : -tv.bounceVx;
+            if (w.bounces >= 2) {
+              w.vx = w.vx > 0 ? w.vx + 0.35 : w.vx - 0.35;
+            }
+            w.facing = w.vx >= 0 ? 1 : -1;
+            w.lnkTick = -1;
+
+            // Subtle white spring dust puffs from the pad edges
+            for (var si = 0; si < 8; si++) {
+              spawnSpark(
+                w.x + rand(-18, 18),
+                padY + 2,
+                rand(-2.0, 2.0),
+                rand(-2.2, -0.4),
+                235, 240, 245,
+                Math.floor(rand(10, 18)),
+                rand(2.0, 3.6),
+                0.08
+              );
+            }
+            break;
+          }
+        }
+      }
+
+      // Land on physical grass floor after bouncing if still over the island
+      if (w.bounces > 0 && w.vy > 0 && w.y >= FLOOR_Y && w.x >= PLAT_LEFT + 8 && w.x <= PLAT_RIGHT - 8) {
+        w.y = FLOOR_Y;
+        w.vx = 0;
+        w.vy = 0;
+        w.phase = 'walk_out';
+        w.walkStartX = w.x;
+        w.walkPhase = 0;
+      }
+
+      // Or exit cleanly off the sides if vaulted past the island
+      if (w.x < -45 || w.x > W + 45 || w.y > H + 55) {
+        w.visible = false;
+        w.phase = 'done';
+        state.pauseTicks = 24;
+      }
+    } else if (w.phase === 'walk_out') {
+      stepWalkCycle(w);
+      var edgeDist = w.facing > 0 ? ((PLAT_RIGHT - 16) - w.x) : (w.x - (PLAT_LEFT + 16));
+      if (edgeDist < 42) {
+        w.alpha = Math.max(0, edgeDist / 42);
+      }
+      if (edgeDist <= 0) {
         w.visible = false;
         w.phase = 'done';
         state.pauseTicks = 24;
@@ -1266,11 +1867,9 @@
     var drawSize = 220 * s.size;
     var half = drawSize * 0.5;
 
-    // 1. Stationary hub (frame 3 normal, frame 4 bloody)
     var innerFrame = s.bloodLevel >= 2 ? 4 : 3;
     ctx.drawImage(sheet, 0, innerFrame * 220, 220, 220, Math.round(s.x - half), Math.round(s.y - half), drawSize, drawSize);
 
-    // 2. Spinning outer blade (frames 0/1/2 normal -> bloody)
     var outerFrame = s.bloodLevel;
     ctx.save();
     ctx.translate(s.x, s.y);
@@ -1287,7 +1886,6 @@
     var ph = 86 * pulse;
     var glows = colour === 1 ? glowCanvases.orange : glowCanvases.blue;
 
-    // Soft additive halo using alpha-keyed standard glow (zero black square!)
     if (glows.length > 0) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -1303,10 +1901,149 @@
       ctx.restore();
     }
 
-    // Crisp portal quad sprite (already alpha-transparent)
     ctx.save();
     ctx.drawImage(img, Math.round(x - pw * 0.5), Math.round(y - ph * 0.5), pw, ph);
     ctx.restore();
+  }
+
+  function drawSentryBase() {
+    var s = state.sentry;
+    if (!s.active || !imgs.sentry_base) return;
+    // Matches turret.lua line 718: BASE:put(s.x + 1, s.y - 9, 64, 64)
+    ctx.drawImage(imgs.sentry_base, Math.round(s.x + 1 - 32), Math.round(s.y - 9 - 32), 64, 64);
+  }
+
+  function drawSentryHeadAndFX() {
+    var s = state.sentry;
+    if (!s.active) return;
+
+    // 1. Ejected brass shell casings (behind turret head, in front of terrain)
+    if (imgs.sentry_casing && state.casings.length > 0) {
+      for (var ci = 0; ci < state.casings.length; ci++) {
+        var c = state.casings[ci];
+        var cf = c.age % 16;
+        ctx.drawImage(imgs.sentry_casing, 0, cf * 60, 60, 60, Math.round(c.x - 30), Math.round(c.y - 30), 60, 60);
+      }
+    }
+
+    // 2. Bullet tracer streaks
+    if (state.tracers.length > 0) {
+      ctx.save();
+      ctx.lineWidth = 1.6;
+      for (var ti = 0; ti < state.tracers.length; ti++) {
+        var tr = state.tracers[ti];
+        var ta = Math.max(0, 1 - tr.age / tr.life);
+        ctx.strokeStyle = 'rgba(255, 240, 165, ' + (ta * 0.85).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.moveTo(tr.x0, tr.y0);
+        ctx.lineTo(tr.x1, tr.y1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 3. Rotating gun head (turret.lua lines 719-738)
+    var hx = s.x;
+    var hy = s.y - 22;
+    var drawDeg = (90 - s.angle + 360) % 360;
+    var r = drawDeg * (Math.PI / 180);
+    var pose = s.phase === 'firing' ? (1 + (Math.floor(s.anim / 3) % 2)) : 0;
+    var gunSheet = s.team === 'blue' ? (tintedSentryGuns.blue || imgs.sentry_gun) : (tintedSentryGuns.red || imgs.sentry_gun);
+
+    if (gunSheet) {
+      ctx.save();
+      ctx.translate(Math.round(hx), Math.round(hy));
+      ctx.rotate(r);
+      // Mirror vertically when aiming left so turret stays right-side up!
+      if (s.angle > 180) {
+        ctx.scale(1, -1);
+      }
+      ctx.drawImage(gunSheet, 0, pose * 144, 144, 144, -72, -72, 144, 144);
+
+      // Muzzle flare (turret_flare.png frame 1, clean alpha transparency!)
+      if (s.flareTicks > 0 && imgs.sentry_flare) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(imgs.sentry_flare, 0, 144, 144, 144, -72, -72, 144, 144);
+      }
+      ctx.restore();
+    }
+
+    // 4. Status LED light (turret.lua lines 688-695, 735-738)
+    var ledColor = '#30ff50'; // ready green
+    var blink = true;
+    if (s.disabled) {
+      ledColor = '#282828'; // EMP off
+      blink = false;
+    } else if (s.phase === 'lock' || s.phase === 'firing') {
+      ledColor = '#ff3030'; // tracking/firing red
+    }
+    var dim = blink && (state.tick % 24 >= 12);
+    var lx = hx + (-7 * Math.cos(r) + 3 * Math.sin(r));
+    var ly = hy + (-7 * Math.sin(r) - 3 * Math.cos(r)) - 4;
+    ctx.save();
+    ctx.globalAlpha = dim ? 0.45 : 1;
+    ctx.fillStyle = ledColor;
+    ctx.beginPath();
+    ctx.arc(Math.round(lx), Math.round(ly), 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMines() {
+    if (state.mines.length === 0) return;
+    for (var i = 0; i < state.mines.length; i++) {
+      var m = state.mines[i];
+      // Armed mines blink red (mineon) until EMP turns them off (static mineoff)
+      var blinkingOn = !m.disabled && (((state.tick + m.blinkOffset) % 22) < 9);
+      var sheet = blinkingOn ? imgs.mineon : imgs.mineoff;
+      if (!sheet) continue;
+      ctx.drawImage(sheet, 0, 0, 60, 60, Math.round(m.x - 30), Math.round(m.y - 30), 60, 60);
+    }
+  }
+
+  function drawTrampolines() {
+    if (state.trampolines.length === 0) return;
+    for (var i = 0; i < state.trampolines.length; i++) {
+      var tr = state.trampolines[i];
+      var isSprung = tr.jumpTicks > 0;
+      var img = isSprung ? (imgs.jumptramp || imgs.tramp) : imgs.tramp;
+      if (!img) continue;
+      // Align bottom of 70x32 (idle) / 70x34 (sprung) sprite right onto FLOOR_Y
+      var dw = img.width || 70;
+      var dh = img.height || 32;
+      ctx.drawImage(img, Math.round(tr.x - dw * 0.5), Math.round(tr.y - dh + 4), dw, dh);
+    }
+  }
+
+  // Exact emp_limited.lua expanding glow circle (lines 133-144)
+  function drawEmpFlash() {
+    if (!state.emp.active || !imgs.emp_flash) return;
+    var n = state.emp.age;
+    var alpha = Math.max(0, (255 - n * 2.6) / 255);
+    if (alpha <= 0.01) return;
+    var factor = 0.5 + 0.25 * Math.min(n, 31) + 0.075 * Math.max(0, n - 31);
+    var r = 128 * factor;
+    var x = state.emp.x;
+    var y = state.emp.y;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(imgs.emp_flash, x - r, y - r, r * 2, r * 2);
+    if (tintedEmpCyan) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha * 0.72;
+      ctx.drawImage(tintedEmpCyan, x - r, y - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+
+  function drawHitFlashes() {
+    if (!imgs.uzihit || state.hitFlashes.length === 0) return;
+    for (var i = 0; i < state.hitFlashes.length; i++) {
+      var hf = state.hitFlashes[i];
+      var frame = Math.min(9, hf.age);
+      ctx.drawImage(imgs.uzihit, 0, frame * 60, 60, 60, Math.round(hf.x - 30), Math.round(hf.y - 30), 60, 60);
+    }
   }
 
   function drawHeliStreaks(h) {
@@ -1391,29 +2128,23 @@
     ctx.restore();
   }
 
-  // Classic WA stock explosion: strictly ONLY elipse50, circle50, and comic POW/BAM! (no particles!)
   function drawWAExplosion() {
     var ex = state.explosion;
     if (!ex.active) return;
     var t = ex.tick;
 
-    // 1. Expanding shockwave ellipse (elipse50.png: 20 frames of 150x150, 2 ticks per frame)
     if (imgs.elipse50) {
       var ef = Math.floor(t / 2);
       if (ef < 20) {
         ctx.drawImage(imgs.elipse50, 0, ef * 150, 150, 150, Math.round(ex.x - 75), Math.round(ex.y - 75), 150, 150);
       }
     }
-
-    // 2. Bright core blast circle (circle50.png: 8 frames of 100x100, 2 ticks per frame)
     if (imgs.circle50) {
       var cf = Math.floor(t / 2);
       if (cf < 8) {
         ctx.drawImage(imgs.circle50, 0, cf * 100, 100, 100, Math.round(ex.x - 50), Math.round(ex.y - 50), 100, 100);
       }
     }
-
-    // 3. Comic explosion text (expow.png: 12 frames of 60x60, 2 ticks per frame, starts right on impact)
     if (imgs.expow) {
       var pf = Math.floor(t / 2);
       if (pf < 12) {
@@ -1444,6 +2175,9 @@
       var walkIdx = Math.floor((15 * (w.walkPhase & 65535)) / 65536);
       if (walkIdx > 14) walkIdx = 14;
       drawWormSprite(imgs.wwalk, walkIdx, w.walkStartX, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'emp_cast') {
+      var ef = Math.min(9, Math.floor(w.prepTick / 2));
+      drawWormSprite(imgs.wselbak || imgs.wwalk, ef, w.x, w.y, w.facing, w.alpha);
     } else if (w.phase === 'jump_prep') {
       var jf = Math.min(9, Math.floor((w.prepTick / 10) * 10));
       drawWormSprite(imgs.wjump, jf, w.x, w.y, w.facing, w.alpha);
@@ -1459,7 +2193,6 @@
         drawWormSprite(imgs.wflydn, df, w.x, w.y, w.facing, w.alpha);
       }
     } else if (w.phase === 'kidnapped') {
-      // Struggling worm lifted upward by the Keeper Bee
       var kf = Math.floor(state.tick / 3) % 2;
       drawWormSprite(imgs.wflyup, kf, w.x, w.y, w.facing, w.alpha);
     } else if (w.phase === 'hurt_fly') {
@@ -1484,7 +2217,6 @@
       if (p.kind === 'glow') {
         set = p.colour === 1 ? glowCanvases.orange : glowCanvases.blue;
         if (!set || set.length === 0) continue;
-        // Shift gradually from brighter tint toward deeper tint over life (like portal_effects.lua)
         var sIdx = Math.min(set.length - 1, Math.floor(p.shadeIdx * 0.5 + t * (set.length - 1)));
         glowCanvas = set[sIdx];
         sz = p.startSize + t * (p.endSize - p.startSize);
@@ -1511,31 +2243,44 @@
     ctx.clearRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = false;
 
-    // 1. Saw draws BEHIND terrain (z-plane behind terrain)
+    // 1. Behind-terrain layer (Saw blade + Sentry base tripod tucked behind grass)
     if (state.mode === 'saw') {
       drawSawBehindTerrain();
+    } else if (state.mode === 'sentry' || state.mode === 'emp') {
+      drawSentryBase();
     }
 
-    // 2. Terrain platform (plus center wall in Portal mode)
+    // 2. Terrain platform (with top grass + bottom ceiling fringe, plus wall in Portal mode)
     var terrain = state.mode === 'portal' ? terrainPortalCanvas : terrainBaseCanvas;
     if (terrain) {
       ctx.drawImage(terrain, 0, 0);
     }
 
-    // 3. Portals sit glowing on both faces of the center wall (independent heights!)
+    // 3. Portals on center wall faces
     if (state.mode === 'portal') {
       drawPortalQuad(state.portal.leftX, state.portal.leftY, state.portal.leftColor, state.portal.entryFlash);
       drawPortalQuad(state.portal.rightX, state.portal.rightY, state.portal.rightColor, state.portal.exitFlash);
     }
 
-    // 4. Worm, Helicopter, Bee, Particles, and WA Explosion in front of terrain
+    // 4. Ground objects & actors (Mines, Trampolines, Worm, Sentry head/FX, Helicopter, Bee)
+    if (state.mode === 'emp') {
+      drawMines();
+    } else if (state.mode === 'trampoline') {
+      drawTrampolines();
+    }
     drawWorm();
-    if (state.mode === 'heli') {
+    if (state.mode === 'sentry' || state.mode === 'emp') {
+      drawSentryHeadAndFX();
+    } else if (state.mode === 'heli') {
       drawHeli();
     } else if (state.mode === 'bee') {
       drawBee();
     }
+
+    // 5. Foreground effects (hit flashes, particles, EMP expanding circle, WA explosion)
+    drawHitFlashes();
     drawParticles();
+    drawEmpFlash();
     drawWAExplosion();
   }
 
@@ -1633,7 +2378,7 @@
   }
 
   function onLoaded() {
-    bakeAllGlows();
+    bakeAllTints();
     terrainBaseCanvas = bakeTerrain(false);
     terrainPortalCanvas = bakeTerrain(true);
     ready = true;
