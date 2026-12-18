@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mods Showcase - WormBench for Worms Armageddon</title>
+  <meta name="description" content="Watch live 50 Hz interactive showcases of WormBench community mods for Worms Armageddon 3.8.1, including Saw and Portal Gun.">
+  <meta property="og:title" content="Mods Showcase - WormBench for Worms Armageddon">
+  <meta property="og:description" content="Interactive 50 Hz live showcase of WormBench mods for Worms Armageddon.">
+  <meta property="og:image" content="assets/logo.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Tektur:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-guide page-mods" data-i18n-page="mods">
+  <div id="page-wrap">
+    <!-- Background world layers: WA Jungle sky + volcano backdrop above, destroyed soil ground below -->
+    <div id="sky-layer" aria-hidden="true">
+      <div id="backdrop-horizon"></div>
+    </div>
+    <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+    <!-- ABOVE GROUND: Header + Live 50 Hz Interactive Mod Showcase Island -->
+    <section id="sky-anchor" class="guide-hero mods-hero">
+      <header id="hero-top">
+        <a href="index.html" class="logo-link" aria-label="WormBench Home">
+          <img class="wb-logo" src="assets/logo.png" alt="WormBench" width="380" height="96">
+        </a>
+
+        <nav id="hero-nav" aria-label="Main navigation">
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list" aria-label="Toggle navigation">
+            <span class="nav-bar"></span>
+            <span class="nav-bar"></span>
+            <span class="nav-bar"></span>
+          </button>
+          <ul id="nav-list" class="nav-list">
+            <li class="nav-item"><a class="nav-link" href="index.html" data-i18n="nav.home">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="getting-started.html" data-i18n="nav.gs">Getting Started</a></li>
+            <li class="nav-item"><a class="nav-link active" href="mods.html" aria-current="page" data-i18n="nav.mods">Mods</a></li>
+            <li class="nav-item"><a class="nav-link" href="weapon-editor.html" data-i18n="nav.we">Weapon Editor</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.wiki">Wiki</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" data-i18n="nav.docs">Documentation</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a></li>
+            <li class="nav-item nav-lang-item">
+              <select class="nav-lang-select" data-site-lang-select aria-label="Language" data-i18n-attr="aria-label:nav.lang_label">
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="pt-BR">PT-BR</option>
+                <option value="ru">RU</option>
+              </select>
+            </li>
+          </ul>
+        </nav>
+      </header>
+
+      <div class="guide-container">
+        <div class="guide-intro mods-intro">
+          <h1 class="guide-title" data-i18n="mods.title">Mods Showcase</h1>
+          <p class="guide-subtitle" data-i18n="mods.subtitle">
+            Click a mod below to watch it live on the Jungle platform, or let the showcase cycle through presets automatically.
+          </p>
+        </div>
+
+        <!-- Live 50 Hz Interactive Island Stage floating directly in the WA Jungle sky -->
+        <div class="showcase-stage-wrap">
+          <canvas id="showcase-canvas" class="showcase-canvas" width="720" height="350" role="img" aria-label="Interactive 50 Hz WormBench mod showcase stage"></canvas>
+
+          <div class="showcase-toolbar">
+            <button type="button" id="showcase-cycle-btn" class="showcase-pill active" aria-pressed="true" data-i18n="mods.ctrl.auto">Auto-Cycle Mods</button>
+            <button type="button" id="showcase-next-var" class="showcase-pill" data-i18n="mods.ctrl.next_var">Next Variation</button>
+            <span class="showcase-var-pill">
+              <span data-i18n="mods.ctrl.variation">Variation</span>
+              <strong id="showcase-var-badge">1 / 2</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Clickable Mod Preset Cards -->
+        <div class="showcase-picker" role="group" aria-label="Choose a mod preset">
+          <button type="button" class="mod-preset-card active" data-showcase-mod="saw" aria-pressed="true">
+            <img class="mod-preset-icon" src="assets/showcase/saw_icon.png" alt="Saw weapon icon" width="44" height="44">
+            <span class="mod-preset-body">
+              <span class="mod-preset-head">
+                <strong class="mod-preset-name" data-i18n="mods.saw.name">Saw</strong>
+                <span class="mod-preset-tag" data-i18n="mods.saw.tag">Hazard &amp; Weapon</span>
+              </span>
+              <span class="mod-preset-desc" data-i18n="mods.saw.short">
+                Spinning invincible blade planted behind the terrain. Slices worms on contact with red sparks and sends them flying.
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="mod-preset-card" data-showcase-mod="portal" aria-pressed="false">
+            <img class="mod-preset-icon" src="assets/showcase/portal_icon.png" alt="Portal Gun weapon icon" width="44" height="44">
+            <span class="mod-preset-body">
+              <span class="mod-preset-head">
+                <strong class="mod-preset-name" data-i18n="mods.portal.name">Portal Gun</strong>
+                <span class="mod-preset-tag" data-i18n="mods.portal.tag">Project X Port</span>
+              </span>
+              <span class="mod-preset-desc" data-i18n="mods.portal.short">
+                Fires linked Orange and Blue portals onto walls. Worms, crates, and projectiles warp seamlessly through solid terrain.
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="mod-preset-card" data-showcase-mod="heli" aria-pressed="false">
+            <img class="mod-preset-icon" src="assets/showcase/heli_icon.png" alt="Helicopter weapon icon" width="44" height="44">
+            <span class="mod-preset-body">
+              <span class="mod-preset-head">
+                <strong class="mod-preset-name" data-i18n="mods.heli.name">Helicopter</strong>
+                <span class="mod-preset-tag" data-i18n="mods.heli.tag">Utility &amp; Vehicle</span>
+              </span>
+              <span class="mod-preset-desc" data-i18n="mods.heli.short">
+                Full-control jetpack helicopter. Cruise freely over the map, then hold Shift to dash at high speed with airflow streaks.
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="mod-preset-card" data-showcase-mod="bee" aria-pressed="false">
+            <img class="mod-preset-icon" src="assets/showcase/bee_icon.png" alt="Keeper Bee weapon icon" width="44" height="44">
+            <span class="mod-preset-body">
+              <span class="mod-preset-head">
+                <strong class="mod-preset-name" data-i18n="mods.bee.name">Keeper Bee</strong>
+                <span class="mod-preset-tag" data-i18n="mods.bee.tag">AI Swarm</span>
+              </span>
+              <span class="mod-preset-desc" data-i18n="mods.bee.short">
+                Patrolling AI bees that lock onto moving worms, kidnapping them straight into the sky or bursting on impact.
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="guide-scroll-cue">
+          <a href="#mods-details" class="arrow-button" aria-label="Scroll to featured mod details">
+            <span class="scroll-cue-label" data-i18n="mods.scroll">Mod Highlights &amp; Install</span>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNDERGROUND: Featured Mods Breakdown & One-Click Install Guide -->
+    <main id="mods-details" class="guide-underground">
+      <div class="guide-container">
+        <div class="ug-header">
+          <h2 class="ug-title" data-i18n="mods.ug.title">Play 40+ Community Mods in One Click</h2>
+          <p class="ug-lead" data-i18n-html="mods.ug.lead">
+            All four showcased mods (and dozens more like Sentry Gun, Gravity Gun, Lightning Strike, and Bowling Ball) are included in the WormBench Modloader online catalogue.
+          </p>
+        </div>
+
+        <div class="mods-detail-grid">
+          <article class="mod-detail-card">
+            <div class="mod-detail-head">
+              <img class="mod-detail-icon" src="assets/showcase/saw_icon.png" alt="Saw icon" width="48" height="48">
+              <div>
+                <span class="section-badge" data-i18n="mods.saw.tag">Hazard &amp; Weapon</span>
+                <h3 class="mod-detail-title" data-i18n="mods.saw.name">Saw</h3>
+              </div>
+            </div>
+            <p class="mod-detail-text" data-i18n="mods.saw.detail">
+              Throw it like a grenade, place it neatly, or seed the whole map with random saws. Its spinning teeth slice worms on contact and bounce crates and missiles across the landscape.
+            </p>
+            <ul class="guide-points">
+              <li data-i18n-html="mods.saw.b1"><strong>Includes 4 components:</strong> Saw Grenade, Saw (Place), Random Saws, and Map Saws.</li>
+              <li data-i18n-html="mods.saw.b2"><strong>Configurable in Modloader:</strong> Scale blade size from 10% to 100%, tune spin speed, or place behind terrain.</li>
+            </ul>
+          </article>
+
+          <article class="mod-detail-card">
+            <div class="mod-detail-head">
+              <img class="mod-detail-icon" src="assets/showcase/portal_icon.png" alt="Portal Gun icon" width="48" height="48">
+              <div>
+                <span class="section-badge" data-i18n="mods.portal.tag">Project X Port</span>
+                <h3 class="mod-detail-title" data-i18n="mods.portal.name">Portal Gun</h3>
+              </div>
+            </div>
+            <p class="mod-detail-text" data-i18n="mods.portal.detail">
+              Shoot an Orange portal on one wall and a Blue portal on another to bend the map to your will. Works with worms, missiles, mines, crates, oil drums, and even mid-air aiming while jumping.
+            </p>
+            <ul class="guide-points">
+              <li data-i18n-html="mods.portal.b1"><strong>Momentum preserved:</strong> Jump in fast and rocket out the other side while keeping speed and direction.</li>
+              <li data-i18n-html="mods.portal.b2"><strong>Full Project X feel:</strong> Custom glowing crosshair, switchable portal colours, EMP support, and layered glow bursts.</li>
+            </ul>
+          </article>
+
+          <article class="mod-detail-card">
+            <div class="mod-detail-head">
+              <img class="mod-detail-icon" src="assets/showcase/heli_icon.png" alt="Helicopter icon" width="48" height="48">
+              <div>
+                <span class="section-badge" data-i18n="mods.heli.tag">Utility &amp; Vehicle</span>
+                <h3 class="mod-detail-title" data-i18n="mods.heli.name">Helicopter</h3>
+              </div>
+            </div>
+            <p class="mod-detail-text" data-i18n="mods.heli.detail">
+              Hop into a piloted helicopter with realistic wind and gravity. Steer smoothly with the arrow keys, hit Shift to boost past the jetpack speed cap with streaming airflow lines, and watch your landings.
+            </p>
+            <ul class="guide-points">
+              <li data-i18n-html="mods.heli.b1"><strong>Shift to dash:</strong> Dedicated HUD dash meter lets you burst across maps with smooth coast-down drag.</li>
+              <li data-i18n-html="mods.heli.b2"><strong>High-speed crashes:</strong> Slamming into terrain or water at full speed detonates the helicopter on impact.</li>
+            </ul>
+          </article>
+
+          <article class="mod-detail-card">
+            <div class="mod-detail-head">
+              <img class="mod-detail-icon" src="assets/showcase/bee_icon.png" alt="Keeper Bee icon" width="48" height="48">
+              <div>
+                <span class="section-badge" data-i18n="mods.bee.tag">AI Swarm</span>
+                <h3 class="mod-detail-title" data-i18n="mods.bee.name">Keeper Bee</h3>
+              </div>
+            </div>
+            <p class="mod-detail-text" data-i18n="mods.bee.detail">
+              Launch smart terrain-avoiding bees or populate the map with patrol swarms. When a moving worm enters sensor range, the bee dives in to kidnap it straight upward or detonate on impact.
+            </p>
+            <ul class="guide-points">
+              <li data-i18n-html="mods.bee.b1"><strong>Smart pathfinding:</strong> Bees weave cleanly around caves and ledges while patrolling or chasing enemies.</li>
+              <li data-i18n-html="mods.bee.b2"><strong>Swarm or launcher:</strong> Works as both a map hazard swarm and a team weapon with custom hats and health bars.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="caveats-box mods-install-banner">
+          <h2 class="caveats-title" data-i18n="mods.install.title">How to Try These Mods Right Now</h2>
+          <p class="mods-install-copy" data-i18n-html="mods.install.copy">
+            Open the <strong>WormBench Modloader</strong>, click <strong>Check online</strong> on the Profiles tab, and hit <strong>Install all</strong> to download the entire community catalogue in seconds. Want to build your own mod? Check out the <a class="guide-inline-link" href="weapon-editor.html">Weapon Editor Guide</a>!
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- SHARED UNDERGROUND FOOTER -->
+    <div id="footer-section" class="footer-basic">
+      <footer>
+        <div class="footer-line footer-line-top"></div>
+
+        <div class="footer-node">
+          <a href="getting-started.html" class="footer-node-link">
+            <img src="assets/favicon.png" alt="" class="footer-node-icon" width="46" height="46">
+            <span class="footer-node-text" data-i18n="footer.gs_node">Install WormBench (Getting Started)</span>
+          </a>
+        </div>
+
+        <div class="footer-line footer-line-short"></div>
+
+        <div class="footer-node">
+          <a href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" class="footer-node-link">
+            <span class="footer-node-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26">
+                <path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2zM9 7h7M9 11h7M9 15h4"/>
+              </svg>
+            </span>
+            <span class="footer-node-text" data-i18n="footer.docs_node">Read the Lua API Documentation</span>
+          </a>
+        </div>
+
+        <div class="footer-line footer-line-bottom"></div>
+
+        <div class="footer-cta-wrap">
+          <a href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" class="reserve-button footer-cta-btn" data-i18n="footer.cta">
+            Get WormBench Now on GitHub
+          </a>
+        </div>
+
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="getting-started.html" data-i18n="nav.gs">Getting Started</a></li>
+          <li><a href="mods.html" data-i18n="nav.mods">Mods</a></li>
+          <li><a href="weapon-editor.html" data-i18n="nav.we">Weapon Editor</a></li>
+          <li><a href="https://worms2d.info/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.wiki">Wiki</a></li>
+          <li><a href="https://edlud.github.io/WormBench/docs.html#overview" target="_blank" rel="noopener noreferrer" data-i18n="nav.docs">Documentation</a></li>
+          <li><a href="https://github.com/EdLud/WormBench" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a></li>
+          <li><a href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Releases</a></li>
+        </ul>
+        <p class="copyright" data-i18n-html="footer.copyright">WormBench Contributors &bull; Requires Worms Armageddon 3.8.1 (Windows 7+, Wine, Winlator)</p>
+        <p class="disclaimer" data-i18n-html="footer.disclaimer">
+          WormBench is an independent, unofficial community project and is not affiliated with, endorsed by, or associated with Team17 Digital Ltd.
+          Worms&trade; and Worms Armageddon&trade; are trademarks of Team17 Digital Ltd.
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Custom WA Worm Scrollbar -->
+  <div id="worm-scrollbar" aria-hidden="true">
+    <div id="worm-thumb">
+      <div class="worm-head"></div>
+      <div class="worm-body"></div>
+      <div class="worm-tail"></div>
+    </div>
+  </div>
+
+  <!-- Lightweight toast for placeholder tabs -->
+  <div id="soon-toast" role="status" aria-live="polite"></div>
+
+  <script src="scene.js"></script>
+  <script src="showcase.js"></script>
+  <script src="i18n-mods.js"></script>
+  <script src="i18n.js"></script>
+</body>
+</html>
