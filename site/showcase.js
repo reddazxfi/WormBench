@@ -15,6 +15,8 @@
         glow circle matching emp_limited.lua, disables all & walks past, 2 variations)
      7. Trampoline (worm falls from above onto bouncy trampoline pads and launches
         high across the island, 2 variations)
+     8. Gravity Gun (worm kidnaps another worm, walks around and blasts it off;
+        or grabs a mine, triggers it, shoots it into an enemy and walks back off)
    Uses authentic WA worm sprite sheets with 2x Fast Walk wwalk inchworm
    stepping and wfly1/wfly2/wfly3 32-angle directional track animation.
    ========================================================================== */
@@ -59,6 +61,9 @@
     { key: 'wselbak', src: SHOW_BASE + 'wselbak.png' },
     { key: 'tramp', src: SHOW_BASE + 'tramp.png' },
     { key: 'jumptramp', src: SHOW_BASE + 'jumptramp.png' },
+    { key: 'gg_aim1', src: SHOW_BASE + 'gg_aim1.png' },
+    { key: 'gg_aim2', src: SHOW_BASE + 'gg_aim2.png' },
+    { key: 'wbrth1', src: SHOW_BASE + 'wbrth1.png' },
     { key: 'wwalk', src: SHOW_BASE + 'wwalk.png' },
     { key: 'wjump', src: SHOW_BASE + 'wjump.png' },
     { key: 'wflyup', src: SHOW_BASE + 'wflyup.png' },
@@ -69,12 +74,13 @@
     { key: 'wfly3', src: SHOW_BASE + 'wfly3.png' }
   ];
 
-  var MOD_ORDER = ['saw', 'portal', 'heli', 'bee', 'sentry', 'emp', 'trampoline'];
+  var MOD_ORDER = ['saw', 'portal', 'heli', 'bee', 'sentry', 'emp', 'trampoline', 'gravity_gun'];
 
   var imgs = {};
   var glowCanvases = {
     orange: [],
-    blue: []
+    blue: [],
+    gold: []
   };
   var tintedSentryGuns = {
     red: null,
@@ -167,6 +173,12 @@
         bakeTintedGlow(src, 40, 155, 255),
         bakeTintedGlow(src, 10, 110, 255),
         bakeTintedGlow(src, 0, 72, 255)
+      ];
+      glowCanvases.gold = [
+        bakeTintedGlow(src, 255, 245, 90),
+        bakeTintedGlow(src, 255, 200, 25),
+        bakeTintedGlow(src, 240, 130, 18),
+        bakeTintedGlow(src, 210, 75, 12)
       ];
     }
     if (imgs.sentry_gun) {
@@ -652,6 +664,31 @@
     }
   ];
 
+  // Gravity Gun: Var 1 kidnaps enemy worm, walks around & shoots it off; Var 2 grabs & triggers mine, blows up enemy & retreats!
+  var GRAVITY_GUN_VARIATIONS = [
+    {
+      name: 'worm_kidnap_throw',
+      mode: 'worm',
+      walkStartX: 124,
+      grabAtX: 256,
+      victimX: 438,
+      carryStops: [368, 296, 348],
+      throwVx: 9.2,
+      throwVy: -4.2
+    },
+    {
+      name: 'mine_snipe_retreat',
+      mode: 'mine',
+      walkStartX: 124,
+      grabAtX: 212,
+      mineX: 304,
+      shootAtX: 262,
+      victimX: 530,
+      throwVx: 7.9,
+      throwVy: -2.25
+    }
+  ];
+
   function variationsFor(mode) {
     if (mode === 'saw') return SAW_VARIATIONS;
     if (mode === 'portal') return PORTAL_VARIATIONS;
@@ -659,12 +696,13 @@
     if (mode === 'bee') return BEE_VARIATIONS;
     if (mode === 'sentry') return SENTRY_VARIATIONS;
     if (mode === 'emp') return EMP_VARIATIONS;
-    return TRAMPOLINE_VARIATIONS;
+    if (mode === 'trampoline') return TRAMPOLINE_VARIATIONS;
+    return GRAVITY_GUN_VARIATIONS;
   }
 
   /* ---- Runtime showcase state ---- */
   var state = {
-    mode: 'saw',        // 'saw' | 'portal' | 'heli' | 'bee' | 'sentry' | 'emp' | 'trampoline'
+    mode: 'saw',        // 'saw' | 'portal' | 'heli' | 'bee' | 'sentry' | 'emp' | 'trampoline' | 'gravity_gun'
     autoCycle: true,
     varIndex: 0,
     tick: 0,
@@ -739,8 +777,29 @@
       age: 0,
       triggered: false
     },
-    mines: [],          // { x, y, disabled, blinkOffset }
+    mines: [],          // { x, y, vx, vy, disabled, armed, flying, blinkOffset }
     trampolines: [],    // { x, y, jumpTicks, lift, cooldown }
+    gg: {
+      active: false,
+      aimDeg: 0,        // degrees from +X (0=right, 180=left, negative=up)
+      openClaws: false,
+      stage: 'walk_in', // 'walk_in' | 'suck' | 'carry' | 'arm' | 'throw' | 'retreat' | 'done'
+      stageTick: 0,
+      carryStep: 0,
+      holding: false,
+      heldKind: null,   // 'worm' | 'mine'
+      throwFlash: 0
+    },
+    victim: {
+      active: false,
+      phase: 'idle',    // 'idle' | 'pulled' | 'held' | 'hurt_fly' | 'done'
+      x: 440,
+      y: FLOOR_Y,
+      vx: 0,
+      vy: 0,
+      facing: -1,
+      alpha: 1
+    },
     casings: [],        // { x, y, vx, vy, age }
     tracers: [],        // { x0, y0, x1, y1, age, life }
     hitFlashes: [],     // { x, y, age }
@@ -890,6 +949,31 @@
     }
   }
 
+  function spawnGravityThrowTrail(x, y, dx, dy, dist) {
+    var steps = Math.max(4, Math.floor(dist / 12));
+    var i, px, py, t;
+    for (i = 1; i <= steps; i++) {
+      t = i / steps;
+      px = x + dx * i * 12;
+      py = y + dy * i * 12;
+      spawnGlowParticle(
+        px + (i % 2 === 0 ? rand(-10, 10) : 0),
+        py + (i % 2 === 0 ? rand(-10, 10) : 0),
+        dx * rand(0.4, 1.4),
+        dy * rand(0.4, 1.4),
+        3,
+        i % 2 === 0 ? 0 : 1,
+        Math.floor(rand(18, 30)),
+        48 * (1 - t * 0.5),
+        4,
+        0.16,
+        0,
+        0.35,
+        0.92 * (1 - t * 0.55)
+      );
+    }
+  }
+
   function turnTowardDeg(from, to, step) {
     var d = ((to - from + 540) % 360) - 180;
     if (d > step) d = step;
@@ -918,6 +1002,12 @@
     state.emp.active = false;
     state.emp.age = 0;
     state.emp.triggered = false;
+    state.gg.active = false;
+    state.gg.openClaws = false;
+    state.gg.holding = false;
+    state.gg.heldKind = null;
+    state.gg.throwFlash = 0;
+    state.victim.active = false;
     state.explosion.active = false;
     state.explosion.tick = 0;
 
@@ -1059,7 +1149,11 @@
         state.mines.push({
           x: ev.mines[mi],
           y: FLOOR_Y - 3,
+          vx: 0,
+          vy: 0,
           disabled: false,
+          armed: false,
+          flying: false,
           blinkOffset: mi * 9
         });
       }
@@ -1081,6 +1175,47 @@
       w.vx = tv.startVx;
       w.vy = tv.startVy;
       w.lnkTick = 14;
+    } else if (state.mode === 'gravity_gun') {
+      var gv = GRAVITY_GUN_VARIATIONS[state.varIndex % GRAVITY_GUN_VARIATIONS.length];
+      w.phase = 'walk';
+      w.facing = 1;
+      w.walkStartX = gv.walkStartX;
+      w.x = gv.walkStartX;
+      w.y = FLOOR_Y;
+      w.vx = 0;
+      w.vy = 0;
+
+      state.gg.active = true;
+      state.gg.aimDeg = -8;
+      state.gg.openClaws = false;
+      state.gg.stage = 'walk_in';
+      state.gg.stageTick = 0;
+      state.gg.carryStep = 0;
+      state.gg.holding = false;
+      state.gg.heldKind = null;
+      state.gg.throwFlash = 0;
+
+      state.victim.active = true;
+      state.victim.phase = 'idle';
+      state.victim.x = gv.victimX;
+      state.victim.y = FLOOR_Y;
+      state.victim.vx = 0;
+      state.victim.vy = 0;
+      state.victim.facing = -1;
+      state.victim.alpha = 1;
+
+      if (gv.mode === 'mine') {
+        state.mines.push({
+          x: gv.mineX,
+          y: FLOOR_Y - 3,
+          vx: 0,
+          vy: 0,
+          disabled: false,
+          armed: false,
+          flying: false,
+          blinkOffset: 0
+        });
+      }
     }
     syncUiStatus();
   }
@@ -1223,6 +1358,8 @@
       stepEmpScenario(w);
     } else if (state.mode === 'trampoline') {
       stepTrampolineScenario(w);
+    } else if (state.mode === 'gravity_gun') {
+      stepGravityGunScenario(w);
     }
   }
 
@@ -1859,6 +1996,242 @@
     }
   }
 
+  /* ---- Gravity Gun Simulation (gravity_gun.lua: STOP_RADIUS=40, PUSH=8.5, golden glow) ---- */
+  function stepGravityGunScenario(w) {
+    var gv = GRAVITY_GUN_VARIATIONS[state.varIndex % GRAVITY_GUN_VARIATIONS.length];
+    var gg = state.gg;
+    var v = state.victim;
+    var m = state.mines.length > 0 ? state.mines[0] : null;
+    if (gg.throwFlash > 0) gg.throwFlash--;
+
+    // Always update victim when flying off after being shot or exploded
+    if (v.active && v.phase === 'hurt_fly') {
+      v.x += v.vx;
+      v.y += v.vy;
+      v.vy += GRAVITY;
+      if (v.x < -55 || v.x > W + 55 || v.y > H + 65) {
+        v.active = false;
+        v.phase = 'done';
+      }
+    }
+
+    // Update thrown live mine in Variation 2 until it detonates on the enemy worm!
+    if (m && m.flying) {
+      m.x += m.vx;
+      m.y += m.vy;
+      m.vy += GRAVITY * 0.72;
+      if (state.tick % 2 === 0) {
+        spawnSpark(m.x, m.y - 4, rand(-1.2, 1.2), rand(-1.6, 0.4), 255, 80, 30, 12, 2.8, 0.05);
+      }
+      var mdx = m.x - v.x;
+      var mdy = m.y - (v.y - 12);
+      if ((v.active && v.phase === 'idle' && (mdx * mdx + mdy * mdy <= 34 * 34 || m.x >= v.x - 10)) || m.y >= FLOOR_Y) {
+        state.mines = [];
+        m = null;
+        state.explosion.active = true;
+        state.explosion.x = v.x;
+        state.explosion.y = v.y - 12;
+        state.explosion.tick = 0;
+
+        v.phase = 'hurt_fly';
+        v.vx = 7.4;
+        v.vy = -6.8;
+        v.facing = 1;
+      }
+    }
+
+    var rad = gg.aimDeg * (Math.PI / 180);
+    var adx = Math.cos(rad);
+    var ady = Math.sin(rad);
+    var holdX = w.x + adx * 42;
+    var holdY = (w.y - 12) + ady * 42;
+
+    // Emit subtle golden gravity sparks while claws are open & holding/pulling
+    if (gg.openClaws && state.tick % 4 === 0) {
+      spawnGlowParticle(
+        w.x + adx * 24 + rand(-4, 4),
+        (w.y - 12) + ady * 24 + rand(-4, 4),
+        rand(-0.9, 0.9),
+        rand(-1.1, 0.5),
+        3,
+        0,
+        14,
+        28,
+        3,
+        0.1,
+        0.02,
+        0.3,
+        0.75
+      );
+    }
+
+    if (gg.stage === 'walk_in') {
+      stepWalkCycle(w);
+      w.alpha = Math.min(1, Math.max(0, (w.x - (PLAT_LEFT + 16)) / 36));
+      gg.aimDeg = -8;
+      gg.openClaws = false;
+      if (w.x >= gv.grabAtX) {
+        w.alpha = 1;
+        gg.stage = 'suck';
+        gg.stageTick = 0;
+        gg.openClaws = true;
+        if (gv.mode === 'worm') {
+          v.phase = 'pulled';
+        }
+      }
+    } else if (gg.stage === 'suck') {
+      gg.stageTick++;
+      gg.aimDeg = -14;
+      gg.openClaws = true;
+      rad = gg.aimDeg * (Math.PI / 180);
+      adx = Math.cos(rad);
+      ady = Math.sin(rad);
+      holdX = w.x + adx * 42;
+      holdY = (w.y - 12) + ady * 42;
+
+      if (gv.mode === 'worm') {
+        var vxDiff = holdX - v.x;
+        var vyDiff = (holdY + 12) - v.y;
+        var vDist = Math.sqrt(vxDiff * vxDiff + vyDiff * vyDiff);
+        if (vDist > 7) {
+          var pullSp = vDist < 70 ? 7.2 : 5.2;
+          v.x += (vxDiff / vDist) * pullSp;
+          v.y += (vyDiff / vDist) * pullSp;
+        } else {
+          v.x = holdX;
+          v.y = holdY + 12;
+          v.phase = 'held';
+          gg.holding = true;
+          gg.heldKind = 'worm';
+          gg.stage = 'carry';
+          gg.stageTick = 0;
+          gg.carryStep = 0;
+          w.walkStartX = w.x;
+          w.walkPhase = 0;
+        }
+      } else if (m) {
+        var mxDiff = holdX - m.x;
+        var myDiff = holdY - m.y;
+        var mDist = Math.sqrt(mxDiff * mxDiff + myDiff * myDiff);
+        if (mDist > 6) {
+          m.x += (mxDiff / mDist) * 5.8;
+          m.y += (myDiff / mDist) * 5.8;
+        } else {
+          m.x = holdX;
+          m.y = holdY;
+          m.armed = true; // Trigger the mine right as it locks into the gravity field!
+          gg.holding = true;
+          gg.heldKind = 'mine';
+          gg.stage = 'arm';
+          gg.stageTick = 0;
+          w.walkStartX = w.x;
+          w.walkPhase = 0;
+        }
+      }
+    } else if (gg.stage === 'carry') {
+      // Variation 1: hero walks around a bit carrying the kidnapped worm!
+      var stopX = gv.carryStops[gg.carryStep];
+      var wantFace = stopX >= w.x ? 1 : -1;
+      if (w.facing !== wantFace) {
+        w.facing = wantFace;
+        w.walkStartX = w.x;
+        w.walkPhase = 0;
+      }
+      stepWalkCycle(w);
+      gg.aimDeg = w.facing > 0 ? -16 : -164;
+      rad = gg.aimDeg * (Math.PI / 180);
+      adx = Math.cos(rad);
+      ady = Math.sin(rad);
+      v.x = w.x + adx * 42;
+      v.y = (w.y - 12) + ady * 42 + 12 + Math.sin(state.tick * 0.28) * 2.5;
+      v.facing = -w.facing;
+
+      var reached = w.facing > 0 ? (w.x >= stopX) : (w.x <= stopX);
+      if (reached) {
+        gg.carryStep++;
+        if (gg.carryStep >= gv.carryStops.length) {
+          gg.stage = 'throw';
+          gg.stageTick = 0;
+          w.facing = 1;
+        }
+      }
+    } else if (gg.stage === 'arm') {
+      // Variation 2: hold triggered blinking mine, step forward, aim at enemy on right!
+      gg.stageTick++;
+      if (w.x < gv.shootAtX) {
+        w.facing = 1;
+        stepWalkCycle(w);
+      }
+      gg.aimDeg = -18;
+      rad = gg.aimDeg * (Math.PI / 180);
+      adx = Math.cos(rad);
+      ady = Math.sin(rad);
+      if (m) {
+        m.x = w.x + adx * 42;
+        m.y = (w.y - 12) + ady * 42 + Math.sin(state.tick * 0.35) * 1.5;
+        if (state.tick % 5 === 0) {
+          spawnSpark(m.x, m.y - 4, rand(-1.5, 1.5), rand(-2.2, -0.4), 255, 70, 35, 14, 2.8, 0.08);
+        }
+      }
+      if (gg.stageTick >= 34 && w.x >= gv.shootAtX) {
+        gg.stage = 'throw';
+        gg.stageTick = 0;
+      }
+    } else if (gg.stage === 'throw') {
+      gg.stageTick++;
+      gg.aimDeg = -20;
+      rad = gg.aimDeg * (Math.PI / 180);
+      adx = Math.cos(rad);
+      ady = Math.sin(rad);
+      if (gg.stageTick === 8) {
+        gg.holding = false;
+        gg.throwFlash = 14;
+        spawnGravityThrowTrail(w.x + adx * 22, (w.y - 12) + ady * 22, adx, ady, 130);
+        if (gv.mode === 'worm') {
+          v.phase = 'hurt_fly';
+          v.vx = gv.throwVx;
+          v.vy = gv.throwVy;
+          v.facing = 1;
+        } else if (m) {
+          m.flying = true;
+          m.vx = gv.throwVx;
+          m.vy = gv.throwVy;
+        }
+      }
+      if (gg.stageTick >= 22) {
+        gg.openClaws = false;
+        gg.stage = 'retreat';
+        gg.stageTick = 0;
+        // Variation 1 exits right; Variation 2 walks back off the left side it appeared from!
+        w.facing = gv.mode === 'mine' ? -1 : 1;
+        gg.aimDeg = w.facing > 0 ? -6 : -174;
+        w.walkStartX = w.x;
+        w.walkPhase = 0;
+      }
+    } else if (gg.stage === 'retreat') {
+      stepWalkCycle(w);
+      var edgeX = w.facing > 0 ? (PLAT_RIGHT - 16) : (PLAT_LEFT + 16);
+      var distLeft = w.facing > 0 ? (edgeX - w.x) : (w.x - edgeX);
+      if (distLeft < 44) {
+        w.alpha = Math.max(0, distLeft / 44);
+      }
+      if (distLeft <= 0) {
+        w.visible = false;
+        gg.stage = 'done';
+        // Wait briefly if enemy/explosion is still finishing on screen
+        if (!v.active && !state.explosion.active) {
+          w.phase = 'done';
+          state.pauseTicks = 24;
+        }
+      }
+    } else if (gg.stage === 'done') {
+      if (!v.active && !state.explosion.active) {
+        w.phase = 'done';
+        state.pauseTicks = 22;
+      }
+    }
+  }
+
   /* ---- Rendering ---- */
   function drawSawBehindTerrain() {
     var sheet = imgs.sawsheet;
@@ -1993,8 +2366,15 @@
     if (state.mines.length === 0) return;
     for (var i = 0; i < state.mines.length; i++) {
       var m = state.mines[i];
-      // Armed mines blink red (mineon) until EMP turns them off (static mineoff)
-      var blinkingOn = !m.disabled && (((state.tick + m.blinkOffset) % 22) < 9);
+      // Armed/triggered mine in Gravity Gun blinks rapidly; EMP mines blink steadily until disabled
+      var blinkingOn;
+      if (m.disabled) {
+        blinkingOn = false;
+      } else if (m.armed) {
+        blinkingOn = ((state.tick % 8) < 4);
+      } else {
+        blinkingOn = (((state.tick + m.blinkOffset) % 22) < 9);
+      }
       var sheet = blinkingOn ? imgs.mineon : imgs.mineoff;
       if (!sheet) continue;
       ctx.drawImage(sheet, 0, 0, 60, 60, Math.round(m.x - 30), Math.round(m.y - 30), 60, 60);
@@ -2209,13 +2589,96 @@
     }
   }
 
+  function drawVictimWorm() {
+    var v = state.victim;
+    if (!v.active || v.alpha <= 0.01) return;
+    if (v.phase === 'idle') {
+      var bf = Math.floor(state.tick / 5) % 15;
+      drawWormSprite(imgs.wbrth1 || imgs.wwalk, bf, v.x, v.y, v.facing, v.alpha);
+    } else if (v.phase === 'pulled' || v.phase === 'held') {
+      var hf = Math.floor(state.tick / 3) % 2;
+      drawWormSprite(imgs.wflyup, hf, v.x, v.y, v.facing, v.alpha);
+    } else if (v.phase === 'hurt_fly') {
+      var cycle = (Math.floor(Math.abs(v.x + v.y) / 20)) & 3;
+      if (cycle >= 3) cycle = 4 - cycle;
+      var flySheet = cycle === 0 ? imgs.wfly1 : (cycle === 1 ? imgs.wfly2 : imgs.wfly3);
+      var flyFacing = v.vx >= 0 ? 1 : -1;
+      var theta = Math.atan2(Math.abs(v.vx), -v.vy);
+      var angleFrame = Math.round((theta / Math.PI) * 31);
+      if (angleFrame < 0) angleFrame = 0;
+      if (angleFrame > 31) angleFrame = 31;
+      drawWormSprite(flySheet, angleFrame, v.x, v.y, flyFacing, v.alpha);
+    }
+  }
+
+  function drawGravityGun() {
+    var gg = state.gg;
+    var w = state.worm;
+    if (!gg.active || !w.visible || w.alpha <= 0.01) return;
+
+    var img = gg.openClaws ? (imgs.gg_aim2 || imgs.gg_aim1) : imgs.gg_aim1;
+    var rad = gg.aimDeg * (Math.PI / 180);
+    var adx = Math.cos(rad);
+    var ady = Math.sin(rad);
+    var gx = w.x;
+    var gy = w.y - WORM_FEET_OFFSET;
+
+    if (img) {
+      ctx.save();
+      ctx.globalAlpha = w.alpha;
+      ctx.translate(Math.round(gx), Math.round(gy));
+      ctx.rotate(rad);
+      if (adx < 0) {
+        ctx.scale(1, -1);
+      }
+      ctx.drawImage(img, -35, -35, 70, 70);
+      ctx.restore();
+    }
+
+    // Golden Zero-Point glow at nozzle & around held/pulled object (gravity_gun.lua lines 166-167, 414-418)
+    var golds = glowCanvases.gold;
+    if (golds.length > 0 && (gg.openClaws || gg.throwFlash > 0)) {
+      var pulse = 1 + Math.sin(state.tick * 0.4) * 0.1;
+      var nx = gx + adx * 24;
+      var ny = gy + ady * 24;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (gg.throwFlash > 0 ? 0.95 : 0.72) * w.alpha;
+      var nSz = (gg.throwFlash > 0 ? 64 : 44) * pulse;
+      ctx.drawImage(golds[0], Math.round(nx - nSz * 0.5), Math.round(ny - nSz * 0.5), nSz, nSz);
+
+      // Held/pulled target golden aura + faint tether beam
+      var tx = null;
+      var ty = null;
+      if (state.victim.active && (state.victim.phase === 'pulled' || state.victim.phase === 'held')) {
+        tx = state.victim.x;
+        ty = state.victim.y - WORM_FEET_OFFSET;
+      } else if (state.mines.length > 0 && (gg.stage === 'suck' || gg.holding)) {
+        tx = state.mines[0].x;
+        ty = state.mines[0].y;
+      }
+      if (tx !== null) {
+        ctx.globalAlpha = 0.68 * w.alpha;
+        var tSz = 62 * pulse;
+        ctx.drawImage(golds[1], Math.round(tx - tSz * 0.5), Math.round(ty - tSz * 0.5), tSz, tSz);
+        ctx.strokeStyle = 'rgba(255, 220, 75, 0.55)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   function drawParticles() {
     var i, p, t, alpha, sz, set, glowCanvas;
     for (i = 0; i < state.particles.length; i++) {
       p = state.particles[i];
       t = p.age / p.life;
       if (p.kind === 'glow') {
-        set = p.colour === 1 ? glowCanvases.orange : glowCanvases.blue;
+        set = p.colour === 1 ? glowCanvases.orange : (p.colour === 2 ? glowCanvases.blue : glowCanvases.gold);
         if (!set || set.length === 0) continue;
         var sIdx = Math.min(set.length - 1, Math.floor(p.shadeIdx * 0.5 + t * (set.length - 1)));
         glowCanvas = set[sIdx];
@@ -2262,14 +2725,19 @@
       drawPortalQuad(state.portal.rightX, state.portal.rightY, state.portal.rightColor, state.portal.exitFlash);
     }
 
-    // 4. Ground objects & actors (Mines, Trampolines, Worm, Sentry head/FX, Helicopter, Bee)
-    if (state.mode === 'emp') {
+    // 4. Ground objects & actors (Mines, Trampolines, Victim, Worm, Gravity Gun, Sentry, Heli, Bee)
+    if (state.mode === 'emp' || state.mode === 'gravity_gun') {
       drawMines();
     } else if (state.mode === 'trampoline') {
       drawTrampolines();
     }
+    if (state.mode === 'gravity_gun') {
+      drawVictimWorm();
+    }
     drawWorm();
-    if (state.mode === 'sentry' || state.mode === 'emp') {
+    if (state.mode === 'gravity_gun') {
+      drawGravityGun();
+    } else if (state.mode === 'sentry' || state.mode === 'emp') {
       drawSentryHeadAndFX();
     } else if (state.mode === 'heli') {
       drawHeli();

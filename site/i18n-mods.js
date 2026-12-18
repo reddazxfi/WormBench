@@ -5,7 +5,7 @@
   window.WB_I18N_PACKS.push({
     en: {
       'meta.mods.title': 'Mods Showcase - WormBench for Worms Armageddon',
-      'meta.mods.desc': 'Watch live 50 Hz interactive showcases of WormBench community mods for Worms Armageddon 3.8.1, including Saw, Portal Gun, Helicopter, Keeper Bee, Sentry Gun, EMP, and Trampoline.',
+      'meta.mods.desc': 'Watch live 50 Hz interactive showcases of WormBench community mods for Worms Armageddon 3.8.1, including Saw, Portal Gun, Helicopter, Keeper Bee, Sentry Gun, EMP, Trampoline, and Gravity Gun.',
 
       'mods.title': 'Mods Showcase',
       'mods.ctrl.auto': 'Auto-Cycle Mods',
@@ -40,13 +40,17 @@
       'mods.trampoline.tag': 'Physics & Utility',
       'mods.trampoline.short': 'Deployable bouncy trampoline pad. Launches falling worms, missiles, and mines high back into the air across the map.',
 
+      'mods.gravity_gun.name': 'Gravity Gun',
+      'mods.gravity_gun.tag': 'Physics & Weapon',
+      'mods.gravity_gun.short': 'Zero-point manipulator that pulls in worms, mines, crates, and projectiles, carries them around, and blasts them across the map.',
+
       'mods.install.title': 'How to Try These Mods Right Now',
       'mods.install.copy': 'Open the <strong>WormBench Modloader</strong>, click <strong>Check online</strong> on the Profiles tab, and hit <strong>Install all</strong> to download the entire community catalogue in seconds. Want to build your own mod? Check out the <a class="guide-inline-link" href="weapon-editor.html">Weapon Editor Guide</a>!'
     },
 
     es: {
       'meta.mods.title': 'Vitrina de Mods - WormBench para Worms Armageddon',
-      'meta.mods.desc': 'Mira demostraciones interactivas en vivo a 50 Hz de mods comunitarios de WormBench para Worms Armageddon 3.8.1: Sierra, Portal Gun, Helicoptero, Abeja, Torreta, EMP y Trampolin.',
+      'meta.mods.desc': 'Mira demostraciones interactivas en vivo a 50 Hz de mods comunitarios de WormBench para Worms Armageddon 3.8.1: Sierra, Portal Gun, Helicoptero, Abeja, Torreta, EMP, Trampolin y Pistola de Gravedad.',
 
       'mods.title': 'Vitrina de Mods',
       'mods.ctrl.auto': 'Rotacion Automatica',
@@ -81,13 +85,17 @@
       'mods.trampoline.tag': 'Fisica y Utilidad',
       'mods.trampoline.short': 'Trampolin elastico desplegable. Rebota gusanos que caen, misiles y minas bien alto de vuelta por el mapa.',
 
+      'mods.gravity_gun.name': 'Pistola de Gravedad',
+      'mods.gravity_gun.tag': 'Fisica y Arma',
+      'mods.gravity_gun.short': 'Manipulador gravitatorio que atrae gusanos, minas, cajas y proyectiles, los carga contigo y los lanza disparados por el mapa.',
+
       'mods.install.title': 'Como Probar Estos Mods Ahora Mismo',
       'mods.install.copy': 'Abre el <strong>WormBench Modloader</strong>, haz clic en <strong>Check online</strong> en la pestana Perfiles y pulsa <strong>Install all</strong> para descargar todo el catalogo en segundos. Quieres crear tu propio mod? Mira la <a class="guide-inline-link" href="weapon-editor.html">Guia del Editor de Armas</a>!'
     },
 
     'pt-BR': {
       'meta.mods.title': 'Vitrine de Mods - WormBench para Worms Armageddon',
-      'meta.mods.desc': 'Veja demonstracoes interativas ao vivo a 50 Hz de mods da comunidade WormBench para Worms Armageddon 3.8.1: Serra, Portal Gun, Helicoptero, Abelha, Torreta, EMP e Trampolim.',
+      'meta.mods.desc': 'Veja demonstracoes interativas ao vivo a 50 Hz de mods da comunidade WormBench para Worms Armageddon 3.8.1: Serra, Portal Gun, Helicoptero, Abelha, Torreta, EMP, Trampolim e Arma de Gravidade.',
 
       'mods.title': 'Vitrine de Mods',
       'mods.ctrl.auto': 'Alternar Mods',
@@ -122,13 +130,17 @@
       'mods.trampoline.tag': 'Fisica e Utilidade',
       'mods.trampoline.short': 'Trampolim elastico posicionavel. Rebate minhocas caindo, misseis e minas bem alto de volta pelo mapa.',
 
+      'mods.gravity_gun.name': 'Arma de Gravidade',
+      'mods.gravity_gun.tag': 'Fisica e Arma',
+      'mods.gravity_gun.short': 'Manipulador gravitacional que puxa minhocas, minas, caixas e projeteis, carrega por ai e arremessa com forca pelo mapa.',
+
       'mods.install.title': 'Como Testar Esses Mods Agora Mesmo',
       'mods.install.copy': 'Abra o <strong>WormBench Modloader</strong>, clique em <strong>Check online</strong> na aba Perfis e aperte <strong>Install all</strong> para baixar todo o catalogo em segundos. Quer criar seu proprio mod? Veja o <a class="guide-inline-link" href="weapon-editor.html">Guia do Editor de Armas</a>!'
     },
 
     ru: {
       'meta.mods.title': 'Витрина модов - WormBench для Worms Armageddon',
-      'meta.mods.desc': 'Смотрите живые интерактивные 50 Гц демонстрации модов сообщества WormBench для Worms Armageddon 3.8.1: Пила, Портальная пушка, Вертолёт, Пчела, Турель, ЭМИ и Батут.',
+      'meta.mods.desc': 'Смотрите живые интерактивные 50 Гц демонстрации модов сообщества WormBench для Worms Armageddon 3.8.1: Пила, Портальная пушка, Вертолёт, Пчела, Турель, ЭМИ, Батут и Гравипушка.',
 
       'mods.title': 'Витрина модов',
       'mods.ctrl.auto': 'Автопереключение',
@@ -162,6 +174,10 @@
       'mods.trampoline.name': 'Батут (Trampoline)',
       'mods.trampoline.tag': 'Физика и утилита',
       'mods.trampoline.short': 'Пружинящий батут, который подбрасывает падающих червей, ракеты и мины высоко обратно в воздух через всю карту.',
+
+      'mods.gravity_gun.name': 'Гравипушка',
+      'mods.gravity_gun.tag': 'Физика и оружие',
+      'mods.gravity_gun.short': 'Гравитационный манипулятор притягивает червей, мины, ящики и снаряды, носит их перед собой и выстреливает через всю карту.',
 
       'mods.install.title': 'Как попробовать эти моды прямо сейчас',
       'mods.install.copy': 'Откройте <strong>WormBench Modloader</strong>, нажмите <strong>Check online</strong> на вкладке Профили и кликните <strong>Install all</strong>, чтобы скачать весь каталог за секунды. Хотите сделать свой мод? Откройте <a class="guide-inline-link" href="weapon-editor.html">Руководство по редактору оружия</a>!'
