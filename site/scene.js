@@ -31,6 +31,7 @@
 
   var ASSET_LIST = [
     { key: 'text', src: 'text.png' },
+    { key: 'soil', src: 'soil.png' },
     { key: 'grass', src: 'grass.png' },
     { key: 'debris', src: 'debris.png' },
     { key: 'cloudl', src: 'cloudl.png' },
@@ -420,8 +421,12 @@
     };
   }
 
-  /* ---- Reusable WA organic terrain rock + grass-fringe builder ---- */
-  function buildTerrainCanvas(stageW, stageH, seedOffset) {
+  /* ---- Reusable WA organic terrain rock + grass-fringe builder ----
+   * Optional cutoutOpts ({ left, top, right, bottom, radius }) carves a
+   * hollow cavern inside the rock so ApplyGrassFringe paints authentic
+   * inner ceiling/roof and floor grass layers along the inside edges.
+   */
+  function buildTerrainCanvas(stageW, stageH, seedOffset, cutoutOpts) {
     var padMask = 10;
     var mw = stageW + padMask * 2;
     var mh = stageH + padMask * 2;
@@ -453,6 +458,26 @@
         if (dx > 0 && dy > 0 && dx * dx + dy * dy > radius * radius) {
           continue;
         }
+
+        if (cutoutOpts) {
+          var cLeft = cutoutOpts.left + Math.round(Math.sin(ny * 0.055 + 0.7 + s0) * 1.8);
+          var cRight = cutoutOpts.right + Math.round(Math.sin(ny * 0.05 + 2.1 + s0) * 1.8);
+          var cTop = cutoutOpts.top + Math.round(Math.sin(nx * 0.042 + 1.3 + s0) * 1.8);
+          var cBot = cutoutOpts.bottom + Math.round(Math.sin(nx * 0.048 + 0.4 + s0) * 1.8);
+          if (nx >= cLeft && nx < cRight && ny >= cTop && ny < cBot) {
+            var cr = cutoutOpts.radius || 10;
+            var cdx = 0;
+            var cdy = 0;
+            if (nx < cLeft + cr) cdx = (cLeft + cr) - nx;
+            else if (nx > cRight - 1 - cr) cdx = nx - (cRight - 1 - cr);
+            if (ny < cTop + cr) cdy = (cTop + cr) - ny;
+            else if (ny > cBot - 1 - cr) cdy = ny - (cBot - 1 - cr);
+            if (!(cdx > 0 && cdy > 0 && cdx * cdx + cdy * cdy > cr * cr)) {
+              continue;
+            }
+          }
+        }
+
         mask[y * mw + x] = 1;
       }
     }
@@ -557,6 +582,95 @@
     return { canvas: tCanvas, padMask: padMask };
   }
 
+  /* ---- Render carved WA Jungle caverns around Getting Started steps (.gs-island) ---- */
+  function renderIslandTerrains() {
+    if (!images.text || !images.grass || !images.soil) return;
+    var islands = document.querySelectorAll('.gs-island');
+    for (var i = 0; i < islands.length; i++) {
+      var box = islands[i];
+      var canvas = box.querySelector('.island-terrain-canvas');
+      if (!canvas) continue;
+      var w = box.offsetWidth;
+      var h = box.offsetHeight;
+      if (w <= 0 || h <= 0) continue;
+
+      var padT = 82;
+      var padB = 46;
+      var padX = 16;
+      var cw = w + padX * 2;
+      var ch = h + padT + padB;
+      canvas.width = cw;
+      canvas.height = ch;
+      canvas.style.width = cw + 'px';
+      canvas.style.height = ch + 'px';
+      canvas.style.left = -padX + 'px';
+      canvas.style.top = -padT + 'px';
+
+      var ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Floor prop perched behind the outer top grass fringe (authentic WA in_front = 0)
+      var propKey = box.getAttribute('data-prop');
+      var propImg = propKey ? images[propKey] : null;
+      if (propImg) {
+        var propFrac = parseFloat(box.getAttribute('data-prop-x') || '0.75');
+        var propMirror = box.getAttribute('data-prop-mirror') === '1';
+        var px = padX + w * propFrac - propImg.width * 0.5;
+        if (px < padX + 8) px = padX + 8;
+        if (px + propImg.width > padX + w - 8) px = padX + w - 8 - propImg.width;
+        var sink = propKey === 'floor9' ? 14 : (propKey === 'floor3' ? 16 : 12);
+        var py = padT - propImg.height + sink;
+        drawProp(ctx, propImg, px, py, propMirror);
+      }
+
+      // Optional small hanging fruit beneath the outer bottom edge
+      var roofKey = box.getAttribute('data-roof');
+      var roofImg = roofKey ? images[roofKey] : null;
+      if (roofImg) {
+        var roofFrac = parseFloat(box.getAttribute('data-roof-x') || '0.2');
+        var roofMirror = box.getAttribute('data-roof-mirror') === '1';
+        var rx = padX + w * roofFrac - roofImg.width * 0.5;
+        var ry = padT + h - 14;
+        drawProp(ctx, roofImg, rx, ry, roofMirror);
+      }
+
+      // Hollow cavern bounds (thick enough rock beams for BOTH outer and inner roof/grass fringes)
+      var wallX = 16;
+      var wallTop = 24;
+      var wallBot = 24;
+      var cutout = {
+        left: wallX,
+        top: wallTop,
+        right: w - wallX,
+        bottom: h - wallBot,
+        radius: 10
+      };
+
+      // Draw WA destroyed soil.png behind the cutout (slightly extended under rock edge so trimmed grass reveals soil)
+      var soilLeft = padX + wallX - 8;
+      var soilTop = padT + wallTop - 8;
+      var soilW = Math.max(0, w - (wallX - 8) * 2);
+      var soilH = Math.max(0, h - (wallTop - 8) - (wallBot - 8));
+      var soilPattern = ctx.createPattern(images.soil, 'repeat');
+      if (soilPattern && soilW > 0 && soilH > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(soilLeft, soilTop, soilW, soilH);
+        ctx.clip();
+        ctx.fillStyle = soilPattern;
+        ctx.fillRect(soilLeft, soilTop, soilW, soilH);
+        ctx.fillStyle = 'rgba(5, 9, 7, 0.46)';
+        ctx.fillRect(soilLeft, soilTop, soilW, soilH);
+        ctx.restore();
+      }
+
+      // Draw hollowed rock ring with automatic grass/roof fringes on outer AND inner edges
+      var built = buildTerrainCanvas(w, h, (i + 3) * 2.3, cutout);
+      ctx.drawImage(built.canvas, padX - built.padMask, padT - built.padMask);
+    }
+  }
+
   /* ---- Render WA Jungle terrain around underground screenshot boxes (.terrain-shot) ---- */
   function renderShotTerrains() {
     if (!images.text || !images.grass) return;
@@ -602,6 +716,7 @@
 
   /* ---- Bake static WA Jungle terrain frame + randomized objects ---- */
   function renderTerrainFrame() {
+    renderIslandTerrains();
     renderShotTerrains();
 
     var stage = document.getElementById('video-stage');
@@ -1038,6 +1153,7 @@
     window.addEventListener('load', function () {
       syncHorizon();
       if (terrainReady) {
+        renderIslandTerrains();
         renderShotTerrains();
       }
       updateWormScrollbar();

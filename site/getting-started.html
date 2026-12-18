@@ -57,69 +57,82 @@
         </nav>
       </header>
 
-      <div class="guide-container">
-        <div class="guide-intro">
+      <div class="guide-container gs-hero-container">
+        <div class="guide-intro gs-intro">
           <h1 class="guide-title" data-i18n="gs.title">Getting Started</h1>
-          <p class="guide-subtitle" data-i18n-html="gs.subtitle">Install <code>wkLua.dll</code> in three quick steps and start playing modded Worms Armageddon 3.8.1.</p>
+          <p class="guide-subtitle gs-subtitle" data-i18n-html="gs.subtitle">Install <code>wkLua.dll</code> in three quick steps and start playing modded Worms Armageddon 3.8.1.</p>
         </div>
 
-        <!-- Simple 3-Step Install -->
-        <div class="install-steps">
-          <div class="step-card">
-            <div class="step-num">1</div>
-            <h2 class="step-heading" data-i18n-html="gs.step1.h">Download <code>wkLua.dll</code></h2>
-            <p class="step-text" data-i18n-html="gs.step1.p">
-              Grab the latest <code>wkLua.zip</code> from
-              <a href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
-              and extract <code>wkLua.dll</code>.
-            </p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-num">2</div>
-            <h2 class="step-heading" data-i18n-html="gs.step2.h">Drop beside <code>WA.exe</code></h2>
-            <p class="step-text" data-i18n-html="gs.step2.p">
-              Place <code>wkLua.dll</code> directly inside your Worms Armageddon 3.8.1 folder.
-              If this is your first WormKit mod, open W:A and go to <strong>Options &rarr; Advanced &rarr; Load WormKit modules</strong> to turn it on.
-            </p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-num">3</div>
-            <h2 class="step-heading" data-i18n="gs.step3.h">Launch the game</h2>
-            <p class="step-text" data-i18n-html="gs.step3.p">
-              Start W:A normally. The <strong>WormBench Modloader</strong> window opens alongside the game and creates a <code>WormBench/</code> folder for your mods and profiles.
-            </p>
-          </div>
-        </div>
-
-        <!-- Caveats (clearly separated AFTER the simple install) -->
-        <div class="caveats-box">
-          <h2 class="caveats-title" data-i18n="gs.cav.title">Before You Play: Important Notes</h2>
-          <div class="caveats-grid">
-            <div class="caveat-item">
-              <span class="caveat-tag" data-i18n="gs.cav.1.tag">Renderer</span>
-              <p data-i18n-html="gs.cav.1.p">Enable <strong>Direct3D 9 (shader)</strong> in <strong>W:A Options &rarr; Advanced</strong>. WormBench draws its truecolor sprites and maps on the GPU, so other renderers aren't supported.</p>
+        <!-- 3-Step Install carved into WA Jungle terrain islands (soil.png inside + roof & grass fringes) -->
+        <div class="gs-islands">
+          <article class="gs-island gs-island-1" data-prop="floor3" data-prop-x="0.82" data-prop-mirror="0" data-roof="roof2" data-roof-x="0.18">
+            <canvas class="island-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="gs-island-inner">
+              <div class="gs-island-head">
+                <span class="gs-step-badge" aria-hidden="true">1</span>
+                <h2 class="gs-step-heading" data-i18n-html="gs.step1.h">Download <code>wkLua.dll</code></h2>
+              </div>
+              <p class="gs-step-text" data-i18n-html="gs.step1.p">
+                Grab the latest <code>wkLua.zip</code> from
+                <a href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+                and extract <code>wkLua.dll</code>.
+              </p>
+              <div class="gs-island-actions">
+                <a class="reserve-button gs-dl-btn" href="https://github.com/EdLud/WormBench/releases" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                    <path fill="currentColor" d="M8 1a.9.9 0 0 1 .9.9v6.7l2.1-2.1a.9.9 0 1 1 1.3 1.2l-3.6 3.7a.9.9 0 0 1-1.3 0L3.7 7.7A.9.9 0 1 1 5 6.5l2.1 2.1V1.9A.9.9 0 0 1 8 1zM2.5 12.6a.9.9 0 0 1 .9.9V14h9.2v-.5a.9.9 0 0 1 1.8 0v1.1a.9.9 0 0 1-.9.9H2.5a.9.9 0 0 1-.9-.9v-1.1a.9.9 0 0 1 .9-.9z"/>
+                  </svg>
+                  <span data-i18n="gs.step1.cta">Download wkLua.zip</span>
+                </a>
+              </div>
             </div>
-            <div class="caveat-item">
-              <span class="caveat-tag" data-i18n="gs.cav.2.tag">WormKit Modules</span>
-              <p data-i18n-html="gs.cav.2.p">
-                <strong>Incompatible:</strong> remove <code>wkPX.dll</code>, <code>wkFOW.dll</code>, <code>wkJellyWorm.dll</code>, <code>wkMapZoom.dll</code>, <code>wkVista.dll</code>, and <code>wkRealTime.dll</code> (WormBench already includes Fog of War, Zoom, and PX ports).<br>
-                <strong>Compatible:</strong> popular modules like <code>wkRemapKeys.dll</code>, <code>wkTerrainSync.dll</code>, <code>wkTrackMeBetter.dll</code>, and <code>wkSuperFrontend.dll</code> work alongside WormBench.
+          </article>
+
+          <article class="gs-island gs-island-2" data-prop="floor7" data-prop-x="0.50" data-prop-mirror="0" data-roof="">
+            <canvas class="island-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="gs-island-inner">
+              <div class="gs-island-head">
+                <span class="gs-step-badge" aria-hidden="true">2</span>
+                <h2 class="gs-step-heading" data-i18n-html="gs.step2.h">Drop beside <code>WA.exe</code></h2>
+              </div>
+              <p class="gs-step-text gs-step-text-lead" data-i18n-html="gs.step2.p">
+                Place <code>wkLua.dll</code> directly inside your Worms Armageddon 3.8.1 folder.
+              </p>
+              <p class="gs-step-note" data-i18n-html="gs.step2.note">
+                If this is your first WormKit mod, open W:A and go to <strong>Options &rarr; Advanced &rarr; Load WormKit modules</strong> to turn it on.
               </p>
             </div>
-            <div class="caveat-item">
-              <span class="caveat-tag" data-i18n-html="gs.cav.3.tag">Vanilla &amp; Online</span>
-              <p data-i18n-html="gs.cav.3.p">Uncheck <strong>WormBench enabled</strong> (and restart W:A) whenever you want to play vanilla matches. Online play requires every player in the lobby to run the same <code>wkLua.dll</code> build.</p>
+          </article>
+
+          <article class="gs-island gs-island-3" data-prop="floor9" data-prop-x="0.78" data-prop-mirror="0" data-roof="roof2" data-roof-x="0.24" data-roof-mirror="1">
+            <canvas class="island-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="gs-island-inner">
+              <div class="gs-island-head">
+                <span class="gs-step-badge" aria-hidden="true">3</span>
+                <h2 class="gs-step-heading" data-i18n="gs.step3.h">Launch the game</h2>
+              </div>
+              <p class="gs-step-text" data-i18n-html="gs.step3.p">
+                Start W:A normally. The <strong>WormBench Modloader</strong> window opens alongside the game and creates a <code>WormBench/</code> folder for your mods and profiles.
+              </p>
             </div>
-            <div class="caveat-item">
-              <span class="caveat-tag" data-i18n="gs.cav.4.tag">Requirements</span>
-              <p data-i18n-html="gs.cav.4.p">Works with <strong>Worms Armageddon 3.8.1</strong> on Windows 7 SP1+, macOS/Linux via Wine or CrossOver, and Android via Winlator.</p>
-            </div>
-          </div>
+          </article>
         </div>
 
-        <div class="guide-scroll-cue">
+        <!-- Single High-Priority Warning Strip (warm amber hazard accent breaks monotone green) -->
+        <aside class="gs-d3d-strip" role="note">
+          <div class="gs-hazard-bar" aria-hidden="true"></div>
+          <div class="gs-d3d-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3L2.2 20h19.6L12 3zM12 9.5v4.5M12 17.2v.1"/>
+            </svg>
+          </div>
+          <div class="gs-d3d-body">
+            <span class="gs-d3d-tag" data-i18n="gs.cav.1.tag">Renderer</span>
+            <p data-i18n-html="gs.cav.1.p">Enable <strong>Direct3D 9 (shader)</strong> in <strong>W:A Options &rarr; Advanced</strong>. WormBench draws its truecolor sprites and maps on the GPU, so other renderers aren't supported.</p>
+          </div>
+        </aside>
+
+        <div class="guide-scroll-cue gs-scroll-cue">
           <a href="#modloader-guide" class="arrow-button" aria-label="Scroll to Modloader guide">
             <span class="scroll-cue-label" data-i18n="gs.scroll">Modloader Walkthrough</span>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -130,9 +143,54 @@
       </div>
     </section>
 
-    <!-- UNDERGROUND: Modloader GUI Walkthrough (screenshots encased in WA Jungle terrain) -->
+    <!-- UNDERGROUND: Field Notes + Modloader GUI Walkthrough -->
     <main id="modloader-guide" class="guide-underground">
       <div class="guide-container">
+        <!-- Compatibility & Notes (lives cleanly in the soil layer instead of crowding the sky) -->
+        <section class="gs-notes" aria-labelledby="gs-notes-heading">
+          <h2 id="gs-notes-heading" class="gs-notes-title" data-i18n="gs.cav.title">Before You Play: Important Notes</h2>
+
+          <div class="gs-notes-layout">
+            <div class="gs-dll-panel">
+              <span class="gs-note-label" data-i18n="gs.cav.2.tag">WormKit Modules</span>
+
+              <div class="gs-dll-group gs-dll-remove">
+                <h3 class="gs-dll-sub" data-i18n="gs.cav.incompat.label">Remove (incompatible)</h3>
+                <ul class="gs-dll-list">
+                  <li>wkPX.dll</li>
+                  <li>wkFOW.dll</li>
+                  <li>wkJellyWorm.dll</li>
+                  <li>wkMapZoom.dll</li>
+                  <li>wkVista.dll</li>
+                  <li>wkRealTime.dll</li>
+                </ul>
+                <p class="gs-dll-hint" data-i18n="gs.cav.incompat.note">WormBench already includes Fog of War, Zoom, and PX ports.</p>
+              </div>
+
+              <div class="gs-dll-group gs-dll-ok">
+                <h3 class="gs-dll-sub" data-i18n="gs.cav.compat.label">Works alongside WormBench</h3>
+                <ul class="gs-dll-list">
+                  <li>wkRemapKeys.dll</li>
+                  <li>wkTerrainSync.dll</li>
+                  <li>wkTrackMeBetter.dll</li>
+                  <li>wkSuperFrontend.dll</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="gs-meta-panel">
+              <div class="gs-meta-item">
+                <span class="gs-note-label" data-i18n-html="gs.cav.3.tag">Vanilla &amp; Online</span>
+                <p data-i18n-html="gs.cav.3.p">Uncheck <strong>WormBench enabled</strong> (and restart W:A) whenever you want to play vanilla matches. Online play requires every player in the lobby to run the same <code>wkLua.dll</code> build.</p>
+              </div>
+
+              <div class="gs-meta-item">
+                <span class="gs-note-label" data-i18n="gs.cav.4.tag">Requirements</span>
+                <p data-i18n-html="gs.cav.4.p">Works with <strong>Worms Armageddon 3.8.1</strong> on Windows 7 SP1+, macOS/Linux via Wine or CrossOver, and Android via Winlator.</p>
+              </div>
+            </div>
+          </div>
+        </section>
         <div class="ug-header">
           <h2 class="ug-title" data-i18n="gs.ug.title">Using the Modloader</h2>
           <p class="ug-lead" data-i18n-html="gs.ug.lead">
@@ -140,6 +198,24 @@
             building your weapon panel, and editing <code>.wsc</code> rules all happen right here.
           </p>
         </div>
+
+        <!-- SECTION 0: MAIN MENU SHORTCUT (FULLSCREEN) -->
+        <article class="guide-section gs-menu-section">
+          <div class="section-head">
+            <span class="section-badge" data-i18n="gs.mm.badge">Main Menu</span>
+            <h3 class="section-title" data-i18n="gs.mm.title">Playing Fullscreen? Open the GUI Anytime</h3>
+            <p class="section-desc" data-i18n-html="gs.mm.desc">
+              Click the <strong>WormBench</strong> button in the bottom-left corner of Worms Armageddon's main menu to open or bring up the Modloader window without Alt-Tabbing.
+            </p>
+          </div>
+
+          <div class="terrain-shot terrain-shot-menu">
+            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+            <div class="shot-inner">
+              <img src="assets/screenshots/wa_main_menu_wormbench.jpg" alt="Worms Armageddon main menu showing the WormBench button in the bottom-left corner" width="642" height="507" data-i18n-attr="alt:gs.mm.alt">
+            </div>
+          </div>
+        </article>
 
         <!-- SECTION 1: PROFILES -->
         <article class="guide-section">

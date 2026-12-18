@@ -541,7 +541,8 @@ body {
 .arrow-button {
   display: inline-block;
   padding: 6px 14px;
-  opacity: 0.8;
+  text-decoration: none;
+  opacity: 0.85;
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
@@ -1099,7 +1100,7 @@ body {
 /* Terrain-encased GUI screenshot */
 .terrain-shot {
   position: relative;
-  margin: 26px auto 24px;
+  margin: 42px auto 24px;
   max-width: 820px;
   padding: 28px 30px;
 }
@@ -1419,6 +1420,437 @@ body {
   border: 1px solid #6b7a70;
   border-bottom-width: 2px;
   border-radius: 0;
+}
+
+/* ==========================================================================
+   GETTING STARTED PROTOTYPE: Stepped WA Jungle Islands & Hazard Strip
+   ========================================================================== */
+
+.gs-hero-container {
+  max-width: 1020px;
+}
+
+.gs-intro {
+  margin: 14px auto 46px;
+  max-width: 720px;
+}
+
+/* Calm down inline code inside Getting Started prose (avoid chip soup) */
+.gs-subtitle code,
+.gs-step-heading code,
+.gs-step-text code,
+.gs-step-note code,
+.gs-d3d-body code,
+.gs-meta-item code {
+  padding: 0 3px;
+  background: rgba(14, 22, 16, 0.55);
+  border: 0;
+  border-bottom: 1px solid rgba(142, 224, 90, 0.45);
+  color: #c8f5a6;
+  font-size: 0.92em;
+}
+
+/* 3-Step Stepped Jungle Terrain Islands (soil.png cavern + inner roof & grass fringes) */
+.gs-islands {
+  position: relative;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-box-align: stretch;
+  -ms-flex-align: stretch;
+  align-items: stretch;
+  -ms-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin: 18px -14px 48px;
+}
+
+.gs-island {
+  position: relative;
+  -webkit-box-flex: 1;
+  -ms-flex: 1 1 278px;
+  flex: 1 1 278px;
+  max-width: 332px;
+  margin: 18px 14px 20px;
+  padding: 36px 26px 34px;
+}
+
+/* Subtle vertical stagger so the 3 steps feel like WA islands, not a flat grid */
+.gs-island-1 {
+  margin-top: 18px;
+  margin-bottom: 34px;
+}
+
+.gs-island-2 {
+  margin-top: 38px;
+  margin-bottom: 14px;
+}
+
+.gs-island-3 {
+  margin-top: 24px;
+  margin-bottom: 28px;
+}
+
+.island-terrain-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 1;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+}
+
+/* Text sits directly on the carved soil.png cavern — no arbitrary card box */
+.gs-island-inner {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  padding: 4px 6px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.gs-island-head {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  margin-bottom: 11px;
+}
+
+.gs-step-badge {
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 28px;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  line-height: 24px;
+  margin-right: 10px;
+  text-align: center;
+  background: #2f5a1d;
+  border: 2px solid #7ec850;
+  color: #ffffff;
+  font-family: 'Tektur', 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.16), 0 2px 0 rgba(0, 0, 0, 0.65);
+}
+
+.gs-step-heading {
+  margin: 0;
+  font-family: 'Tektur', 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.96);
+}
+
+.gs-step-text {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.54;
+  color: #e4ede6;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.98);
+}
+
+.gs-step-text-lead {
+  margin-bottom: 16px;
+}
+
+.gs-step-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: #ccd9ce;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.98);
+}
+
+.gs-step-text a {
+  color: #f4b24e;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.gs-step-text a:hover {
+  color: #ffd180;
+}
+
+.gs-island-actions {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.gs-dl-btn {
+  max-width: none;
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  text-align: center;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+}
+
+.gs-dl-btn svg {
+  margin-right: 7px;
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 auto;
+  flex: 0 0 auto;
+}
+
+/* Main Menu fullscreen shortcut screenshot (natural 642x507 framing) */
+.terrain-shot-menu {
+  max-width: 580px;
+}
+
+/* Slim High-Priority Renderer Warning Strip (Worms amber hazard accent) */
+.gs-d3d-strip {
+  position: relative;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  max-width: 860px;
+  margin: 0 auto 24px;
+  background: rgba(24, 18, 12, 0.90);
+  border: 2px solid #8a5b22;
+  text-align: left;
+  box-shadow: inset 1px 1px 0 rgba(255, 210, 140, 0.08), 0 5px 0 rgba(0, 0, 0, 0.55);
+}
+
+.gs-hazard-bar {
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 10px;
+  flex: 0 0 10px;
+  -ms-flex-item-align: stretch;
+  align-self: stretch;
+  background: repeating-linear-gradient(
+    -45deg,
+    #e58f24,
+    #e58f24 6px,
+    #24190e 6px,
+    #24190e 12px
+  );
+}
+
+.gs-d3d-icon {
+  -webkit-box-flex: 0;
+  -ms-flex: 0 0 auto;
+  flex: 0 0 auto;
+  padding: 0 4px 0 16px;
+  color: #f4a63a;
+  line-height: 0;
+}
+
+.gs-d3d-body {
+  padding: 11px 18px 11px 12px;
+}
+
+.gs-d3d-tag {
+  display: inline-block;
+  margin-right: 8px;
+  font-family: 'Tektur', 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f7b854;
+}
+
+.gs-d3d-body p {
+  display: inline;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: #efe7dc;
+}
+
+.gs-scroll-cue {
+  margin-top: 6px;
+}
+
+/* Underground Notes Board (lives directly on the soil, clean two-column scan) */
+.gs-notes {
+  max-width: 900px;
+  margin: 0 auto 64px;
+  padding: 26px 26px 24px;
+  background: rgba(11, 15, 13, 0.72);
+  border-top: 2px solid rgba(130, 152, 134, 0.35);
+  border-bottom: 2px solid rgba(130, 152, 134, 0.35);
+  text-align: left;
+}
+
+.gs-notes-title {
+  margin: 0 0 18px;
+  font-family: 'Tektur', 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #dce6de;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
+}
+
+.gs-notes-layout {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin: -10px -18px;
+}
+
+.gs-dll-panel {
+  -webkit-box-flex: 1;
+  -ms-flex: 1 1 420px;
+  flex: 1 1 420px;
+  padding: 10px 18px;
+}
+
+.gs-meta-panel {
+  -webkit-box-flex: 1;
+  -ms-flex: 1 1 300px;
+  flex: 1 1 300px;
+  padding: 10px 18px;
+  border-left: 1px solid rgba(140, 160, 144, 0.22);
+}
+
+.gs-note-label {
+  display: block;
+  margin-bottom: 10px;
+  font-family: 'Tektur', 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9db0a0;
+}
+
+.gs-dll-group {
+  margin-bottom: 16px;
+}
+
+.gs-dll-group:last-child {
+  margin-bottom: 0;
+}
+
+.gs-dll-sub {
+  margin: 0 0 7px;
+  font-family: 'Tektur', 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.gs-dll-remove .gs-dll-sub {
+  color: #f4a63a;
+}
+
+.gs-dll-ok .gs-dll-sub {
+  color: #8ee05a;
+}
+
+.gs-dll-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.gs-dll-list li {
+  position: relative;
+  margin: 0 14px 5px 0;
+  padding-left: 12px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e4ede6;
+}
+
+.gs-dll-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+}
+
+.gs-dll-remove .gs-dll-list li::before {
+  background: #e58f24;
+}
+
+.gs-dll-ok .gs-dll-list li::before {
+  background: #7ec850;
+}
+
+.gs-dll-hint {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #a9b8ac;
+}
+
+.gs-meta-item {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(140, 160, 144, 0.16);
+}
+
+.gs-meta-item:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.gs-meta-item p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d6e2d8;
+}
+
+@media (max-width: 820px) {
+  .gs-island-1,
+  .gs-island-2,
+  .gs-island-3 {
+    margin-top: 28px;
+    margin-bottom: 24px;
+  }
+
+  .gs-meta-panel {
+    border-left: 0;
+    border-top: 1px solid rgba(140, 160, 144, 0.22);
+    padding-top: 18px;
+    margin-top: 6px;
+  }
 }
 
 /* RESPONSIVE BREAKPOINTS */
