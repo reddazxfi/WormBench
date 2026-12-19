@@ -781,11 +781,16 @@
     trampolines: [],    // { x, y, jumpTicks, lift, cooldown }
     gg: {
       active: false,
+      showGun: false,
       aimDeg: 0,        // degrees from +X (0=right, 180=left, negative=up)
       openClaws: false,
-      stage: 'walk_in', // 'walk_in' | 'suck' | 'carry' | 'arm' | 'throw' | 'retreat' | 'done'
+      stage: 'walk_in', // 'walk_in' | 'suck' | 'carry' | 'turn_up' | 'arm' | 'throw' | 'retreat' | 'done'
       stageTick: 0,
       carryStep: 0,
+      turnTargetFacing: 1,
+      turnStep: 'up',   // 'up' | 'hold' | 'down'
+      turnHoldTicks: 0,
+      turnNextStage: 'carry',
       holding: false,
       heldKind: null,   // 'worm' | 'mine'
       throwFlash: 0
@@ -801,7 +806,6 @@
       alpha: 1
     },
     casings: [],        // { x, y, vx, vy, age }
-    tracers: [],        // { x0, y0, x1, y1, age, life }
     hitFlashes: [],     // { x, y, age }
     explosion: {
       active: false,
@@ -890,6 +894,74 @@
       a = rand(0, Math.PI * 2);
       sp = rand(2.4, 6.6);
       spawnSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 1.0, 255, 240, 195, Math.floor(rand(10, 18)), rand(2, 3.6), 0.06);
+    }
+  }
+
+  function spawnSmokePuff(x, y, vx, vy, shade, life, startSize, endSize, alpha) {
+    if (state.particles.length > 220) return;
+    state.particles.push({
+      kind: 'smoke',
+      x: x,
+      y: y,
+      vx: vx,
+      vy: vy,
+      shade: shade,
+      age: 0,
+      life: life,
+      startSize: startSize,
+      endSize: endSize,
+      drag: 0.94,
+      gravity: -0.025,
+      randomness: 0.08,
+      alpha: alpha
+    });
+  }
+
+  function spawnSentryImpactFX(x, y) {
+    var i;
+    // Worm blood droplets pushed along bullet momentum
+    for (i = 0; i < 7; i++) {
+      spawnSpark(
+        x + rand(-4, 4),
+        y + rand(-4, 4),
+        rand(0.4, 4.2),
+        rand(-3.6, 0.8),
+        Math.floor(rand(185, 240)),
+        Math.floor(rand(16, 34)),
+        20,
+        Math.floor(rand(16, 30)),
+        rand(2.2, 4.2),
+        0.16
+      );
+    }
+    // Soft grey-white bullet impact smoke puffs
+    for (i = 0; i < 4; i++) {
+      spawnSmokePuff(
+        x + rand(-6, 6),
+        y + rand(-6, 4),
+        rand(-0.6, 1.4),
+        rand(-1.1, -0.35),
+        Math.floor(rand(205, 242)),
+        Math.floor(rand(18, 28)),
+        rand(4.0, 6.5),
+        rand(13.0, 19.0),
+        rand(0.55, 0.76)
+      );
+    }
+    // Quick bright impact sparks
+    for (i = 0; i < 3; i++) {
+      spawnSpark(
+        x + rand(-3, 3),
+        y + rand(-3, 3),
+        rand(-1.8, 3.0),
+        rand(-2.6, 0.6),
+        255,
+        240,
+        175,
+        Math.floor(rand(8, 14)),
+        rand(1.8, 3.0),
+        0.08
+      );
     }
   }
 
@@ -990,7 +1062,6 @@
   function resetScenario() {
     state.particles = [];
     state.casings = [];
-    state.tracers = [];
     state.hitFlashes = [];
     state.mines = [];
     state.trampolines = [];
@@ -1003,6 +1074,7 @@
     state.emp.age = 0;
     state.emp.triggered = false;
     state.gg.active = false;
+    state.gg.showGun = false;
     state.gg.openClaws = false;
     state.gg.holding = false;
     state.gg.heldKind = null;
@@ -1186,11 +1258,16 @@
       w.vy = 0;
 
       state.gg.active = true;
+      state.gg.showGun = false;
       state.gg.aimDeg = -8;
       state.gg.openClaws = false;
       state.gg.stage = 'walk_in';
       state.gg.stageTick = 0;
       state.gg.carryStep = 0;
+      state.gg.turnTargetFacing = 1;
+      state.gg.turnStep = 'up';
+      state.gg.turnHoldTicks = 0;
+      state.gg.turnNextStage = 'carry';
       state.gg.holding = false;
       state.gg.heldKind = null;
       state.gg.throwFlash = 0;
@@ -1269,14 +1346,6 @@
       c.vy += GRAVITY * 0.85;
       if (c.age >= 55 || c.y > H + 30) {
         state.casings.splice(i, 1);
-      }
-    }
-
-    // Update bullet tracers
-    for (i = state.tracers.length - 1; i >= 0; i--) {
-      state.tracers[i].age++;
-      if (state.tracers[i].age >= state.tracers[i].life) {
-        state.tracers.splice(i, 1);
       }
     }
 
@@ -1815,11 +1884,11 @@
           age: 0
         });
 
-        // Bullet tracer streak + WA uzihit spark right on worm
+        // Impact FX right on the worm: WA uzihit flash + blood droplets & smoke puffs (no tracer line)
         var hitX = w.x + rand(-6, 6);
         var hitY = w.y - 12 + rand(-7, 5);
-        state.tracers.push({ x0: mx, y0: my, x1: hitX, y1: hitY, age: 0, life: 3 });
         state.hitFlashes.push({ x: hitX, y: hitY, age: 0 });
+        spawnSentryImpactFX(hitX, hitY);
 
         // Knock worm relentlessly rightward & juggle it off screen
         w.hitCount++;
@@ -2048,9 +2117,11 @@
 
     // Emit subtle golden gravity sparks while claws are open & holding/pulling
     if (gg.openClaws && state.tick % 4 === 0) {
+      var spX = gg.showGun ? (w.x + adx * 24) : holdX;
+      var spY = gg.showGun ? ((w.y - 12) + ady * 24) : holdY;
       spawnGlowParticle(
-        w.x + adx * 24 + rand(-4, 4),
-        (w.y - 12) + ady * 24 + rand(-4, 4),
+        spX + rand(-4, 4),
+        spY + rand(-4, 4),
         rand(-0.9, 0.9),
         rand(-1.1, 0.5),
         3,
@@ -2066,14 +2137,16 @@
     }
 
     if (gg.stage === 'walk_in') {
+      gg.showGun = false;
+      gg.openClaws = false;
       stepWalkCycle(w);
       w.alpha = Math.min(1, Math.max(0, (w.x - (PLAT_LEFT + 16)) / 36));
       gg.aimDeg = -8;
-      gg.openClaws = false;
       if (w.x >= gv.grabAtX) {
         w.alpha = 1;
         gg.stage = 'suck';
         gg.stageTick = 0;
+        gg.showGun = true;
         gg.openClaws = true;
         if (gv.mode === 'worm') {
           v.phase = 'pulled';
@@ -2081,8 +2154,9 @@
       }
     } else if (gg.stage === 'suck') {
       gg.stageTick++;
-      gg.aimDeg = -14;
+      gg.showGun = true;
       gg.openClaws = true;
+      gg.aimDeg = -14;
       rad = gg.aimDeg * (Math.PI / 180);
       adx = Math.cos(rad);
       ady = Math.sin(rad);
@@ -2103,6 +2177,7 @@
           v.phase = 'held';
           gg.holding = true;
           gg.heldKind = 'worm';
+          gg.showGun = false;
           gg.stage = 'carry';
           gg.stageTick = 0;
           gg.carryStep = 0;
@@ -2122,6 +2197,7 @@
           m.armed = true; // Trigger the mine right as it locks into the gravity field!
           gg.holding = true;
           gg.heldKind = 'mine';
+          gg.showGun = false;
           gg.stage = 'arm';
           gg.stageTick = 0;
           w.walkStartX = w.x;
@@ -2129,14 +2205,23 @@
         }
       }
     } else if (gg.stage === 'carry') {
-      // Variation 1: hero walks around a bit carrying the kidnapped worm!
+      // Variation 1: hero walks around carrying the kidnapped worm (gun hidden while walking).
+      // To reverse direction without dropping the held worm (gravity_gun.lua lines 161-162),
+      // stop, pull out the Gravity Gun, aim straight up (-90 deg), flip facing, and lower aim!
       var stopX = gv.carryStops[gg.carryStep];
       var wantFace = stopX >= w.x ? 1 : -1;
       if (w.facing !== wantFace) {
-        w.facing = wantFace;
-        w.walkStartX = w.x;
-        w.walkPhase = 0;
+        gg.stage = 'turn_up';
+        gg.stageTick = 0;
+        gg.showGun = true;
+        gg.openClaws = true;
+        gg.turnTargetFacing = wantFace;
+        gg.turnStep = 'up';
+        gg.turnHoldTicks = 0;
+        gg.turnNextStage = 'carry';
+        return;
       }
+      gg.showGun = false;
       stepWalkCycle(w);
       gg.aimDeg = w.facing > 0 ? -16 : -164;
       rad = gg.aimDeg * (Math.PI / 180);
@@ -2150,17 +2235,83 @@
       if (reached) {
         gg.carryStep++;
         if (gg.carryStep >= gv.carryStops.length) {
-          gg.stage = 'throw';
-          gg.stageTick = 0;
-          w.facing = 1;
+          if (w.facing !== 1) {
+            gg.stage = 'turn_up';
+            gg.stageTick = 0;
+            gg.showGun = true;
+            gg.openClaws = true;
+            gg.turnTargetFacing = 1;
+            gg.turnStep = 'up';
+            gg.turnHoldTicks = 0;
+            gg.turnNextStage = 'throw';
+          } else {
+            gg.stage = 'throw';
+            gg.stageTick = 0;
+            gg.showGun = true;
+            gg.openClaws = true;
+          }
         }
       }
+    } else if (gg.stage === 'turn_up') {
+      // Game parity: stop walking, show Gravity Gun, lift held worm straight up (-90 deg),
+      // flip facing overhead so the grip does not break, then lower aim to the new side.
+      gg.stageTick++;
+      gg.showGun = true;
+      gg.openClaws = true;
+      var sweepRate = 5.5;
+      if (gg.turnStep === 'up') {
+        if (gg.aimDeg > -90) {
+          gg.aimDeg = Math.max(-90, gg.aimDeg - sweepRate);
+        } else {
+          gg.aimDeg = Math.min(-90, gg.aimDeg + sweepRate);
+        }
+        if (Math.abs(gg.aimDeg + 90) <= 0.1) {
+          gg.aimDeg = -90;
+          gg.turnStep = 'hold';
+          gg.turnHoldTicks = 0;
+        }
+      } else if (gg.turnStep === 'hold') {
+        gg.turnHoldTicks++;
+        if (gg.turnHoldTicks === 2) {
+          w.facing = gg.turnTargetFacing;
+        }
+        if (gg.turnHoldTicks >= 5) {
+          gg.turnStep = 'down';
+        }
+      } else {
+        var downTarget = w.facing > 0 ? -16 : -164;
+        if (gg.aimDeg > downTarget) {
+          gg.aimDeg = Math.max(downTarget, gg.aimDeg - sweepRate);
+        } else {
+          gg.aimDeg = Math.min(downTarget, gg.aimDeg + sweepRate);
+        }
+        if (Math.abs(gg.aimDeg - downTarget) <= 0.1) {
+          gg.aimDeg = downTarget;
+          gg.stage = gg.turnNextStage;
+          gg.stageTick = 0;
+          w.walkStartX = w.x;
+          w.walkPhase = 0;
+          if (gg.turnNextStage === 'carry') {
+            gg.showGun = false;
+          }
+        }
+      }
+
+      rad = gg.aimDeg * (Math.PI / 180);
+      adx = Math.cos(rad);
+      ady = Math.sin(rad);
+      v.x = w.x + adx * 42;
+      v.y = (w.y - 12) + ady * 42 + 12;
+      v.facing = -w.facing;
     } else if (gg.stage === 'arm') {
-      // Variation 2: hold triggered blinking mine, step forward, aim at enemy on right!
+      // Variation 2: walk forward gunless carrying the triggered mine, then stop & pull out gun to aim!
       gg.stageTick++;
       if (w.x < gv.shootAtX) {
         w.facing = 1;
+        gg.showGun = false;
         stepWalkCycle(w);
+      } else {
+        gg.showGun = true;
       }
       gg.aimDeg = -18;
       rad = gg.aimDeg * (Math.PI / 180);
@@ -2176,9 +2327,13 @@
       if (gg.stageTick >= 34 && w.x >= gv.shootAtX) {
         gg.stage = 'throw';
         gg.stageTick = 0;
+        gg.showGun = true;
+        gg.openClaws = true;
       }
     } else if (gg.stage === 'throw') {
       gg.stageTick++;
+      gg.showGun = true;
+      gg.openClaws = true;
       gg.aimDeg = -20;
       rad = gg.aimDeg * (Math.PI / 180);
       adx = Math.cos(rad);
@@ -2199,6 +2354,7 @@
         }
       }
       if (gg.stageTick >= 22) {
+        gg.showGun = false;
         gg.openClaws = false;
         gg.stage = 'retreat';
         gg.stageTick = 0;
@@ -2209,6 +2365,8 @@
         w.walkPhase = 0;
       }
     } else if (gg.stage === 'retreat') {
+      gg.showGun = false;
+      gg.openClaws = false;
       stepWalkCycle(w);
       var edgeX = w.facing > 0 ? (PLAT_RIGHT - 16) : (PLAT_LEFT + 16);
       var distLeft = w.facing > 0 ? (edgeX - w.x) : (w.x - edgeX);
@@ -2299,23 +2457,7 @@
       }
     }
 
-    // 2. Bullet tracer streaks
-    if (state.tracers.length > 0) {
-      ctx.save();
-      ctx.lineWidth = 1.6;
-      for (var ti = 0; ti < state.tracers.length; ti++) {
-        var tr = state.tracers[ti];
-        var ta = Math.max(0, 1 - tr.age / tr.life);
-        ctx.strokeStyle = 'rgba(255, 240, 165, ' + (ta * 0.85).toFixed(2) + ')';
-        ctx.beginPath();
-        ctx.moveTo(tr.x0, tr.y0);
-        ctx.lineTo(tr.x1, tr.y1);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // 3. Rotating gun head (turret.lua lines 719-738)
+    // 2. Rotating gun head (turret.lua lines 719-738)
     var hx = s.x;
     var hy = s.y - 22;
     var drawDeg = (90 - s.angle + 360) % 360;
@@ -2551,7 +2693,9 @@
     var w = state.worm;
     if (!w.visible || w.alpha <= 0.01) return;
 
-    if (w.phase === 'walk' || w.phase === 'walk_out') {
+    if (state.mode === 'gravity_gun' && state.gg.showGun) {
+      drawWormSprite(imgs.wbrth1 || imgs.wwalk, 0, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'walk' || w.phase === 'walk_out') {
       var walkIdx = Math.floor((15 * (w.walkPhase & 65535)) / 65536);
       if (walkIdx > 14) walkIdx = 14;
       drawWormSprite(imgs.wwalk, walkIdx, w.walkStartX, w.y, w.facing, w.alpha);
@@ -2616,26 +2760,29 @@
     var w = state.worm;
     if (!gg.active || !w.visible || w.alpha <= 0.01) return;
 
-    var img = gg.openClaws ? (imgs.gg_aim2 || imgs.gg_aim1) : imgs.gg_aim1;
     var rad = gg.aimDeg * (Math.PI / 180);
     var adx = Math.cos(rad);
     var ady = Math.sin(rad);
     var gx = w.x;
     var gy = w.y - WORM_FEET_OFFSET;
 
-    if (img) {
-      ctx.save();
-      ctx.globalAlpha = w.alpha;
-      ctx.translate(Math.round(gx), Math.round(gy));
-      ctx.rotate(rad);
-      if (adx < 0) {
-        ctx.scale(1, -1);
+    // Only draw the Gravity Gun sprite during aiming, overhead turn, and shooting (never while walking)
+    if (gg.showGun) {
+      var img = gg.openClaws ? (imgs.gg_aim2 || imgs.gg_aim1) : imgs.gg_aim1;
+      if (img) {
+        ctx.save();
+        ctx.globalAlpha = w.alpha;
+        ctx.translate(Math.round(gx), Math.round(gy));
+        ctx.rotate(rad);
+        if (w.facing < 0) {
+          ctx.scale(1, -1);
+        }
+        ctx.drawImage(img, -35, -35, 70, 70);
+        ctx.restore();
       }
-      ctx.drawImage(img, -35, -35, 70, 70);
-      ctx.restore();
     }
 
-    // Golden Zero-Point glow at nozzle & around held/pulled object (gravity_gun.lua lines 166-167, 414-418)
+    // Golden Zero-Point glow around held/pulled object (and at nozzle + tether only when gun is out)
     var golds = glowCanvases.gold;
     if (golds.length > 0 && (gg.openClaws || gg.throwFlash > 0)) {
       var pulse = 1 + Math.sin(state.tick * 0.4) * 0.1;
@@ -2643,11 +2790,12 @@
       var ny = gy + ady * 24;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = (gg.throwFlash > 0 ? 0.95 : 0.72) * w.alpha;
-      var nSz = (gg.throwFlash > 0 ? 64 : 44) * pulse;
-      ctx.drawImage(golds[0], Math.round(nx - nSz * 0.5), Math.round(ny - nSz * 0.5), nSz, nSz);
+      if (gg.showGun) {
+        ctx.globalAlpha = (gg.throwFlash > 0 ? 0.95 : 0.72) * w.alpha;
+        var nSz = (gg.throwFlash > 0 ? 64 : 44) * pulse;
+        ctx.drawImage(golds[0], Math.round(nx - nSz * 0.5), Math.round(ny - nSz * 0.5), nSz, nSz);
+      }
 
-      // Held/pulled target golden aura + faint tether beam
       var tx = null;
       var ty = null;
       if (state.victim.active && (state.victim.phase === 'pulled' || state.victim.phase === 'held')) {
@@ -2661,12 +2809,14 @@
         ctx.globalAlpha = 0.68 * w.alpha;
         var tSz = 62 * pulse;
         ctx.drawImage(golds[1], Math.round(tx - tSz * 0.5), Math.round(ty - tSz * 0.5), tSz, tSz);
-        ctx.strokeStyle = 'rgba(255, 220, 75, 0.55)';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(nx, ny);
-        ctx.lineTo(tx, ty);
-        ctx.stroke();
+        if (gg.showGun) {
+          ctx.strokeStyle = 'rgba(255, 220, 75, 0.55)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(nx, ny);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -2689,6 +2839,16 @@
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = alpha;
         ctx.drawImage(glowCanvas, p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+        ctx.restore();
+      } else if (p.kind === 'smoke') {
+        sz = p.startSize + t * (p.endSize - p.startSize);
+        alpha = p.alpha * Math.max(0, 1 - t) * (1 - t * 0.35);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = 'rgb(' + p.shade + ',' + p.shade + ',' + p.shade + ')';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, sz * 0.5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       } else {
         alpha = Math.max(0, 1 - t);
