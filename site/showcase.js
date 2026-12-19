@@ -17,8 +17,10 @@
         high across the island, 2 variations)
      8. Gravity Gun (worm kidnaps another worm, walks around and blasts it off;
         or grabs a mine, triggers it, shoots it into an enemy and walks back off)
+     9. Bowling Ball (hill island: worm on summit smoothly loops dropping heavy
+        bowling balls down the slope to knock off a respawning worm & mine)
    Uses authentic WA worm sprite sheets with 2x Fast Walk wwalk inchworm
-   stepping and wfly1/wfly2/wfly3 32-angle directional track animation.
+   stepping, pingpong wbrth1 idle breathing, and wfly1/wfly2/wfly3 track anim.
    ========================================================================== */
 
 (function () {
@@ -63,6 +65,8 @@
     { key: 'jumptramp', src: SHOW_BASE + 'jumptramp.png' },
     { key: 'gg_aim1', src: SHOW_BASE + 'gg_aim1.png' },
     { key: 'gg_aim2', src: SHOW_BASE + 'gg_aim2.png' },
+    { key: 'bowling_ball', src: SHOW_BASE + 'bowling_ball.png' },
+    { key: 'wbblnk', src: SHOW_BASE + 'wbblnk.png' },
     { key: 'wbrth1', src: SHOW_BASE + 'wbrth1.png' },
     { key: 'wwalk', src: SHOW_BASE + 'wwalk.png' },
     { key: 'wjump', src: SHOW_BASE + 'wjump.png' },
@@ -74,7 +78,7 @@
     { key: 'wfly3', src: SHOW_BASE + 'wfly3.png' }
   ];
 
-  var MOD_ORDER = ['saw', 'portal', 'heli', 'bee', 'sentry', 'emp', 'trampoline', 'gravity_gun'];
+  var MOD_ORDER = ['saw', 'portal', 'heli', 'bee', 'sentry', 'emp', 'trampoline', 'gravity_gun', 'bowling_ball'];
 
   var imgs = {};
   var glowCanvases = {
@@ -112,6 +116,21 @@
 
   var terrainBaseCanvas = null;
   var terrainPortalCanvas = null;
+  var terrainHillCanvas = null;
+
+  /* Hill profile for Bowling Ball preset (smooth cosine dome atop the island) */
+  var HILL_PEAK_H = 108;
+  function hillRockY(x) {
+    var halfW = PLAT_RIGHT - CENTER_X;
+    var u = Math.abs(x - CENTER_X) / halfW;
+    if (u > 1) u = 1;
+    var bell = 0.5 * (1 + Math.cos(Math.PI * u));
+    return PLAT_Y - HILL_PEAK_H * bell;
+  }
+
+  function hillFloorY(x) {
+    return hillRockY(x) - 12;
+  }
 
   /* ---- Offscreen sprite tinting helpers ---- */
   function bakeTintedGlow(srcImg, r, g, b) {
@@ -243,11 +262,11 @@
     };
   }
 
-  function bakeTerrain(withWall) {
+  function bakeTerrain(shape) {
     var mask = new Uint8Array(W * H);
     var x, y;
 
-    // 1. Inverted trapezium island with subtle organic rock contour on sides/bottom, flat top for walking
+    // 1. Inverted trapezium island underside (shared across flat, portal, and hill presets)
     for (y = PLAT_Y; y <= PLAT_BOT_Y + 6; y++) {
       var t = (y - PLAT_Y) / (PLAT_BOT_Y - PLAT_Y);
       if (t < 0) t = 0;
@@ -264,8 +283,8 @@
       }
     }
 
-    // 2. Optional center wall for Portal Gun preset
-    if (withWall) {
+    // 2. Optional center wall (Portal Gun) OR smooth grassy hill dome (Bowling Ball)
+    if (shape === 'portal') {
       var wl = CENTER_X - WALL_HALF_W;
       var wr = CENTER_X + WALL_HALF_W;
       for (y = WALL_TOP_Y; y <= PLAT_Y + 12; y++) {
@@ -275,6 +294,15 @@
           topArch = dx * dx * 5;
           var sideWav = Math.sin(y * 0.09) * 1.2;
           if (x >= wl + sideWav && x <= wr + sideWav && y >= WALL_TOP_Y + topArch) {
+            mask[y * W + x] = 1;
+          }
+        }
+      }
+    } else if (shape === 'hill') {
+      for (x = PLAT_LEFT; x <= PLAT_RIGHT; x++) {
+        var topY = Math.round(hillRockY(x));
+        for (y = topY; y <= PLAT_Y + 2; y++) {
+          if (y >= 0 && y < H) {
             mask[y * W + x] = 1;
           }
         }
@@ -689,6 +717,22 @@
     }
   ];
 
+  // Bowling Ball: hill island, worm on summit drops heavy ball rolling down into enemy worm & mine, looping smoothly
+  var BOWLING_VARIATIONS = [
+    {
+      name: 'roll_right',
+      dir: 1,
+      victimX: 470,
+      mineX: 550
+    },
+    {
+      name: 'roll_left',
+      dir: -1,
+      victimX: 250,
+      mineX: 170
+    }
+  ];
+
   function variationsFor(mode) {
     if (mode === 'saw') return SAW_VARIATIONS;
     if (mode === 'portal') return PORTAL_VARIATIONS;
@@ -697,7 +741,8 @@
     if (mode === 'sentry') return SENTRY_VARIATIONS;
     if (mode === 'emp') return EMP_VARIATIONS;
     if (mode === 'trampoline') return TRAMPOLINE_VARIATIONS;
-    return GRAVITY_GUN_VARIATIONS;
+    if (mode === 'gravity_gun') return GRAVITY_GUN_VARIATIONS;
+    return BOWLING_VARIATIONS;
   }
 
   /* ---- Runtime showcase state ---- */
@@ -794,6 +839,20 @@
       holding: false,
       heldKind: null,   // 'worm' | 'mine'
       throwFlash: 0
+    },
+    bowl: {
+      active: false,
+      stage: 'idle_wait', // 'idle_wait' | 'windup' | 'roll' | 'respawn'
+      stageTick: 0,
+      throwsDone: 0,
+      ball: {
+        active: false,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        rot: 0
+      }
     },
     victim: {
       active: false,
@@ -1046,6 +1105,44 @@
     }
   }
 
+  function spawnBowlingHitFX(x, y, dir, isMine) {
+    var i;
+    for (i = 0; i < (isMine ? 8 : 10); i++) {
+      spawnSpark(
+        x + rand(-4, 4),
+        y + rand(-4, 4),
+        dir * rand(1.0, 4.8) + rand(-0.8, 0.8),
+        rand(-4.2, -0.4),
+        isMine ? 255 : Math.floor(rand(220, 255)),
+        isMine ? Math.floor(rand(190, 235)) : Math.floor(rand(215, 240)),
+        isMine ? 110 : 185,
+        Math.floor(rand(12, 22)),
+        rand(2.0, 3.8),
+        0.14
+      );
+    }
+    for (i = 0; i < 3; i++) {
+      spawnSmokePuff(
+        x + rand(-6, 6),
+        y + rand(-4, 4),
+        dir * rand(0.2, 1.4),
+        rand(-1.2, -0.3),
+        Math.floor(rand(210, 240)),
+        Math.floor(rand(16, 24)),
+        rand(4.5, 7.0),
+        rand(13.0, 18.0),
+        0.55
+      );
+    }
+  }
+
+  function pingpongFrame(tick, stepTicks, frameCount) {
+    var span = frameCount - 1;
+    if (span <= 0) return 0;
+    var p = Math.floor(tick / stepTicks) % (span * 2);
+    return p < frameCount ? p : (span * 2 - p);
+  }
+
   function turnTowardDeg(from, to, step) {
     var d = ((to - from + 540) % 360) - 180;
     if (d > step) d = step;
@@ -1079,6 +1176,8 @@
     state.gg.holding = false;
     state.gg.heldKind = null;
     state.gg.throwFlash = 0;
+    state.bowl.active = false;
+    state.bowl.ball.active = false;
     state.victim.active = false;
     state.explosion.active = false;
     state.explosion.tick = 0;
@@ -1293,6 +1392,43 @@
           blinkOffset: 0
         });
       }
+    } else if (state.mode === 'bowling_ball') {
+      var bv = BOWLING_VARIATIONS[state.varIndex % BOWLING_VARIATIONS.length];
+      w.phase = 'idle';
+      w.facing = bv.dir;
+      w.x = CENTER_X;
+      w.y = hillFloorY(CENTER_X);
+      w.vx = 0;
+      w.vy = 0;
+
+      state.bowl.active = true;
+      state.bowl.stage = 'idle_wait';
+      state.bowl.stageTick = 0;
+      state.bowl.throwsDone = 0;
+      state.bowl.ball.active = false;
+
+      state.victim.active = true;
+      state.victim.phase = 'idle';
+      state.victim.x = bv.victimX;
+      state.victim.y = hillFloorY(bv.victimX);
+      state.victim.vx = 0;
+      state.victim.vy = 0;
+      state.victim.facing = -bv.dir;
+      state.victim.alpha = 1;
+
+      state.mines.push({
+        x: bv.mineX,
+        y: hillFloorY(bv.mineX) - 3,
+        vx: 0,
+        vy: 0,
+        rot: 0,
+        spin: 0,
+        alpha: 1,
+        disabled: false,
+        armed: false,
+        flying: false,
+        blinkOffset: 0
+      });
     }
     syncUiStatus();
   }
@@ -1429,6 +1565,8 @@
       stepTrampolineScenario(w);
     } else if (state.mode === 'gravity_gun') {
       stepGravityGunScenario(w);
+    } else if (state.mode === 'bowling_ball') {
+      stepBowlingBallScenario(w);
     }
   }
 
@@ -2390,6 +2528,183 @@
     }
   }
 
+  /* ---- Bowling Ball Simulation (bowling_balls.lua: RADIUS=16, SPIN_X=0.06, hill roll & smooth loop) ---- */
+  function stepBowlingBallScenario(w) {
+    var bv = BOWLING_VARIATIONS[state.varIndex % BOWLING_VARIATIONS.length];
+    var bw = state.bowl;
+    var b = bw.ball;
+    var v = state.victim;
+    var m = state.mines.length > 0 ? state.mines[0] : null;
+    var dir = bv.dir;
+    var RADIUS = 16;
+
+    // 1. Always step knocked-off enemy worm
+    if (v.active && v.phase === 'hurt_fly') {
+      v.x += v.vx;
+      v.y += v.vy;
+      v.vy += GRAVITY;
+      if (v.x < -55 || v.x > W + 55 || v.y > H + 65) {
+        v.active = false;
+        v.phase = 'done';
+      }
+    }
+
+    // 2. Always step knocked-off mine
+    if (m && m.flying) {
+      m.x += m.vx;
+      m.y += m.vy;
+      m.vy += GRAVITY;
+      m.rot = (m.rot || 0) + (m.spin || dir * 0.24);
+      if (m.x < -50 || m.x > W + 50 || m.y > H + 60) {
+        state.mines = [];
+        m = null;
+      }
+    }
+
+    // 3. Always step active rolling bowling ball
+    if (b.active) {
+      b.vy += GRAVITY;
+      b.x += b.vx;
+      b.y += b.vy;
+
+      // Hill terrain contact & rolling physics (bowling_balls.lua: BOUNCE=0.03, FRICTION=0.02, INERTIA)
+      if (b.x >= PLAT_LEFT && b.x <= PLAT_RIGHT) {
+        var surfY = hillFloorY(b.x);
+        if (b.y + RADIUS >= surfY) {
+          var slope = (hillFloorY(b.x + 1) - hillFloorY(b.x - 1)) * 0.5;
+          var len = Math.sqrt(1 + slope * slope);
+          var tx = 1 / len;
+          var ty = slope / len;
+          var nx = slope / len;
+          var ny = -1 / len;
+
+          b.y = surfY - RADIUS;
+          var spn = b.vx * nx + b.vy * ny;
+          var spt = b.vx * tx + b.vy * ty;
+          if (spn < 0) {
+            b.vx = b.vx - spn * nx * 1.03 - spt * tx * 0.012;
+            b.vy = b.vy - spn * ny * 1.03 - spt * ty * 0.012;
+          }
+          // Extra downhill inertia matching PX INERTIA_X = 0.8 so the ball builds crisp crushing speed
+          b.vx += tx * (ty * GRAVITY * 0.55);
+          b.vy += ty * (ty * GRAVITY * 0.55);
+        }
+      }
+
+      // Spin angle (bowling_balls.lua lines 91-96)
+      var dRot = Math.min(0.6, 0.06 * Math.abs(b.vx) + 0.02 * Math.abs(b.vy));
+      if (b.vx < 0) dRot = -dRot;
+      b.rot += dRot;
+
+      // Hit enemy worm sitting on the hillside
+      if (v.active && v.phase === 'idle' && v.alpha >= 0.9) {
+        var vdx = v.x - b.x;
+        var vdy = (v.y - 10) - b.y;
+        if (vdx * vdx + vdy * vdy <= (RADIUS + 11) * (RADIUS + 11)) {
+          v.phase = 'hurt_fly';
+          v.vx = dir * Math.max(5.8, Math.abs(b.vx) * 1.15);
+          v.vy = Math.min(-4.6, b.vy - Math.abs(b.vx) * 0.82);
+          v.facing = dir;
+          b.vx *= 0.94;
+          spawnBowlingHitFX(v.x, v.y - 10, dir, false);
+        }
+      }
+
+      // Hit mine sitting lower on the hillside
+      if (m && !m.flying && (m.alpha === undefined || m.alpha >= 0.9)) {
+        var mdx = m.x - b.x;
+        var mdy = m.y - b.y;
+        if (mdx * mdx + mdy * mdy <= (RADIUS + 11) * (RADIUS + 11)) {
+          m.flying = true;
+          m.armed = true;
+          m.vx = dir * Math.max(6.4, Math.abs(b.vx) * 1.2);
+          m.vy = -4.2;
+          m.spin = dir * 0.26;
+          b.vx *= 0.96;
+          spawnBowlingHitFX(m.x, m.y, dir, true);
+        }
+      }
+
+      if (b.x < -45 || b.x > W + 45 || b.y > H + 55) {
+        b.active = false;
+      }
+    }
+
+    // 4. Main worm throw & smooth enemy/mine respawn cycle
+    bw.stageTick++;
+    if (bw.stage === 'idle_wait') {
+      if (bw.stageTick >= 22) {
+        bw.stage = 'windup';
+        bw.stageTick = 0;
+      }
+    } else if (bw.stage === 'windup') {
+      // wbblnk: 0..17 pull out ball, 18..22 hold, tick 23 drop ball, 23..32 put hands away
+      if (bw.stageTick === 23) {
+        var sx = w.x + dir * 14;
+        b.active = true;
+        b.x = sx;
+        b.y = hillFloorY(sx) - RADIUS - 2;
+        b.vx = dir * 1.45;
+        b.vy = -1.1;
+        b.rot = 0;
+      }
+      if (bw.stageTick >= 33) {
+        bw.stage = 'roll';
+        bw.stageTick = 0;
+      }
+    } else if (bw.stage === 'roll') {
+      if (!b.active && !v.active && state.mines.length === 0) {
+        bw.throwsDone++;
+        if (state.autoCycle && bw.throwsDone >= 2) {
+          state.pauseTicks = 20;
+        } else {
+          bw.stage = 'respawn';
+          bw.stageTick = 0;
+          // Respawn ONLY the enemy worm and mine smoothly back onto the hillside
+          v.active = true;
+          v.phase = 'idle';
+          v.x = bv.victimX;
+          v.y = hillFloorY(bv.victimX) - 10;
+          v.vx = 0;
+          v.vy = 0;
+          v.facing = -dir;
+          v.alpha = 0;
+
+          state.mines = [{
+            x: bv.mineX,
+            y: hillFloorY(bv.mineX) - 13,
+            vx: 0,
+            vy: 0,
+            rot: 0,
+            spin: 0,
+            alpha: 0,
+            disabled: false,
+            armed: false,
+            flying: false,
+            blinkOffset: 0
+          }];
+        }
+      }
+    } else if (bw.stage === 'respawn') {
+      var rt = Math.min(1, bw.stageTick / 18);
+      var ease = 1 - (1 - rt) * (1 - rt);
+      v.alpha = rt;
+      v.y = hillFloorY(bv.victimX) - 10 * (1 - ease);
+      if (state.mines.length > 0) {
+        state.mines[0].alpha = rt;
+        state.mines[0].y = (hillFloorY(bv.mineX) - 3) - 10 * (1 - ease);
+      }
+      if (bw.stageTick === 18) {
+        spawnSmokePuff(bv.victimX, hillFloorY(bv.victimX) - 2, 0, -0.4, 235, 14, 5, 13, 0.42);
+        spawnSmokePuff(bv.mineX, hillFloorY(bv.mineX) - 2, 0, -0.4, 235, 14, 4, 11, 0.42);
+      }
+      if (bw.stageTick >= 24) {
+        bw.stage = 'idle_wait';
+        bw.stageTick = 8;
+      }
+    }
+  }
+
   /* ---- Rendering ---- */
   function drawSawBehindTerrain() {
     var sheet = imgs.sawsheet;
@@ -2508,7 +2823,9 @@
     if (state.mines.length === 0) return;
     for (var i = 0; i < state.mines.length; i++) {
       var m = state.mines[i];
-      // Armed/triggered mine in Gravity Gun blinks rapidly; EMP mines blink steadily until disabled
+      var mAlpha = m.alpha !== undefined ? m.alpha : 1;
+      if (mAlpha <= 0.01) continue;
+      // Armed/triggered mine blinks rapidly; idle mines blink steadily until disabled
       var blinkingOn;
       if (m.disabled) {
         blinkingOn = false;
@@ -2519,8 +2836,26 @@
       }
       var sheet = blinkingOn ? imgs.mineon : imgs.mineoff;
       if (!sheet) continue;
-      ctx.drawImage(sheet, 0, 0, 60, 60, Math.round(m.x - 30), Math.round(m.y - 30), 60, 60);
+      ctx.save();
+      ctx.globalAlpha = mAlpha;
+      ctx.translate(Math.round(m.x), Math.round(m.y));
+      if (m.rot) {
+        ctx.rotate(m.rot);
+      }
+      ctx.drawImage(sheet, 0, 0, 60, 60, -30, -30, 60, 60);
+      ctx.restore();
     }
+  }
+
+  function drawBowlingBall() {
+    var b = state.bowl.ball;
+    if (!state.bowl.active || !b.active || !imgs.bowling_ball) return;
+    // Matches bowling_balls.lua SPRITE_DROP = 4
+    ctx.save();
+    ctx.translate(Math.round(b.x), Math.round(b.y + 4));
+    ctx.rotate(b.rot);
+    ctx.drawImage(imgs.bowling_ball, -30, -30, 60, 60);
+    ctx.restore();
   }
 
   function drawTrampolines() {
@@ -2695,6 +3030,20 @@
 
     if (state.mode === 'gravity_gun' && state.gg.showGun) {
       drawWormSprite(imgs.wbrth1 || imgs.wwalk, 0, w.x, w.y, w.facing, w.alpha);
+    } else if (state.mode === 'bowling_ball' && state.bowl.stage === 'windup') {
+      var bt = state.bowl.stageTick;
+      var bbFrame;
+      if (bt < 18) {
+        bbFrame = Math.min(9, Math.floor(bt / 2));
+      } else if (bt < 23) {
+        bbFrame = 9;
+      } else {
+        bbFrame = Math.max(0, 9 - (bt - 23));
+      }
+      drawWormSprite(imgs.wbblnk || imgs.wbrth1, bbFrame, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'idle') {
+      var ibf = pingpongFrame(state.tick, 3, 20);
+      drawWormSprite(imgs.wbrth1 || imgs.wwalk, ibf, w.x, w.y, w.facing, w.alpha);
     } else if (w.phase === 'walk' || w.phase === 'walk_out') {
       var walkIdx = Math.floor((15 * (w.walkPhase & 65535)) / 65536);
       if (walkIdx > 14) walkIdx = 14;
@@ -2737,7 +3086,7 @@
     var v = state.victim;
     if (!v.active || v.alpha <= 0.01) return;
     if (v.phase === 'idle') {
-      var bf = Math.floor(state.tick / 5) % 15;
+      var bf = pingpongFrame(state.tick, 3, 20);
       drawWormSprite(imgs.wbrth1 || imgs.wwalk, bf, v.x, v.y, v.facing, v.alpha);
     } else if (v.phase === 'pulled' || v.phase === 'held') {
       var hf = Math.floor(state.tick / 3) % 2;
@@ -2873,8 +3222,10 @@
       drawSentryBase();
     }
 
-    // 2. Terrain platform (with top grass + bottom ceiling fringe, plus wall in Portal mode)
-    var terrain = state.mode === 'portal' ? terrainPortalCanvas : terrainBaseCanvas;
+    // 2. Terrain platform (flat, center-walled Portal, or rolling Hill for Bowling Ball)
+    var terrain = state.mode === 'portal'
+      ? terrainPortalCanvas
+      : (state.mode === 'bowling_ball' ? terrainHillCanvas : terrainBaseCanvas);
     if (terrain) {
       ctx.drawImage(terrain, 0, 0);
     }
@@ -2885,17 +3236,19 @@
       drawPortalQuad(state.portal.rightX, state.portal.rightY, state.portal.rightColor, state.portal.exitFlash);
     }
 
-    // 4. Ground objects & actors (Mines, Trampolines, Victim, Worm, Gravity Gun, Sentry, Heli, Bee)
-    if (state.mode === 'emp' || state.mode === 'gravity_gun') {
+    // 4. Ground objects & actors (Mines, Trampolines, Victim, Worm, Bowling Ball, Gravity Gun, Sentry, Heli, Bee)
+    if (state.mode === 'emp' || state.mode === 'gravity_gun' || state.mode === 'bowling_ball') {
       drawMines();
     } else if (state.mode === 'trampoline') {
       drawTrampolines();
     }
-    if (state.mode === 'gravity_gun') {
+    if (state.mode === 'gravity_gun' || state.mode === 'bowling_ball') {
       drawVictimWorm();
     }
     drawWorm();
-    if (state.mode === 'gravity_gun') {
+    if (state.mode === 'bowling_ball') {
+      drawBowlingBall();
+    } else if (state.mode === 'gravity_gun') {
       drawGravityGun();
     } else if (state.mode === 'sentry' || state.mode === 'emp') {
       drawSentryHeadAndFX();
@@ -3007,8 +3360,9 @@
 
   function onLoaded() {
     bakeAllTints();
-    terrainBaseCanvas = bakeTerrain(false);
-    terrainPortalCanvas = bakeTerrain(true);
+    terrainBaseCanvas = bakeTerrain('flat');
+    terrainPortalCanvas = bakeTerrain('portal');
+    terrainHillCanvas = bakeTerrain('hill');
     ready = true;
     resetScenario();
     wireControls();
