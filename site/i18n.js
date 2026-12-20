@@ -59,8 +59,8 @@
       'gs.cav.compat.label': 'Works alongside WormBench',
       'gs.mm.badge': 'Main Menu',
       'gs.mm.title': 'Playing Fullscreen? Open the GUI Anytime',
-      'gs.mm.desc': 'Click the <strong>WormBench</strong> button in the bottom-left corner of Worms Armageddon\'s main menu to open or bring up the Modloader window without Alt-Tabbing.',
-      'gs.mm.alt': 'Worms Armageddon main menu showing the WormBench button in the bottom-left corner',
+      'gs.mm.desc': 'Click the <strong>WormBench</strong> button in the top-left corner of Worms Armageddon\'s main menu to open or bring up the Modloader window without Alt-Tabbing.',
+      'gs.mm.alt': 'Worms Armageddon main menu showing the WormBench button in the top-left corner',
 
       'gs.cav.title': 'Before You Play: Important Notes',
       'gs.cav.1.tag': 'Renderer',
@@ -157,8 +157,8 @@
       'gs.cav.compat.label': 'Funcionan junto con WormBench',
       'gs.mm.badge': 'Menu Principal',
       'gs.mm.title': 'Juegas en Pantalla Completa? Abre la GUI Cuando Quieras',
-      'gs.mm.desc': 'Haz clic en el boton <strong>WormBench</strong> abajo a la izquierda del menu principal de Worms Armageddon para abrir o enfocar el Modloader sin usar Alt-Tab.',
-      'gs.mm.alt': 'Menu principal de Worms Armageddon mostrando el boton de WormBench abajo a la izquierda',
+      'gs.mm.desc': 'Haz clic en el boton <strong>WormBench</strong> arriba a la izquierda del menu principal de Worms Armageddon para abrir o enfocar el Modloader sin usar Alt-Tab.',
+      'gs.mm.alt': 'Menu principal de Worms Armageddon mostrando el boton de WormBench arriba a la izquierda',
 
       'gs.cav.title': 'Antes de Jugar: Notas Importantes',
       'gs.cav.1.tag': 'Renderizador',
@@ -255,8 +255,8 @@
       'gs.cav.compat.label': 'Funcionam junto com o WormBench',
       'gs.mm.badge': 'Menu Principal',
       'gs.mm.title': 'Joga em Tela Cheia? Abra a GUI Quando Quiser',
-      'gs.mm.desc': 'Clique no botao <strong>WormBench</strong> no canto inferior esquerdo do menu principal do Worms Armageddon para abrir ou trazer o Modloader sem dar Alt-Tab.',
-      'gs.mm.alt': 'Menu principal do Worms Armageddon mostrando o botao do WormBench no canto inferior esquerdo',
+      'gs.mm.desc': 'Clique no botao <strong>WormBench</strong> no canto superior esquerdo do menu principal do Worms Armageddon para abrir ou trazer o Modloader sem dar Alt-Tab.',
+      'gs.mm.alt': 'Menu principal do Worms Armageddon mostrando o botao do WormBench no canto superior esquerdo',
 
       'gs.cav.title': 'Antes de Jogar: Notas Importantes',
       'gs.cav.1.tag': 'Renderizador',
@@ -353,8 +353,8 @@
       'gs.cav.compat.label': 'Совместимы с WormBench',
       'gs.mm.badge': 'Главное меню',
       'gs.mm.title': 'Играете в полном экране? Открывайте окно прямо из меню',
-      'gs.mm.desc': 'Нажмите кнопку <strong>WormBench</strong> в левом нижнем углу главного меню Worms Armageddon, чтобы открыть или переключиться на Модлоадер без Alt-Tab.',
-      'gs.mm.alt': 'Главное меню Worms Armageddon с кнопкой WormBench в левом нижнем углу',
+      'gs.mm.desc': 'Нажмите кнопку <strong>WormBench</strong> в левом верхнем углу главного меню Worms Armageddon, чтобы открыть или переключиться на Модлоадер без Alt-Tab.',
+      'gs.mm.alt': 'Главное меню Worms Armageddon с кнопкой WormBench в левом верхнем углу',
 
       'gs.cav.title': 'Перед игрой: важные заметки',
       'gs.cav.1.tag': 'Рендер',
