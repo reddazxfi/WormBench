@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /downloads/
 Disallow: /tools/
+Disallow: /catalogue/
 
-Sitemap: https://edlud.github.io/WormBench/sitemap.xml
+Sitemap: https://reddazxfi.github.io/WormBench/sitemap.xml

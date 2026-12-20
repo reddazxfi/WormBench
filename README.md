@@ -4,12 +4,13 @@
 
 WormBench is a Lua modding layer for WA 3.8.1 that lets you code custom weapon and scheme behaviour.
 
-<a href="https://edlud.github.io/WormBench/site/">Website</a> ·
-<a href="https://edlud.github.io/WormBench/site/getting-started.html">Getting Started</a> ·
+<a href="https://reddazxfi.github.io/WormBench/site/">Website</a> ·
+<a href="https://reddazxfi.github.io/WormBench/site/getting-started.html">Getting Started</a> ·
+<a href="https://reddazxfi.github.io/WormBench/site/mods.html">Mods</a> ·
 <a href="https://github.com/EdLud/WormBench/releases">Download</a> ·
-<a href="https://edlud.github.io/WormBench/docs.html">Modding Reference</a>
+<a href="https://reddazxfi.github.io/WormBench/docs.html">Modding Reference</a>
 
-**INSTALL:** Drop `wkLua.dll` next to `WA.exe`, click **Check Online** and **Install** (see [Getting Started](https://edlud.github.io/WormBench/site/getting-started.html)).
+**INSTALL:** Drop `wkLua.dll` next to `WA.exe`, click **Check Online** and **Install** (see [Getting Started](https://reddazxfi.github.io/WormBench/site/getting-started.html)).
 
 **REQUIRES:** Windows 7 or later (or SteamOS / Wine / CrossOver / Winlator), Direct3D 9 (shader).
 
@@ -17,7 +18,7 @@ WormBench is a Lua modding layer for WA 3.8.1 that lets you code custom weapon a
 
 <a href="https://github.com/EdLud/WormBench-engine">Engine Repo (Closed Source)</a> 
 
-If you are interested in modding, check out reddaz's [Weapon Editor](https://github.com/reddazxfi/WormBench-Sol) ([Weapon Editor Guide](https://edlud.github.io/WormBench/site/weapon-editor.html))
+If you are interested in modding, check out reddaz's [Weapon Editor](https://github.com/reddazxfi/WormBench-Sol) ([Weapon Editor Guide](https://reddazxfi.github.io/WormBench/site/weapon-editor.html))
 
 WormNET is supported. WormBench writes a custom replay format into `User\Games\WormBench`
 
