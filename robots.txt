@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /downloads/
+Disallow: /tools/
+
+Sitemap: https://edlud.github.io/WormBench/sitemap.xml
