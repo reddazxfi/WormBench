@@ -172,6 +172,110 @@
         target = target.parentNode;
       }
     });
+
+    initCarousels();
+  }
+
+  /* ---- Contained slide carousel (weapon-editor.html, ES5 Win7 safe) ---- */
+  function initCarousels() {
+    var carousels = document.querySelectorAll('[data-we-carousel]');
+    for (var i = 0; i < carousels.length; i++) {
+      (function (root) {
+        var slides = root.querySelectorAll('[data-slide-index]');
+        var captions = root.querySelectorAll('[data-caption-index]');
+        var tabs = root.querySelectorAll('[data-slide-goto]');
+        var prevBtn = root.querySelector('[data-slide-prev]');
+        var nextBtn = root.querySelector('[data-slide-next]');
+        var counter = root.querySelector('[data-slide-counter]');
+        var onlyNodes = root.querySelectorAll('[data-slide-only]');
+        var total = slides.length;
+        if (!total) return;
+
+        var current = 0;
+
+        function setSlide(idx) {
+          current = ((idx % total) + total) % total;
+          var k;
+          for (k = 0; k < slides.length; k++) {
+            var active = k === current;
+            if (active) {
+              slides[k].removeAttribute('hidden');
+              if (slides[k].className.indexOf('active') === -1) slides[k].className += ' active';
+            } else {
+              slides[k].setAttribute('hidden', '');
+              slides[k].className = slides[k].className.replace(/\s*active\b/g, '');
+            }
+          }
+          for (k = 0; k < captions.length; k++) {
+            var capActive = k === current;
+            if (capActive) {
+              captions[k].removeAttribute('hidden');
+              if (captions[k].className.indexOf('active') === -1) captions[k].className += ' active';
+            } else {
+              captions[k].setAttribute('hidden', '');
+              captions[k].className = captions[k].className.replace(/\s*active\b/g, '');
+            }
+          }
+          for (k = 0; k < tabs.length; k++) {
+            var tabIdx = parseInt(tabs[k].getAttribute('data-slide-goto'), 10);
+            var tabActive = tabIdx === current;
+            tabs[k].setAttribute('aria-selected', tabActive ? 'true' : 'false');
+            if (tabActive) {
+              if (tabs[k].className.indexOf('active') === -1) tabs[k].className += ' active';
+            } else {
+              tabs[k].className = tabs[k].className.replace(/\s*active\b/g, '');
+            }
+          }
+          for (k = 0; k < onlyNodes.length; k++) {
+            var targetSlide = parseInt(onlyNodes[k].getAttribute('data-slide-only'), 10);
+            if (targetSlide === current) {
+              onlyNodes[k].removeAttribute('hidden');
+            } else {
+              onlyNodes[k].setAttribute('hidden', '');
+            }
+          }
+          if (counter) {
+            counter.textContent = (current + 1) + ' / ' + total;
+          }
+          if (terrainReady) {
+            renderShotTerrains();
+          }
+          updateWormScrollbar();
+        }
+
+        if (prevBtn) {
+          prevBtn.addEventListener('click', function () {
+            setSlide(current - 1);
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', function () {
+            setSlide(current + 1);
+          });
+        }
+        for (var t = 0; t < tabs.length; t++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              var idx = parseInt(btn.getAttribute('data-slide-goto'), 10);
+              if (!isNaN(idx)) setSlide(idx);
+            });
+          })(tabs[t]);
+        }
+
+        document.addEventListener('keydown', function (e) {
+          var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          var code = e.keyCode || e.which;
+          if (code === 37) {
+            setSlide(current - 1);
+          } else if (code === 39) {
+            setSlide(current + 1);
+          }
+        });
+
+        setSlide(0);
+      })(carousels[i]);
+    }
   }
 
   /* ---- Progressive auto-loader for reserved tutorial screenshot slots ---- */

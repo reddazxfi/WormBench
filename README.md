@@ -18,7 +18,7 @@ WormBench is a Lua modding layer for WA 3.8.1 that lets you code custom weapon a
 
 <a href="https://github.com/EdLud/WormBench-engine">Engine Repo (Closed Source)</a> 
 
-If you are interested in modding, check out reddaz's [Weapon Editor](https://github.com/reddazxfi/WormBench-Sol) ([Weapon Editor Guide](https://reddazxfi.github.io/WormBench/site/weapon-editor.html))
+If you are interested in modding, try reddaz's [Weapon Editor (Web App)](https://reddazxfi.github.io/WormBench-Sol/) ([Guide](https://reddazxfi.github.io/WormBench/site/weapon-editor.html) · [Source](https://github.com/reddazxfi/WormBench-Sol))
 
 WormNET is supported. WormBench writes a custom replay format into `User\Games\WormBench`
 
