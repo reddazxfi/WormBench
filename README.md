@@ -14,7 +14,7 @@ WormBench is a Lua modding layer for WA 3.8.1 that lets you code custom weapon a
 
 **REQUIRES:** Windows 7 or later (or SteamOS / Wine / CrossOver / Winlator), Direct3D 9 (shader).
 
-[Troubleshooting, Requirements and compatibility](docs/requirements.md)
+[Troubleshooting, Requirements and compatibility](https://github.com/EdLud/WormBench/blob/main/docs/requirements.md)
 
 <a href="https://github.com/EdLud/WormBench-engine">Engine Repo (Closed Source)</a> 
 

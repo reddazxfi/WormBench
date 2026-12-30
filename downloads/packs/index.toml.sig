@@ -1,2 +1,0 @@
-# Ed25519 signature of index.toml by the WormBench catalogue key.
-ad6e8610fb30ad2a02b40ad056915bd84893dd401bc0e67c8a3b8e74c33397a7851b650c59119916d57408c923fe8f3adc909cb4a6cfc9dbdbfbd1ee44a3b308

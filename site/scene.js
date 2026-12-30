@@ -10,7 +10,7 @@
   var PAD_LEFT = 190;
   var PAD_RIGHT = 190;
 
-  var ASSET_BASE = 'assets/jungle/';
+  var ASSET_BASE = 'assets/christmas/';
   var YOUTUBE_ID = 'fKUrheaRgA8';
 
   var CLOUD_META = {
@@ -37,19 +37,16 @@
     { key: 'cloudl', src: 'cloudl.png' },
     { key: 'cloudm', src: 'cloudm.png' },
     { key: 'clouds', src: 'clouds.png' },
+    { key: 'floor1', src: 'objects/floor1.png' },
     { key: 'floor2', src: 'objects/floor2.png' },
     { key: 'floor3', src: 'objects/floor3.png' },
     { key: 'floor4', src: 'objects/floor4.png' },
-    { key: 'floor7', src: 'objects/floor7.png' },
-    { key: 'floor8', src: 'objects/floor8.png' },
-    { key: 'floor9', src: 'objects/floor9.png' },
-    { key: 'floor10', src: 'objects/floor10.png' },
+    { key: 'floor5', src: 'objects/floor5.png' },
     { key: 'left1', src: 'objects/left1.png' },
-    { key: 'right1', src: 'objects/right1.png' },
-    { key: 'right2', src: 'objects/right2.png' },
+    { key: 'left2', src: 'objects/left2.png' },
+    { key: 'roof1', src: 'objects/roof1.png' },
     { key: 'roof2', src: 'objects/roof2.png' },
-    { key: 'roof3', src: 'objects/roof3.png' },
-    { key: 'roof6', src: 'objects/roof6.png' }
+    { key: 'roof3', src: 'objects/roof3.png' }
   ];
 
   function randRange(min, max) {
@@ -421,19 +418,17 @@
     ctx.restore();
   }
 
-  /* ---- Randomized Jungle object layout (generated once per page load) ---- */
+  /* ---- Randomized Christmas object layout (generated once per page load) ---- */
   var propLayout = null;
 
   function buildRandomPropLayout() {
-    // Floor objects (all <= 114px tall so they never collide with the nav bar)
+    // Floor objects (all <= 116px tall so they never collide with the nav bar)
     var floorPool = shuffle([
-      { key: 'floor2', sink: 16 },  // hippo
-      { key: 'floor3', sink: 15 },  // flower
-      { key: 'floor4', sink: 14 },  // flower
-      { key: 'floor7', sink: 12 },  // frog
-      { key: 'floor8', sink: 22 },  // palm tree
-      { key: 'floor9', sink: 14 },  // sitting monkey
-      { key: 'floor10', sink: 20 }  // eyes bush
+      { key: 'floor1', sink: 10 },  // snow drift
+      { key: 'floor2', sink: 12 },  // ornament
+      { key: 'floor3', sink: 14 },  // sleigh
+      { key: 'floor4', sink: 14 },  // presents
+      { key: 'floor5', sink: 14 }   // reindeer
     ]);
 
     // Pick 4-5 floor objects spaced across normalized slots [0.06 .. 0.90]
@@ -453,18 +448,12 @@
     }
 
     // Wall objects:
-    // left1 has its tail on the left edge (anchors into right wall un-mirrored, left wall mirrored)
-    // right2 has its tail on the right edge (anchors into left wall un-mirrored, right wall mirrored)
-    // right1 is jungle leaves (anchors from right/left cleanly either way)
+    // left1 (candy cane) and left2 (stocking) anchor on the left edge; mirror for right wall
     function pickWallProp(isLeftWall) {
-      var r = Math.random();
-      if (r < 0.42) {
-        return { key: 'left1', mirrored: isLeftWall, inset: 25 };
+      if (Math.random() < 0.5) {
+        return { key: 'left1', mirrored: !isLeftWall, inset: 22 };
       }
-      if (r < 0.78) {
-        return { key: 'right2', mirrored: !isLeftWall, inset: 28 };
-      }
-      return { key: 'right1', mirrored: isLeftWall, inset: 28 };
+      return { key: 'left2', mirrored: !isLeftWall, inset: 22 };
     }
 
     var leftWall = [];
@@ -495,13 +484,12 @@
       rightWall.push(rw1, rw2);
     }
 
-    // Roof / ceiling objects (all <= 120px tall so they never overlap the slogan/stats)
+    // Roof / ceiling objects: icicles + hanging ornaments
     var roofChoices = [
-      { key: 'roof6', sink: 24 }, // hanging branch
-      { key: 'roof3', sink: 18 }, // fruit cluster
-      { key: 'roof2', sink: 12 }, // pear fruit
-      { key: 'roof6', sink: 24 },
-      { key: 'roof2', sink: 12 }
+      { key: 'roof1', sink: 18 }, // icicles
+      { key: 'roof2', sink: 16 }, // hanging red ornament
+      { key: 'roof3', sink: 16 }, // hanging blue ornament
+      { key: 'roof1', sink: 18 }
     ];
     var roofPool = shuffle(roofChoices);
     var roofCount = 4;
@@ -779,7 +767,7 @@
   function renderShotTerrains() {
     if (!images.text || !images.grass) return;
     var shots = document.querySelectorAll('.terrain-shot');
-    var smallProps = ['floor3', 'floor4', 'floor7'];
+    var smallProps = ['floor1', 'floor2', 'floor3'];
     for (var i = 0; i < shots.length; i++) {
       var box = shots[i];
       var canvas = box.querySelector('.shot-terrain-canvas');
@@ -974,19 +962,19 @@
       });
     }
 
-    // Falling Jungle leaves: vertical fall + horizontal drift driven by wind
+    // Falling snowflakes: gentle vertical fall + subtle wind drift
     leaves = [];
-    var leafCount = w < 640 ? 14 : 26;
+    var leafCount = w < 640 ? 22 : 44;
     for (i = 0; i < leafCount; i++) {
       leaves.push({
         x: Math.random() * (w + 120) - 60,
         y: Math.random() * (h + 80) - 60,
-        vy: randRange(26, 62),
-        vx: wind * randRange(50, 105),
-        swayAmp: randRange(6, 16),
-        swayFreq: randRange(0.8, 1.7),
+        vy: randRange(22, 48),
+        vx: wind * randRange(16, 42),
+        swayAmp: randRange(5, 14),
+        swayFreq: randRange(0.6, 1.4),
         phase: Math.random() * 1000,
-        fps: randRange(25.6, 57.6)
+        fps: randRange(12, 24)
       });
     }
   }
@@ -1031,7 +1019,7 @@
       ctx.drawImage(img, sx, sy, m.fw, m.fh, Math.round(c.x), c.y, m.fw, m.fh);
     }
 
-    // 2. Wind-driven falling WA Jungle leaves (debris.png: 16x8 grid of 60x60 frames)
+    // 2. Wind-driven falling snowflakes (debris.png: 8x5 grid of 32x32 frames, 40 frames)
     var debris = images.debris;
     if (!debris) return;
 
@@ -1043,20 +1031,20 @@
       lf.y += lf.vy * dtSec;
 
       if (lf.y > h + 20) {
-        lf.y = -60;
+        lf.y = -32;
         lf.x = Math.random() * (w + 120) - 60;
       }
-      if (lf.vx > 0 && lf.x > w + 60) {
-        lf.x = -60;
-      } else if (lf.vx < 0 && lf.x < -60) {
-        lf.x = w + 60;
+      if (lf.vx > 0 && lf.x > w + 32) {
+        lf.x = -32;
+      } else if (lf.vx < 0 && lf.x < -32) {
+        lf.x = w + 32;
       }
 
       drawX = lf.x + Math.sin((simTick / 50) * lf.swayFreq + lf.phase) * lf.swayAmp;
-      fIdx = Math.floor(((simTick + lf.phase) * lf.fps) / 50) % 128;
-      if (fIdx < 0) fIdx += 128;
-      sx = (fIdx % 16) * 60;
-      sy = Math.floor(fIdx / 16) * 60;
+      fIdx = Math.floor(((simTick + lf.phase) * lf.fps) / 50) % 40;
+      if (fIdx < 0) fIdx += 40;
+      sx = (fIdx % 8) * 32;
+      sy = Math.floor(fIdx / 8) * 32;
 
       if (lf.y > fadeStart) {
         alpha = 1 - (lf.y - fadeStart) / 120;
@@ -1066,7 +1054,7 @@
         ctx.globalAlpha = 1;
       }
 
-      ctx.drawImage(debris, sx, sy, 60, 60, Math.round(drawX), Math.round(lf.y), 60, 60);
+      ctx.drawImage(debris, sx, sy, 32, 32, Math.round(drawX), Math.round(lf.y), 32, 32);
     }
     ctx.globalAlpha = 1;
   }

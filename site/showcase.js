@@ -36,7 +36,7 @@
   canvas.width = W;
   canvas.height = H;
 
-  var JUNGLE_BASE = 'assets/jungle/';
+  var JUNGLE_BASE = 'assets/christmas/';
   var SHOW_BASE = 'assets/showcase/';
 
   var ASSETS = [
@@ -96,7 +96,7 @@
 
   /* ---- Platform geometry (inverted trapezium island in WA pixels) ---- */
   var PLAT_Y = 236;          // Graphical rock surface Y (top grass cap extends above this)
-  var FLOOR_Y = PLAT_Y - 12; // Physical walking/object floor 12px above rock line (WA grass height)
+  var FLOOR_Y = PLAT_Y - 7;  // Physical walking/object floor 7px above rock line (Christmas snow height)
   var PLAT_LEFT = 86;        // Top-left edge X
   var PLAT_RIGHT = 634;      // Top-right edge X
   var PLAT_BOT_Y = 312;      // Bottom rock keel Y (leaves room for hanging ceiling fringe)
@@ -129,7 +129,7 @@
   }
 
   function hillFloorY(x) {
-    return hillRockY(x) - 12;
+    return hillRockY(x) - 7;
   }
 
   /* ---- Offscreen sprite tinting helpers ---- */

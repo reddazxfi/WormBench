@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Tektur:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261222a">
+  <link rel="stylesheet" href="styles.css?v=20261230c">
 </head>
 <body class="page-guide" data-i18n-page="gs">
   <div id="page-wrap">
@@ -67,7 +67,7 @@
 
         <!-- 3-Step Install carved into WA Jungle terrain islands (soil.png inside + roof & grass fringes) -->
         <div class="gs-islands">
-          <article class="gs-island gs-island-1" data-prop="floor3" data-prop-x="0.82" data-prop-mirror="0" data-roof="roof2" data-roof-x="0.18">
+          <article class="gs-island gs-island-1" data-prop="floor4" data-prop-x="0.82" data-prop-mirror="0" data-roof="roof1" data-roof-x="0.18">
             <canvas class="island-terrain-canvas" aria-hidden="true"></canvas>
             <div class="gs-island-inner">
               <div class="gs-island-head">
@@ -90,7 +90,7 @@
             </div>
           </article>
 
-          <article class="gs-island gs-island-2" data-prop="floor7" data-prop-x="0.50" data-prop-mirror="0" data-roof="">
+          <article class="gs-island gs-island-2" data-prop="floor3" data-prop-x="0.50" data-prop-mirror="0" data-roof="">
             <canvas class="island-terrain-canvas" aria-hidden="true"></canvas>
             <div class="gs-island-inner">
               <div class="gs-island-head">
@@ -106,7 +106,7 @@
             </div>
           </article>
 
-          <article class="gs-island gs-island-3" data-prop="floor9" data-prop-x="0.78" data-prop-mirror="0" data-roof="roof2" data-roof-x="0.24" data-roof-mirror="1">
+          <article class="gs-island gs-island-3" data-prop="floor2" data-prop-x="0.78" data-prop-mirror="0" data-roof="roof2" data-roof-x="0.24" data-roof-mirror="1">
             <canvas class="island-terrain-canvas" aria-hidden="true"></canvas>
             <div class="gs-island-inner">
               <div class="gs-island-head">
@@ -131,20 +131,6 @@
           <div class="gs-d3d-body">
             <span class="gs-d3d-tag" data-i18n="gs.cav.1.tag">Renderer</span>
             <p data-i18n-html="gs.cav.1.p">Enable <strong>Direct3D 9 (shader)</strong> in <strong>W:A Options &rarr; Advanced</strong>. WormBench draws its truecolor sprites and maps on the GPU, so other renderers aren't supported.</p>
-          </div>
-        </aside>
-
-        <!-- Upgrade Clarification for 1.0.0 Users -->
-        <aside class="gs-d3d-strip" role="note">
-          <div class="gs-hazard-bar" aria-hidden="true"></div>
-          <div class="gs-d3d-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22">
-              <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3L2.2 20h19.6L12 3zM12 9.5v4.5M12 17.2v.1"/>
-            </svg>
-          </div>
-          <div class="gs-d3d-body">
-            <span class="gs-d3d-tag" data-i18n="gs.upgrade.tag">For 1.0.0 users</span>
-            <p data-i18n-html="gs.upgrade.p">Before you start W:A with the new DLL: save your active profile in the mod loader (unsaved changes will be lost). Close W:A and delete <code>Worms Armageddon/WormBench/wormbench.toml</code>. WormBench makes a new one. Your saved profiles stay.</p>
           </div>
         </aside>
 
@@ -239,28 +225,28 @@
               <!-- Slide 2: Profiles (Dark/Light toggle) -->
               <div class="we-slide" data-slide-index="1" hidden>
                 <div class="shot-inner">
-                  <img id="profiles-img" src="assets/screenshots/new_loader_dark.png" alt="WormBench Modloader Profiles tab in Dark Mode" width="901" height="495">
+                  <img id="profiles-img" src="assets/screenshots/new_loader_dark.png?v=20261230c" alt="WormBench Modloader Profiles tab in Dark Mode" width="962" height="528">
                 </div>
               </div>
 
               <!-- Slide 3: Mods Config -->
               <div class="we-slide" data-slide-index="2" hidden>
                 <div class="shot-inner">
-                  <img src="assets/screenshots/new_loader_screenshot_mods.png" alt="WormBench Modloader Mods config tab" width="901" height="495">
+                  <img src="assets/screenshots/new_loader_screenshot_mods.png?v=20261230c" alt="WormBench Modloader Mods config tab" width="962" height="528">
                 </div>
               </div>
 
               <!-- Slide 4: Weapon Panel (2-mode toggle) -->
               <div class="we-slide" data-slide-index="3" hidden>
                 <div class="shot-inner">
-                  <img id="panel-img" src="assets/screenshots/new_loader_screenshot_panel.png" alt="Weapon Panel in Available weapons mode" width="901" height="585">
+                  <img id="panel-img" src="assets/screenshots/new_loader_screenshot_panel.png?v=20261230c" alt="Weapon Panel in Available weapons mode" width="962" height="667">
                 </div>
               </div>
 
               <!-- Slide 5: Scheme (.WSC) -->
               <div class="we-slide" data-slide-index="4" hidden>
                 <div class="shot-inner">
-                  <img src="assets/screenshots/new_loader_screenshot_scheme.png" alt="WormBench Modloader WSC Scheme Editor tab" width="901" height="585">
+                  <img src="assets/screenshots/new_loader_screenshot_scheme.png?v=20261230c" alt="WormBench Modloader WSC Scheme Editor tab" width="962" height="667">
                 </div>
               </div>
             </div>
@@ -274,12 +260,12 @@
               <div class="we-carousel-meta">
                 <span class="we-slide-counter" data-slide-counter>1 / 5</span>
                 <div class="mode-switcher we-theme-toggle" data-slide-only="1" hidden role="group" aria-label="Preview theme">
-                  <button type="button" class="mode-btn active" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_dark.png" data-i18n="gs.mode.dark">Dark Mode</button>
-                  <button type="button" class="mode-btn" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_screenshot.png" data-i18n="gs.mode.light">Light Mode</button>
+                  <button type="button" class="mode-btn active" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_dark.png?v=20261230c" data-i18n="gs.mode.dark">Dark Mode</button>
+                  <button type="button" class="mode-btn" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_screenshot.png?v=20261230c" data-i18n="gs.mode.light">Light Mode</button>
                 </div>
                 <div class="mode-switcher we-theme-toggle" data-slide-only="3" hidden role="group" aria-label="Weapon panel mode">
-                  <button type="button" class="mode-btn active" data-swap-target="panel-img" data-swap-src="assets/screenshots/new_loader_screenshot_panel.png" data-i18n="gs.t3.mode1">Available Weapons</button>
-                  <button type="button" class="mode-btn" data-swap-target="panel-img" data-swap-src="assets/screenshots/new_loader_screenshot_panel_2.png" data-i18n="gs.t3.mode2">Weapon Settings</button>
+                  <button type="button" class="mode-btn active" data-swap-target="panel-img" data-swap-src="assets/screenshots/new_loader_screenshot_panel.png?v=20261230c" data-i18n="gs.t3.mode1">Available Weapons</button>
+                  <button type="button" class="mode-btn" data-swap-target="panel-img" data-swap-src="assets/screenshots/new_loader_screenshot_panel_2.png?v=20261230c" data-i18n="gs.t3.mode2">Weapon Settings</button>
                 </div>
               </div>
 
@@ -303,7 +289,7 @@
                   A <strong>Profile</strong> bundles your active mods, weapon panel, and <code>.wsc</code> scheme into one ready-to-play preset.
                 </p>
                 <ul class="guide-points">
-                  <li data-i18n-html="gs.t1.p1"><strong>First-time download:</strong> Click <strong>Check online</strong> (bottom-left) and then <strong>Install all</strong> (or <strong>Auto-update all</strong>) to grab the entire community catalogue of mods and ready-made profiles in one click.</li>
+                  <li data-i18n-html="gs.t1.p1"><strong>First-time download:</strong> Click <strong>Check online</strong> (top-right) and then <strong>Install all</strong> (or <strong>Auto-update all</strong>) to grab the entire community catalogue of mods and ready-made profiles in one click.</li>
                   <li data-i18n-html="gs.t1.p2"><strong>Instant play:</strong> Simply click any profile card (like <em>Highlander Orange</em>, <em>Holy War</em>, or <em>Full Wormforage</em>) and start a match, either offline or as the online host. No extra setup required.</li>
                   <li data-i18n-html="gs.t1.p3"><strong>Create your own:</strong> Click <strong>New</strong> or <strong>Save as...</strong> to save your custom setup as a shareable <code>WormBench/Profiles/&lt;name&gt;.toml</code> file.</li>
                   <li data-i18n-html="gs.t1.p4"><strong>Global controls (top-right):</strong> Toggle <strong>Dark / Light Mode</strong>, adjust window <strong>Size</strong>, toggle <strong>GPU drawing</strong>, or uncheck <strong>WormBench enabled</strong> whenever you want to return to vanilla W:A.</li>
@@ -413,7 +399,7 @@
   <!-- Lightweight toast for placeholder tabs -->
   <div id="soon-toast" role="status" aria-live="polite"></div>
 
-  <script src="scene.js?v=20261222a"></script>
-  <script src="i18n.js?v=20261222a"></script>
+  <script src="scene.js?v=20261230b"></script>
+  <script src="i18n.js?v=20261230c"></script>
 </body>
 </html>

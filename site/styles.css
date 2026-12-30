@@ -34,12 +34,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Main page wrapper sits on WA Jungle's destroyed ground texture (soil.img) */
+/* Main page wrapper sits on WA Christmas at the North Pole destroyed ground texture (soil.img) */
 #page-wrap {
   position: relative;
   min-height: 100vh;
-  background-color: #0e110f;
-  background-image: url('assets/jungle/soil.png');
+  background-color: #160f12;
+  background-image: url('assets/christmas/soil.png');
   background-repeat: repeat;
   background-position: top center;
   image-rendering: -moz-crisp-edges;
@@ -54,20 +54,20 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(6, 10, 8, 0.42);
+  background: rgba(10, 8, 12, 0.38);
   pointer-events: none;
   z-index: 0;
 }
 
-/* Upper WA Jungle night sky gradient + volcano/foliage horizon backdrop */
+/* Upper Christmas night sky gradient + aurora / village horizon backdrop */
 #sky-layer {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 680px; /* Adjusted dynamically by scene.js to align with the terrain box bottom */
-  background-color: #14173c;
-  background-image: url('assets/jungle/gradient.png');
+  background-color: #070b24;
+  background-image: url('assets/christmas/gradient.png');
   background-repeat: repeat-x;
   background-size: 8px 100%;
   image-rendering: -moz-crisp-edges;
@@ -81,8 +81,8 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 160px;
-  background-image: url('assets/jungle/backdrop.png');
+  height: 300px;
+  background-image: url('assets/christmas/backdrop.png');
   background-repeat: repeat-x;
   background-position: bottom center;
   image-rendering: -moz-crisp-edges;
@@ -1431,6 +1431,8 @@ body {
 }
 
 .gs-intro {
+  position: relative;
+  z-index: 10;
   margin: 14px auto 46px;
   max-width: 720px;
 }

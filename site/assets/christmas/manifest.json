@@ -1,0 +1,227 @@
+{
+  "theme": "Christmas at the North Pole v1.0",
+  "objects": [
+    {
+      "name": "floor1",
+      "orig": "obj-neve",
+      "file": "objects/floor1.png",
+      "w": 120,
+      "h": 52,
+      "inf": [
+        6,
+        0,
+        0,
+        1,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "floor2",
+      "orig": "obj-bola",
+      "file": "objects/floor2.png",
+      "w": 68,
+      "h": 76,
+      "inf": [
+        5,
+        0,
+        0,
+        1,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "floor3",
+      "orig": "obj-treno",
+      "file": "objects/floor3.png",
+      "w": 148,
+      "h": 96,
+      "inf": [
+        3,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor4",
+      "orig": "obj-presentes",
+      "file": "objects/floor4.png",
+      "w": 132,
+      "h": 108,
+      "inf": [
+        6,
+        0,
+        0,
+        1,
+        0,
+        3
+      ]
+    },
+    {
+      "name": "floor5",
+      "orig": "obj-rena",
+      "file": "objects/floor5.png",
+      "w": 112,
+      "h": 116,
+      "inf": [
+        4,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor6",
+      "orig": "obj-boneco",
+      "file": "objects/floor6.png",
+      "w": 100,
+      "h": 136,
+      "inf": [
+        5,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor7",
+      "orig": "obj-bengala",
+      "file": "objects/floor7.png",
+      "w": 92,
+      "h": 140,
+      "inf": [
+        5,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor8",
+      "orig": "obj-casa",
+      "file": "objects/floor8.png",
+      "w": 156,
+      "h": 140,
+      "inf": [
+        3,
+        0,
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "floor9",
+      "orig": "obj-arvore",
+      "file": "objects/floor9.png",
+      "w": 120,
+      "h": 164,
+      "inf": [
+        5,
+        0,
+        0,
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "roof1",
+      "orig": "obj-teto-gelo",
+      "file": "objects/roof1.png",
+      "w": 112,
+      "h": 80,
+      "inf": [
+        6,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "roof2",
+      "orig": "obj-teto-vermelha",
+      "file": "objects/roof2.png",
+      "w": 52,
+      "h": 100,
+      "inf": [
+        3,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "roof3",
+      "orig": "obj-teto-azul",
+      "file": "objects/roof3.png",
+      "w": 52,
+      "h": 136,
+      "inf": [
+        3,
+        0,
+        0,
+        1,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "left1",
+      "orig": "obj-lado-bengala",
+      "file": "objects/left1.png",
+      "w": 100,
+      "h": 88,
+      "inf": [
+        4,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "left2",
+      "orig": "obj-lado-meia",
+      "file": "objects/left2.png",
+      "w": 108,
+      "h": 100,
+      "inf": [
+        5,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    }
+  ],
+  "debris": {
+    "cellW": 32,
+    "cellH": 32,
+    "frameCount": 40,
+    "cols": 8,
+    "rows": 5
+  },
+  "backdrop": {
+    "w": 1024,
+    "h": 300,
+    "frames": 1
+  }
+}
