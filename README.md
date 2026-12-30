@@ -7,6 +7,7 @@ WormBench is a Lua modding layer for WA 3.8.1 that lets you code custom weapon a
 <a href="https://reddazxfi.github.io/WormBench/site/">Website</a> ·
 <a href="https://reddazxfi.github.io/WormBench/site/getting-started.html">Getting Started</a> ·
 <a href="https://reddazxfi.github.io/WormBench/site/mods.html">Mods</a> ·
+<a href="https://reddazxfi.github.io/WormBench/site/map-editor.html">Map Editor</a> ·
 <a href="https://github.com/EdLud/WormBench/releases/download/20261229-v1.1.0/wkLua.zip">Download</a> ·
 <a href="https://reddazxfi.github.io/WormBench/docs.html">Modding Reference</a>
 
