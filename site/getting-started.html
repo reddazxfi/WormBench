@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Tektur:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261218g">
+  <link rel="stylesheet" href="styles.css?v=20261222a">
 </head>
 <body class="page-guide" data-i18n-page="gs">
   <div id="page-wrap">
@@ -80,7 +80,7 @@
                 and extract <code>wkLua.dll</code>.
               </p>
               <div class="gs-island-actions">
-                <a class="reserve-button gs-dl-btn" href="https://github.com/reddazxfi/WormBench/releases/download/v20261127-v1.0.0-E/WormBench-WKLua.zip" target="_blank" rel="noopener noreferrer">
+                <a class="reserve-button gs-dl-btn" href="https://github.com/EdLud/WormBench/releases/tag/20261229-v1.1.0" target="_blank" rel="noopener noreferrer">
                   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                     <path fill="currentColor" d="M8 1a.9.9 0 0 1 .9.9v6.7l2.1-2.1a.9.9 0 1 1 1.3 1.2l-3.6 3.7a.9.9 0 0 1-1.3 0L3.7 7.7A.9.9 0 1 1 5 6.5l2.1 2.1V1.9A.9.9 0 0 1 8 1zM2.5 12.6a.9.9 0 0 1 .9.9V14h9.2v-.5a.9.9 0 0 1 1.8 0v1.1a.9.9 0 0 1-.9.9H2.5a.9.9 0 0 1-.9-.9v-1.1a.9.9 0 0 1 .9-.9z"/>
                   </svg>
@@ -193,146 +193,145 @@
             </div>
           </div>
         </section>
-        <div class="ug-header">
-          <h2 class="ug-title" data-i18n="gs.ug.title">Using the Modloader</h2>
-          <p class="ug-lead" data-i18n-html="gs.ug.lead">
-            When you launch W:A, the Modloader window opens beside it. Installing mods, picking a profile,
-            building your weapon panel, and editing <code>.wsc</code> rules all happen right here.
-          </p>
-        </div>
-
-        <!-- SECTION 0: MAIN MENU SHORTCUT (FULLSCREEN) -->
-        <article class="guide-section gs-menu-section">
-          <div class="section-head">
-            <span class="section-badge" data-i18n="gs.mm.badge">Main Menu</span>
-            <h3 class="section-title" data-i18n="gs.mm.title">Playing Fullscreen? Open the GUI Anytime</h3>
-            <p class="section-desc" data-i18n-html="gs.mm.desc">
-              Click the <strong>WormBench</strong> button in the top-left corner of Worms Armageddon's main menu to open or bring up the Modloader window without Alt-Tabbing.
+        <!-- Contained 5-Slide Modloader Carousel -->
+        <section class="we-carousel" data-we-carousel tabindex="0" aria-label="Modloader Walkthrough">
+          <div class="we-carousel-head">
+            <h2 class="ug-title" data-i18n="gs.ug.title">Using the Modloader</h2>
+            <p class="ug-lead" data-i18n-html="gs.ug.lead">
+              When you launch W:A, the Modloader window opens beside it. Installing mods, picking a profile,
+              building your weapon panel, and editing <code>.wsc</code> rules all happen right here.
             </p>
-          </div>
 
-          <div class="terrain-shot terrain-shot-menu">
-            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
-            <div class="shot-inner">
-              <img src="assets/screenshots/wa_main_menu_wormbench.jpg" alt="Worms Armageddon main menu showing the WormBench button in the top-left corner" width="642" height="507" data-i18n-attr="alt:gs.mm.alt">
-            </div>
-          </div>
-        </article>
-
-        <!-- SECTION 1: PROFILES -->
-        <article class="guide-section">
-          <div class="section-head">
-            <span class="section-badge" data-i18n="gs.t1.badge">Tab 1</span>
-            <h3 class="section-title" data-i18n="gs.t1.title">Profiles: Pick One and Play</h3>
-            <p class="section-desc" data-i18n-html="gs.t1.desc">
-              A <strong>Profile</strong> bundles your active mods, weapon panel, and <code>.wsc</code> scheme into one ready-to-play preset.
-            </p>
-          </div>
-
-          <div class="mode-switcher" role="group" aria-label="Preview theme">
-            <button type="button" class="mode-btn active" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_dark.png" data-i18n="gs.mode.dark">Dark Mode</button>
-            <button type="button" class="mode-btn" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_screenshot.png" data-i18n="gs.mode.light">Light Mode</button>
-          </div>
-
-          <div class="terrain-shot">
-            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
-            <div class="shot-inner">
-              <img id="profiles-img" src="assets/screenshots/new_loader_dark.png" alt="WormBench Modloader Profiles tab in Dark Mode" width="901" height="495">
+            <div class="we-carousel-tabs" role="tablist" aria-label="Modloader slides">
+              <button type="button" class="we-carousel-tab active" role="tab" aria-selected="true" data-slide-goto="0" data-i18n="gs.tab.1">1. Main Menu</button>
+              <button type="button" class="we-carousel-tab" role="tab" aria-selected="false" data-slide-goto="1" data-i18n="gs.tab.2">2. Profiles</button>
+              <button type="button" class="we-carousel-tab" role="tab" aria-selected="false" data-slide-goto="2" data-i18n="gs.tab.3">3. Mods Config</button>
+              <button type="button" class="we-carousel-tab" role="tab" aria-selected="false" data-slide-goto="3" data-i18n="gs.tab.4">4. Weapon Panel</button>
+              <button type="button" class="we-carousel-tab" role="tab" aria-selected="false" data-slide-goto="4" data-i18n="gs.tab.5">5. Scheme (.WSC)</button>
             </div>
           </div>
 
-          <ul class="guide-points">
-            <li data-i18n-html="gs.t1.p1"><strong>First-time download:</strong> Click <strong>Check online</strong> (bottom-left) and then <strong>Install all</strong> (or <strong>Auto-update all</strong>) to grab the entire community catalogue of mods and ready-made profiles in one click.</li>
-            <li data-i18n-html="gs.t1.p2"><strong>Instant play:</strong> Simply click any profile card (like <em>Highlander Orange</em>, <em>Holy War</em>, or <em>Full Wormforage</em>) and start a match, either offline or as the online host. No extra setup required.</li>
-            <li data-i18n-html="gs.t1.p3"><strong>Create your own:</strong> Click <strong>New</strong> or <strong>Save as...</strong> to save your custom setup as a shareable <code>WormBench/Profiles/&lt;name&gt;.toml</code> file.</li>
-            <li data-i18n-html="gs.t1.p4"><strong>Global controls (top-right):</strong> Toggle <strong>Dark / Light Mode</strong>, adjust window <strong>Size</strong>, toggle <strong>GPU drawing</strong>, or uncheck <strong>WormBench enabled</strong> whenever you want to return to vanilla W:A.</li>
-          </ul>
-        </article>
+          <div class="we-carousel-stage">
+            <div class="terrain-shot we-carousel-shot">
+              <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
 
-        <!-- SECTION 2: MODS CONFIG -->
-        <article class="guide-section">
-          <div class="section-head">
-            <span class="section-badge" data-i18n="gs.t2.badge">Tab 2</span>
-            <h3 class="section-title" data-i18n-html="gs.t2.title">Mods Config: Toggle &amp; Tune Add-ons</h3>
-            <p class="section-desc" data-i18n="gs.t2.desc">
-              Installing a mod doesn't change the game until your profile turns on its add-ons or uses its weapons.
-            </p>
-          </div>
-
-          <div class="terrain-shot">
-            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
-            <div class="shot-inner">
-              <img src="assets/screenshots/new_loader_screenshot_mods.png" alt="WormBench Modloader Mods config tab" width="901" height="495">
-            </div>
-          </div>
-
-          <ul class="guide-points">
-            <li data-i18n-html="gs.t2.p1"><strong>Configure add-ons:</strong> Click the <strong>gear icon</strong> on any mod card (such as <em>Core utilities</em>, <em>Project X ports</em>, or <em>Weather</em>) to enable and tweak add-ons like Live HP, Fog of War, damage numbers, weather, or custom rulesets.</li>
-            <li data-i18n-html="gs.t2.p2"><strong>Manage your folder:</strong> Use <strong>Display all mods</strong> to browse every installed bundle, <strong>Refresh</strong> after adding files by hand, or <strong>Open Mods folder</strong> to jump straight to <code>WormBench/Mods/</code>.</li>
-          </ul>
-        </article>
-
-        <!-- SECTION 3: WEAPON PANEL (2 modes) -->
-        <article class="guide-section">
-          <div class="section-head">
-            <span class="section-badge" data-i18n="gs.t3.badge">Tab 3</span>
-            <h3 class="section-title" data-i18n="gs.t3.title">Weapon Panel: 130 Freely Assignable Slots</h3>
-            <p class="section-desc" data-i18n-html="gs.t3.desc">
-              Mix stock and custom weapons anywhere across <code>F1</code>&ndash;<code>F12</code> and <code>Util</code>. The panel has two modes:
-            </p>
-          </div>
-
-          <div class="shot-pair">
-            <div class="shot-pair-col">
-              <p class="shot-caption" data-i18n-html="gs.t3.cap1"><strong>Mode 1: Available weapons</strong> (drag &amp; drop weapons onto the panel)</p>
-              <div class="terrain-shot terrain-shot-compact">
-                <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
+              <!-- Slide 1: Main Menu Shortcut -->
+              <div class="we-slide active" data-slide-index="0">
                 <div class="shot-inner">
-                  <img src="assets/screenshots/new_loader_screenshot_panel.png" alt="Weapon Panel in Available weapons mode" width="901" height="585">
+                  <img src="assets/screenshots/wa_main_menu_wormbench.jpg" alt="Worms Armageddon main menu showing the WormBench button in the top-left corner" width="642" height="507" data-i18n-attr="alt:gs.mm.alt">
+                </div>
+              </div>
+
+              <!-- Slide 2: Profiles (Dark/Light toggle) -->
+              <div class="we-slide" data-slide-index="1" hidden>
+                <div class="shot-inner">
+                  <img id="profiles-img" src="assets/screenshots/new_loader_dark.png" alt="WormBench Modloader Profiles tab in Dark Mode" width="901" height="495">
+                </div>
+              </div>
+
+              <!-- Slide 3: Mods Config -->
+              <div class="we-slide" data-slide-index="2" hidden>
+                <div class="shot-inner">
+                  <img src="assets/screenshots/new_loader_screenshot_mods.png" alt="WormBench Modloader Mods config tab" width="901" height="495">
+                </div>
+              </div>
+
+              <!-- Slide 4: Weapon Panel (2-mode toggle) -->
+              <div class="we-slide" data-slide-index="3" hidden>
+                <div class="shot-inner">
+                  <img id="panel-img" src="assets/screenshots/new_loader_screenshot_panel.png" alt="Weapon Panel in Available weapons mode" width="901" height="585">
+                </div>
+              </div>
+
+              <!-- Slide 5: Scheme (.WSC) -->
+              <div class="we-slide" data-slide-index="4" hidden>
+                <div class="shot-inner">
+                  <img src="assets/screenshots/new_loader_screenshot_scheme.png" alt="WormBench Modloader WSC Scheme Editor tab" width="901" height="585">
                 </div>
               </div>
             </div>
 
-            <div class="shot-pair-col">
-              <p class="shot-caption" data-i18n-html="gs.t3.cap2"><strong>Mode 2: Weapon settings</strong> (click any slotted weapon to tune its stats)</p>
-              <div class="terrain-shot terrain-shot-compact">
-                <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
-                <div class="shot-inner">
-                  <img src="assets/screenshots/new_loader_screenshot_panel_2.png" alt="Weapon Panel in Weapon settings mode" width="901" height="585">
+            <!-- Carousel Prev / Counter / Mode Switchers / Next Bar -->
+            <div class="we-carousel-bar">
+              <button type="button" class="we-arrow-btn" data-slide-prev aria-label="Previous slide" data-i18n-attr="aria-label:gs.nav.prev">
+                <span aria-hidden="true">&#8249;</span>
+              </button>
+
+              <div class="we-carousel-meta">
+                <span class="we-slide-counter" data-slide-counter>1 / 5</span>
+                <div class="mode-switcher we-theme-toggle" data-slide-only="1" hidden role="group" aria-label="Preview theme">
+                  <button type="button" class="mode-btn active" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_dark.png" data-i18n="gs.mode.dark">Dark Mode</button>
+                  <button type="button" class="mode-btn" data-swap-target="profiles-img" data-swap-src="assets/screenshots/new_loader_screenshot.png" data-i18n="gs.mode.light">Light Mode</button>
                 </div>
+                <div class="mode-switcher we-theme-toggle" data-slide-only="3" hidden role="group" aria-label="Weapon panel mode">
+                  <button type="button" class="mode-btn active" data-swap-target="panel-img" data-swap-src="assets/screenshots/new_loader_screenshot_panel.png" data-i18n="gs.t3.mode1">Available Weapons</button>
+                  <button type="button" class="mode-btn" data-swap-target="panel-img" data-swap-src="assets/screenshots/new_loader_screenshot_panel_2.png" data-i18n="gs.t3.mode2">Weapon Settings</button>
+                </div>
+              </div>
+
+              <button type="button" class="we-arrow-btn" data-slide-next aria-label="Next slide" data-i18n-attr="aria-label:gs.nav.next">
+                <span aria-hidden="true">&#8250;</span>
+              </button>
+            </div>
+
+            <!-- Active Slide Caption + Points -->
+            <div class="we-captions">
+              <div class="we-caption active" data-caption-index="0">
+                <h3 class="section-title" data-i18n="gs.mm.title">Playing Fullscreen? Open the GUI Anytime</h3>
+                <p class="section-desc" data-i18n-html="gs.mm.desc">
+                  Click the <strong>WormBench</strong> button in the top-left corner of Worms Armageddon's main menu to open or bring up the Modloader window without Alt-Tabbing.
+                </p>
+              </div>
+
+              <div class="we-caption" data-caption-index="1" hidden>
+                <h3 class="section-title" data-i18n="gs.t1.title">Profiles: Pick One and Play</h3>
+                <p class="section-desc" data-i18n-html="gs.t1.desc">
+                  A <strong>Profile</strong> bundles your active mods, weapon panel, and <code>.wsc</code> scheme into one ready-to-play preset.
+                </p>
+                <ul class="guide-points">
+                  <li data-i18n-html="gs.t1.p1"><strong>First-time download:</strong> Click <strong>Check online</strong> (bottom-left) and then <strong>Install all</strong> (or <strong>Auto-update all</strong>) to grab the entire community catalogue of mods and ready-made profiles in one click.</li>
+                  <li data-i18n-html="gs.t1.p2"><strong>Instant play:</strong> Simply click any profile card (like <em>Highlander Orange</em>, <em>Holy War</em>, or <em>Full Wormforage</em>) and start a match, either offline or as the online host. No extra setup required.</li>
+                  <li data-i18n-html="gs.t1.p3"><strong>Create your own:</strong> Click <strong>New</strong> or <strong>Save as...</strong> to save your custom setup as a shareable <code>WormBench/Profiles/&lt;name&gt;.toml</code> file.</li>
+                  <li data-i18n-html="gs.t1.p4"><strong>Global controls (top-right):</strong> Toggle <strong>Dark / Light Mode</strong>, adjust window <strong>Size</strong>, toggle <strong>GPU drawing</strong>, or uncheck <strong>WormBench enabled</strong> whenever you want to return to vanilla W:A.</li>
+                </ul>
+              </div>
+
+              <div class="we-caption" data-caption-index="2" hidden>
+                <h3 class="section-title" data-i18n-html="gs.t2.title">Mods Config: Toggle &amp; Tune Add-ons</h3>
+                <p class="section-desc" data-i18n="gs.t2.desc">
+                  Installing a mod doesn't change the game until your profile turns on its add-ons or uses its weapons.
+                </p>
+                <ul class="guide-points">
+                  <li data-i18n-html="gs.t2.p1"><strong>Configure add-ons:</strong> Click the <strong>gear icon</strong> on any mod card (such as <em>Core utilities</em>, <em>Project X ports</em>, or <em>Weather</em>) to enable and tweak add-ons like Live HP, Fog of War, damage numbers, weather, or custom rulesets.</li>
+                  <li data-i18n-html="gs.t2.p2"><strong>Manage your folder:</strong> Use <strong>Display all mods</strong> to browse every installed bundle, <strong>Refresh</strong> after adding files by hand, or <strong>Open Mods folder</strong> to jump straight to <code>WormBench/Mods/</code>.</li>
+                </ul>
+              </div>
+
+              <div class="we-caption" data-caption-index="3" hidden>
+                <h3 class="section-title" data-i18n="gs.t3.title">Weapon Panel: 130 Freely Assignable Slots</h3>
+                <p class="section-desc" data-i18n-html="gs.t3.desc">
+                  Mix stock and custom weapons anywhere across <code>F1</code>&ndash;<code>F12</code> and <code>Util</code>. The panel has two modes:
+                </p>
+                <ul class="guide-points">
+                  <li data-i18n-html="gs.t3.p1"><strong>Drag &amp; arrange:</strong> In <strong>Available weapons</strong> mode, drag any weapon onto the grid, swap slots, or drag a weapon off to remove it. Filter by mod in the bottom-left list or search by name.</li>
+                  <li data-i18n-html="gs.t3.p2"><strong>Quick presets:</strong> Use <strong>Set to Intermediate</strong> to start from the classic stock loadout, or <strong>Clear panel</strong> to build a scheme from scratch.</li>
+                  <li data-i18n-html="gs.t3.p3"><strong>Per-weapon tuning:</strong> Click any weapon on the left grid to open <strong>Weapon settings</strong>, where you can adjust starting ammo, turn delay, crate chance, crate type, shots per use, and more.</li>
+                </ul>
+              </div>
+
+              <div class="we-caption" data-caption-index="4" hidden>
+                <h3 class="section-title" data-i18n="gs.t4.title">Scheme (.WSC): Managed by the Modloader</h3>
+                <p class="section-desc" data-i18n="gs.t4.desc">
+                  While WormBench is enabled, W:A's built-in scheme editor is hidden, and all scheme rules live right here instead.
+                </p>
+                <ul class="guide-points">
+                  <li data-i18n-html="gs.t4.p1"><strong>One place for all rules:</strong> Turn &amp; Round timers, Worms, Crates, Physics &amp; Wind, Rope, Glitches, RubberWorm, and Extended Rules are organized into clean category tabs (with a live search bar) and saved straight into your Profile.</li>
+                  <li data-i18n-html="gs.t4.p2"><strong>Bring your old schemes:</strong> Click <strong>Import .WSC...</strong> (top-right) to load any classic Worms Armageddon scheme file in one click.</li>
+                </ul>
               </div>
             </div>
           </div>
-
-          <ul class="guide-points">
-            <li data-i18n-html="gs.t3.p1"><strong>Drag &amp; arrange:</strong> In <strong>Available weapons</strong> mode, drag any weapon onto the grid, swap slots, or drag a weapon off to remove it. Filter by mod in the bottom-left list or search by name.</li>
-            <li data-i18n-html="gs.t3.p2"><strong>Quick presets:</strong> Use <strong>Set to Intermediate</strong> to start from the classic stock loadout, or <strong>Clear panel</strong> to build a scheme from scratch.</li>
-            <li data-i18n-html="gs.t3.p3"><strong>Per-weapon tuning:</strong> Click any weapon on the left grid to open <strong>Weapon settings</strong>, where you can adjust starting ammo, turn delay, crate chance, crate type, shots per use, and more.</li>
-          </ul>
-        </article>
-
-        <!-- SECTION 4: SCHEME (.WSC) -->
-        <article class="guide-section">
-          <div class="section-head">
-            <span class="section-badge" data-i18n="gs.t4.badge">Tab 4</span>
-            <h3 class="section-title" data-i18n="gs.t4.title">Scheme (.WSC): Managed by the Modloader</h3>
-            <p class="section-desc" data-i18n="gs.t4.desc">
-              While WormBench is enabled, W:A's built-in scheme editor is hidden, and all scheme rules live right here instead.
-            </p>
-          </div>
-
-          <div class="terrain-shot">
-            <canvas class="shot-terrain-canvas" aria-hidden="true"></canvas>
-            <div class="shot-inner">
-              <img src="assets/screenshots/new_loader_screenshot_scheme.png" alt="WormBench Modloader WSC Scheme Editor tab" width="901" height="585">
-            </div>
-          </div>
-
-          <ul class="guide-points">
-            <li data-i18n-html="gs.t4.p1"><strong>One place for all rules:</strong> Turn &amp; Round timers, Worms, Crates, Physics &amp; Wind, Rope, Glitches, RubberWorm, and Extended Rules are organized into clean category tabs (with a live search bar) and saved straight into your Profile.</li>
-            <li data-i18n-html="gs.t4.p2"><strong>Bring your old schemes:</strong> Click <strong>Import .WSC...</strong> (top-right) to load any classic Worms Armageddon scheme file in one click.</li>
-          </ul>
-        </article>
+        </section>
       </div>
     </main>
 
@@ -364,7 +363,7 @@
         <div class="footer-line footer-line-bottom"></div>
 
         <div class="footer-cta-wrap">
-          <a href="https://github.com/reddazxfi/WormBench/releases/download/v20261127-v1.0.0-E/WormBench-WKLua.zip" target="_blank" rel="noopener noreferrer" class="reserve-button footer-cta-btn" data-i18n="footer.cta">
+          <a href="https://github.com/EdLud/WormBench/releases/tag/20261229-v1.1.0" target="_blank" rel="noopener noreferrer" class="reserve-button footer-cta-btn" data-i18n="footer.cta">
             Get WormBench Now on GitHub
           </a>
         </div>
@@ -400,7 +399,7 @@
   <!-- Lightweight toast for placeholder tabs -->
   <div id="soon-toast" role="status" aria-live="polite"></div>
 
-  <script src="scene.js?v=20261218g"></script>
-  <script src="i18n.js?v=20261218g"></script>
+  <script src="scene.js?v=20261222a"></script>
+  <script src="i18n.js?v=20261222a"></script>
 </body>
 </html>

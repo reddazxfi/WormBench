@@ -105,7 +105,16 @@
       'gs.t4.title': 'Scheme (.WSC): Managed by the Modloader',
       'gs.t4.desc': 'While WormBench is enabled, W:A\'s built-in scheme editor is hidden, and all scheme rules live right here instead.',
       'gs.t4.p1': '<strong>One place for all rules:</strong> Turn &amp; Round timers, Worms, Crates, Physics &amp; Wind, Rope, Glitches, RubberWorm, and Extended Rules are organized into clean category tabs (with a live search bar) and saved straight into your Profile.',
-      'gs.t4.p2': '<strong>Bring your old schemes:</strong> Click <strong>Import .WSC...</strong> (top-right) to load any classic Worms Armageddon scheme file in one click.'
+      'gs.t4.p2': '<strong>Bring your old schemes:</strong> Click <strong>Import .WSC...</strong> (top-right) to load any classic Worms Armageddon scheme file in one click.',
+      'gs.nav.prev': 'Previous slide',
+      'gs.nav.next': 'Next slide',
+      'gs.tab.1': '1. Main Menu',
+      'gs.tab.2': '2. Profiles',
+      'gs.tab.3': '3. Mods Config',
+      'gs.tab.4': '4. Weapon Panel',
+      'gs.tab.5': '5. Scheme (.WSC)',
+      'gs.t3.mode1': 'Available Weapons',
+      'gs.t3.mode2': 'Weapon Settings'
     },
 
     es: {
@@ -203,7 +212,16 @@
       'gs.t4.title': 'Esquema (.WSC): Gestionado por el Modloader',
       'gs.t4.desc': 'Mientras WormBench esta activo, el editor de esquemas original de W:A se oculta y todas las reglas viven aqui.',
       'gs.t4.p1': '<strong>Todo en un solo lugar:</strong> Tiempos de turno y ronda, gusanos, cajas, fisica y viento, cuerda, glitches, RubberWorm y reglas extendidas se ordenan en pestanas claras (con buscador en vivo) y se guardan directo en tu Perfil.',
-      'gs.t4.p2': '<strong>Trae tus esquemas viejos:</strong> Haz clic en <strong>Import .WSC...</strong> (arriba a la derecha) para cargar cualquier archivo de esquema clasico de Worms Armageddon en un clic.'
+      'gs.t4.p2': '<strong>Trae tus esquemas viejos:</strong> Haz clic en <strong>Import .WSC...</strong> (arriba a la derecha) para cargar cualquier archivo de esquema clasico de Worms Armageddon en un clic.',
+      'gs.nav.prev': 'Diapositiva anterior',
+      'gs.nav.next': 'Diapositiva siguiente',
+      'gs.tab.1': '1. Menu Principal',
+      'gs.tab.2': '2. Perfiles',
+      'gs.tab.3': '3. Mods',
+      'gs.tab.4': '4. Panel de Armas',
+      'gs.tab.5': '5. Esquema (.WSC)',
+      'gs.t3.mode1': 'Armas Disponibles',
+      'gs.t3.mode2': 'Ajustes de Arma'
     },
 
     'pt-BR': {
@@ -301,7 +319,16 @@
       'gs.t4.title': 'Esquema (.WSC): Controlado pelo Modloader',
       'gs.t4.desc': 'Enquanto o WormBench estiver ativo, o editor de esquemas nativo do W:A fica oculto e todas as regras ficam reunidas aqui.',
       'gs.t4.p1': '<strong>Tudo em um so lugar:</strong> Tempos de turno e rodada, minhocas, caixas, fisica e vento, corda, glitches, RubberWorm e regras estendidas ficam organizados em abas limpas (com busca em tempo real) e salvos direto no seu Perfil.',
-      'gs.t4.p2': '<strong>Traga seus esquemas antigos:</strong> Clique em <strong>Import .WSC...</strong> (canto superior direito) para carregar qualquer arquivo de esquema classico do Worms Armageddon com um clique.'
+      'gs.t4.p2': '<strong>Traga seus esquemas antigos:</strong> Clique em <strong>Import .WSC...</strong> (canto superior direito) para carregar qualquer arquivo de esquema classico do Worms Armageddon com um clique.',
+      'gs.nav.prev': 'Slide anterior',
+      'gs.nav.next': 'Proximo slide',
+      'gs.tab.1': '1. Menu Principal',
+      'gs.tab.2': '2. Perfis',
+      'gs.tab.3': '3. Mods',
+      'gs.tab.4': '4. Painel de Armas',
+      'gs.tab.5': '5. Esquema (.WSC)',
+      'gs.t3.mode1': 'Armas Disponiveis',
+      'gs.t3.mode2': 'Ajustes da Arma'
     },
 
     ru: {
@@ -399,7 +426,16 @@
       'gs.t4.title': 'Схема (.WSC): управление из Модлоадера',
       'gs.t4.desc': 'Когда WormBench включён, встроенный редактор схем W:A скрыт, а все правила схемы удобно редактируются здесь.',
       'gs.t4.p1': '<strong>Все правила в одном месте:</strong> Таймеры хода и раунда, черви, ящики, физика и ветер, верёвка, глитчи, RubberWorm и расширенные правила разложены по понятным вкладкам (с мгновенным поиском) и сохраняются прямо в ваш Профиль.',
-      'gs.t4.p2': '<strong>Импорт старых схем:</strong> Нажмите <strong>Import .WSC...</strong> (справа сверху), чтобы загрузить любой классический файл схемы Worms Armageddon в один клик.'
+      'gs.t4.p2': '<strong>Импорт старых схем:</strong> Нажмите <strong>Import .WSC...</strong> (справа сверху), чтобы загрузить любой классический файл схемы Worms Armageddon в один клик.',
+      'gs.nav.prev': 'Предыдущий слайд',
+      'gs.nav.next': 'Следующий слайд',
+      'gs.tab.1': '1. Главное меню',
+      'gs.tab.2': '2. Профили',
+      'gs.tab.3': '3. Настройка модов',
+      'gs.tab.4': '4. Панель оружия',
+      'gs.tab.5': '5. Схема (.WSC)',
+      'gs.t3.mode1': 'Доступное оружие',
+      'gs.t3.mode2': 'Параметры оружия'
     }
   };
 
