@@ -75,10 +75,39 @@
     { key: 'wflydn', src: SHOW_BASE + 'wflydn.png' },
     { key: 'wfly1', src: SHOW_BASE + 'wfly1.png' },
     { key: 'wfly2', src: SHOW_BASE + 'wfly2.png' },
-    { key: 'wfly3', src: SHOW_BASE + 'wfly3.png' }
+    { key: 'wfly3', src: SHOW_BASE + 'wfly3.png' },
+    { key: 'wdie', src: SHOW_BASE + 'wdie.png' },
+    { key: 'wdrown', src: SHOW_BASE + 'wdrown.png' },
+    { key: 'wsurlnk', src: SHOW_BASE + 'wsurlnk.png' },
+    { key: 'wsurndr', src: SHOW_BASE + 'wsurndr.png' },
+    { key: 'wbazlnk', src: SHOW_BASE + 'wbazlnk.png' },
+    { key: 'wbaz', src: SHOW_BASE + 'wbaz.png' },
+    { key: 'missile', src: SHOW_BASE + 'missile.png' },
+    { key: 'wgrnlnk', src: SHOW_BASE + 'wgrnlnk.png' },
+    { key: 'wthrgrn', src: SHOW_BASE + 'wthrgrn.png' },
+    { key: 'wthrow', src: SHOW_BASE + 'wthrow.png' },
+    { key: 'wthrbak', src: SHOW_BASE + 'wthrbak.png' },
+    { key: 'water_drum', src: SHOW_BASE + 'water_drum.png' },
+    { key: 'water_wave', src: SHOW_BASE + 'water_wave.png' },
+    { key: 'water_glob', src: SHOW_BASE + 'water_glob.png' },
+    { key: 'water_bubble', src: SHOW_BASE + 'water_bubble.png' },
+    { key: 'swim_swim', src: SHOW_BASE + 'swim_swim.png' },
+    { key: 'swim_float', src: SHOW_BASE + 'swim_float.png' },
+    { key: 'swim_ring', src: SHOW_BASE + 'swim_ring.png' },
+    { key: 'zone_mote', src: SHOW_BASE + 'zone_mote.png' },
+    { key: 'king_blue', src: SHOW_BASE + 'king_blue.png' },
+    { key: 'king_cracks', src: SHOW_BASE + 'king_cracks.png' },
+    { key: 'king_glow', src: SHOW_BASE + 'king_glow.png' },
+    { key: 'wjetfly1', src: SHOW_BASE + 'wjetfly1.png' },
+    { key: 'wjetfly2', src: SHOW_BASE + 'wjetfly2.png' },
+    { key: 'wjetflmd', src: SHOW_BASE + 'wjetflmd.png' },
+    { key: 'wjetflmb', src: SHOW_BASE + 'wjetflmb.png' }
   ];
 
-  var MOD_ORDER = ['saw', 'portal', 'heli', 'bee', 'sentry', 'emp', 'trampoline', 'gravity_gun', 'bowling_ball'];
+  var MOD_ORDER = [
+    'saw', 'portal', 'heli', 'bee', 'sentry', 'emp', 'trampoline', 'gravity_gun', 'bowling_ball',
+    'respawn_zone', 'water_zone', 'wind_zone', 'low_gravity_zone', 'kill_the_king'
+  ];
 
   var imgs = {};
   var glowCanvases = {
@@ -91,6 +120,13 @@
     blue: null
   };
   var tintedEmpCyan = null;
+  var tintedWaterDrum = null;
+  var tintedWaterWave = null;
+  var tintedWaterGlob = null;
+  var tintedWaterBubble = null;
+  var tintedMoteBlue = null;
+  var tintedMoteGreen = null;
+  var tintedKingGlow = null;
   var loaded = 0;
   var ready = false;
 
@@ -117,6 +153,8 @@
   var terrainBaseCanvas = null;
   var terrainPortalCanvas = null;
   var terrainHillCanvas = null;
+  var terrainPitCanvas = null;
+  var terrainPitWideCanvas = null;
 
   /* Hill profile for Bowling Ball preset (smooth cosine dome atop the island) */
   var HILL_PEAK_H = 108;
@@ -130,6 +168,25 @@
 
   function hillFloorY(x) {
     return hillRockY(x) - 7;
+  }
+
+  /* Concave basin profile for Water Zone preset (small pit for barrel/balloon, wide pool for swim suit) */
+  var PIT_SMALL_LEFT = 242;
+  var PIT_SMALL_RIGHT = 478;
+  var PIT_WIDE_LEFT = 196;
+  var PIT_WIDE_RIGHT = 536;
+  var PIT_LEFT = PIT_SMALL_LEFT;
+  var PIT_RIGHT = PIT_SMALL_RIGHT;
+  var PIT_DEPTH = 56;
+  function pitRockY(x) {
+    if (x <= PIT_LEFT || x >= PIT_RIGHT) return PLAT_Y;
+    var u = (x - PIT_LEFT) / (PIT_RIGHT - PIT_LEFT);
+    var bowl = Math.pow(Math.sin(Math.PI * u), 1.35);
+    return PLAT_Y + PIT_DEPTH * bowl;
+  }
+
+  function pitFloorY(x) {
+    return pitRockY(x) - 7;
   }
 
   /* ---- Offscreen sprite tinting helpers ---- */
@@ -209,6 +266,27 @@
       // Slight crisp electric blue-white tint matching emp_limited.lua 0xD7D7D7 + sky contrast
       tintedEmpCyan = bakeMultiplyTint(imgs.emp_flash, 175, 225, 255);
     }
+    if (imgs.water_drum) {
+      // wf-lib/px/lib/oil_drums.lua: icy body sheet shifted to deep blue tint = 0x5872FF
+      tintedWaterDrum = bakeMultiplyTint(imgs.water_drum, 0x58, 0x72, 0xFF);
+    }
+    if (imgs.water_wave) {
+      tintedWaterWave = bakeMultiplyTint(imgs.water_wave, 0x83, 0x8F, 0xFF);
+    }
+    if (imgs.water_glob) {
+      tintedWaterGlob = bakeMultiplyTint(imgs.water_glob, 0x44, 0x9C, 0xFF);
+    }
+    if (imgs.water_bubble) {
+      tintedWaterBubble = bakeMultiplyTint(imgs.water_bubble, 0xD8, 0xF0, 0xFF);
+    }
+    if (imgs.zone_mote) {
+      tintedMoteBlue = bakeTintedGlow(imgs.zone_mote, 0x9C, 0xC4, 0xFF);
+      tintedMoteGreen = bakeTintedGlow(imgs.zone_mote, 0x3C, 0xE0, 0x64);
+    }
+    if (imgs.king_glow) {
+      // wf-lib/px/lib/king.lua: GLOW_RGB = 0xFFC832
+      tintedKingGlow = bakeTintedGlow(imgs.king_glow, 0xFF, 0xC8, 0x32);
+    }
   }
 
   /* ---- Grass & Ceiling Fringe analysis + WA terrain baker ---- */
@@ -266,9 +344,10 @@
     var mask = new Uint8Array(W * H);
     var x, y;
 
-    // 1. Inverted trapezium island underside (shared across flat, portal, and hill presets)
-    for (y = PLAT_Y; y <= PLAT_BOT_Y + 6; y++) {
-      var t = (y - PLAT_Y) / (PLAT_BOT_Y - PLAT_Y);
+    // 1. Inverted trapezium island underside (shared across flat, portal, hill, and pit presets)
+    var botLimit = shape === 'pit' ? PLAT_BOT_Y + 14 : PLAT_BOT_Y;
+    for (y = PLAT_Y; y <= botLimit + 6; y++) {
+      var t = (y - PLAT_Y) / (botLimit - PLAT_Y);
       if (t < 0) t = 0;
       if (t > 1.2) continue;
       var easeT = t < 1 ? Math.pow(t, 1.35) : 1;
@@ -277,13 +356,13 @@
       for (x = Math.floor(lx); x <= Math.ceil(rx); x++) {
         if (x < 0 || x >= W) continue;
         var botRipple = Math.sin(x * 0.038 + 0.6) * 3.5 + Math.sin(x * 0.095) * 1.8;
-        if (y <= PLAT_BOT_Y + botRipple) {
+        if (y <= botLimit + botRipple) {
           mask[y * W + x] = 1;
         }
       }
     }
 
-    // 2. Optional center wall (Portal Gun) OR smooth grassy hill dome (Bowling Ball)
+    // 2. Optional center wall (Portal Gun), grassy hill (Bowling Ball), or concave basin (Water Zone)
     if (shape === 'portal') {
       var wl = CENTER_X - WALL_HALF_W;
       var wr = CENTER_X + WALL_HALF_W;
@@ -304,6 +383,15 @@
         for (y = topY; y <= PLAT_Y + 2; y++) {
           if (y >= 0 && y < H) {
             mask[y * W + x] = 1;
+          }
+        }
+      }
+    } else if (shape === 'pit') {
+      for (x = PIT_LEFT; x <= PIT_RIGHT; x++) {
+        var pitY = Math.round(pitRockY(x));
+        for (y = PLAT_Y; y < pitY; y++) {
+          if (y >= 0 && y < H) {
+            mask[y * W + x] = 0;
           }
         }
       }
@@ -542,11 +630,14 @@
       jumpVy: -5.8
     },
     {
-      name: 'straight_through',
+      name: 'wall_to_ground',
       leftColor: 1,
       rightColor: 2,
       leftY: 170,
-      rightY: 170,
+      rightX: 456,
+      rightY: FLOOR_Y + 2,
+      rightAngle: Math.PI / 2,
+      rightOnGround: true,
       walkStartX: 126,
       jumpAtX: 270,
       jumpVx: 2.8,
@@ -733,6 +824,139 @@
     }
   ];
 
+  // Respawn Zone (respawn.lua + zone_glow.lua): elevated girder in glowing green zone, worm jumps off, plays wdie, explodes & respawns
+  var RESPAWN_VARIATIONS = [
+    {
+      name: 'bazooka_respawn',
+      kind: 'bazooka',
+      girderX1: 236,
+      girderX2: 322,
+      girderY: 118,
+      zoneX1: 220,
+      zoneY1: 62,
+      zoneX2: 338,
+      zoneY2: 140,
+      spawnX: 278,
+      facing: 1,
+      targetX: 162,
+      attackerX: 468,
+      attackerFacing: -1,
+      shotVx: -7.8,
+      shotVy: -4.4
+    },
+    {
+      name: 'fall_damage_respawn',
+      kind: 'fall',
+      girderX1: 448,
+      girderX2: 534,
+      girderY: 96,
+      zoneX1: 432,
+      zoneY1: 40,
+      zoneX2: 550,
+      zoneY2: 118,
+      spawnX: 498,
+      facing: -1,
+      jumpVx: -2.2,
+      jumpVy: -2.8
+    }
+  ];
+
+  // Water Zone (wf-lib/water_zones + wf-lib/px oil_drums + swim_suit): 3 variations in concave pit
+  var WATER_ZONE_VARIATIONS = [
+    { name: 'barrel_drown', kind: 'barrel_drown' },
+    { name: 'swim_suit', kind: 'swim_suit' },
+    { name: 'balloon_enemy', kind: 'balloon_enemy' }
+  ];
+
+  // Wind Zone (map_zones.lua): Var 1 Helicopter headwind, Var 2 WA Jetpack worm headwind
+  var WIND_ZONE_VARIATIONS = [
+    {
+      name: 'heli_headwind',
+      kind: 'heli',
+      zoneX1: 226,
+      zoneY1: 34,
+      zoneX2: 514,
+      zoneY2: 214,
+      dx: -1,
+      dy: 0,
+      push: 0.78,
+      startX: -48,
+      startY: 122,
+      facing: 1,
+      baseVx: 4.35,
+      exitX: W + 64
+    },
+    {
+      name: 'jetpack_headwind',
+      kind: 'jetpack',
+      zoneX1: 226,
+      zoneY1: 34,
+      zoneX2: 514,
+      zoneY2: 214,
+      dx: -1,
+      dy: 0,
+      push: 0.72,
+      startX: 146,
+      startY: FLOOR_Y,
+      facing: 1,
+      exitX: 576
+    }
+  ];
+
+  // Low Gravity Zone (map_zones.lua): blue translucent field with rising motes, worm floats high then drops at full WA gravity
+  var LOW_GRAV_VARIATIONS = [
+    {
+      name: 'arc_right',
+      zoneX1: 212,
+      zoneY1: 26,
+      zoneX2: 432,
+      zoneY2: 229,
+      keep: 0.24,
+      startX: 146,
+      jumpAtX: 196,
+      facing: 1,
+      jumpVx: 2.35,
+      jumpVy: -4.95
+    },
+    {
+      name: 'arc_left',
+      zoneX1: 288,
+      zoneY1: 26,
+      zoneX2: 508,
+      zoneY2: 229,
+      keep: 0.24,
+      startX: 574,
+      jumpAtX: 524,
+      facing: -1,
+      jumpVx: -2.35,
+      jumpVy: -4.95
+    }
+  ];
+
+  // Kill the King (auto_ktk.lua): attacker bazookas the Big King, 3 enemy defenders surrender (wsurlnk -> wsurndr)
+  var KTK_VARIATIONS = [
+    {
+      name: 'bazooka_left',
+      attackerX: 148,
+      attackerFacing: 1,
+      kingX: 418,
+      kingFacing: -1,
+      defenders: [474, 518, 562],
+      shotVx: 8.6,
+      shotVy: -3.55
+    },
+    {
+      name: 'bazooka_right',
+      attackerX: 572,
+      attackerFacing: -1,
+      kingX: 302,
+      kingFacing: 1,
+      defenders: [246, 202, 158],
+      shotVx: -8.6,
+      shotVy: -3.55
+    }
+  ];
+
   function variationsFor(mode) {
     if (mode === 'saw') return SAW_VARIATIONS;
     if (mode === 'portal') return PORTAL_VARIATIONS;
@@ -742,7 +966,12 @@
     if (mode === 'emp') return EMP_VARIATIONS;
     if (mode === 'trampoline') return TRAMPOLINE_VARIATIONS;
     if (mode === 'gravity_gun') return GRAVITY_GUN_VARIATIONS;
-    return BOWLING_VARIATIONS;
+    if (mode === 'bowling_ball') return BOWLING_VARIATIONS;
+    if (mode === 'respawn_zone') return RESPAWN_VARIATIONS;
+    if (mode === 'water_zone') return WATER_ZONE_VARIATIONS;
+    if (mode === 'wind_zone') return WIND_ZONE_VARIATIONS;
+    if (mode === 'low_gravity_zone') return LOW_GRAV_VARIATIONS;
+    return KTK_VARIATIONS;
   }
 
   /* ---- Runtime showcase state ---- */
@@ -765,6 +994,9 @@
       rightX: CENTER_X + WALL_HALF_W + 2,
       leftY: 194,
       rightY: 146,
+      leftAngle: 0,
+      rightAngle: 0,
+      rightOnGround: false,
       leftColor: 1,
       rightColor: 2,
       entryFlash: 0,
@@ -872,9 +1104,83 @@
       y: 0,
       tick: 0
     },
+    respawn: {
+      active: false,
+      kind: 'bazooka',
+      stage: 'aim_in',
+      stageTick: 0,
+      flashTick: -999,
+      girderX1: 186,
+      girderX2: 272,
+      girderY: 124,
+      zoneX1: 170,
+      zoneY1: 68,
+      zoneX2: 288,
+      zoneY2: 146,
+      spawnX: 222,
+      respawnAlpha: 1,
+      attacker: { active: false, x: 556, y: FLOOR_Y, facing: -1, phase: 'idle', tick: 0, aimFrame: 16 },
+      missile: { active: false, x: 0, y: 0, vx: 0, vy: 0 }
+    },
+    waterZone: {
+      active: false,
+      kind: 'barrel_drown',
+      stage: 'intro',
+      stageTick: 0,
+      levelY: FLOOR_Y + PIT_DEPTH,
+      targetY: FLOOR_Y + 8,
+      wavePhase: 0,
+      barrel: { active: false, x: 264, y: FLOOR_Y },
+      proj: { active: false, kind: 'grenade', x: 0, y: 0, vx: 0, vy: 0, rot: 0 },
+      throwPhase: 'none', // 'none' | 'aim' | 'throw' | 'back'
+      throwTick: 0,
+      throwAimFrame: 22,
+      globs: [],
+      bubbles: [],
+      swimSuit: false,
+      swimPhase: 0,
+      swimMode: 'float',
+      settledTicks: 0,
+      wormBreath: 0,
+      victimBreath: 0,
+      drownTick: 0,
+      victimDrownTick: 0
+    },
+    windZone: {
+      active: false,
+      kind: 'heli',
+      zoneX1: 226,
+      zoneY1: 34,
+      zoneX2: 514,
+      zoneY2: 214,
+      dx: -1,
+      dy: 0,
+      push: 0.78,
+      inZoneTicks: 0,
+      jet: { active: false, thrustUp: false, thrustHoriz: false, stage: 'takeoff', tick: 0 }
+    },
+    lowGrav: {
+      active: false,
+      zoneX1: 212,
+      zoneY1: 26,
+      zoneX2: 432,
+      zoneY2: 229,
+      keep: 0.24,
+      inZone: false,
+      wasInZone: false
+    },
+    ktk: {
+      active: false,
+      stage: 'aim_in',
+      stageTick: 0,
+      aimFrame: 16,
+      king: { active: false, x: 418, y: FLOOR_Y, facing: -1 },
+      missile: { active: false, x: 0, y: 0, vx: 0, vy: 0 },
+      defenders: []
+    },
     worm: {
       visible: true,
-      phase: 'walk',    // 'walk' | 'jump_prep' | 'jump_air' | 'hurt_fly' | 'kidnapped' | 'emp_cast' | 'walk_out' | 'done'
+      phase: 'walk',
       x: 590,
       y: FLOOR_Y,
       vx: 0,
@@ -885,6 +1191,7 @@
       prepTick: 0,
       lnkTick: -1,
       flySheetTick: 0,
+      dieTick: 0,
       alpha: 1,
       teleported: false,
       hopped: false,
@@ -1181,6 +1488,19 @@
     state.victim.active = false;
     state.explosion.active = false;
     state.explosion.tick = 0;
+    state.respawn.active = false;
+    state.waterZone.active = false;
+    state.waterZone.globs = [];
+    state.waterZone.bubbles = [];
+    state.waterZone.proj.active = false;
+    state.waterZone.barrel.active = false;
+    state.waterZone.swimSuit = false;
+    state.windZone.active = false;
+    state.lowGrav.active = false;
+    state.ktk.active = false;
+    state.ktk.king.active = false;
+    state.ktk.missile.active = false;
+    state.ktk.defenders = [];
 
     var w = state.worm;
     w.visible = true;
@@ -1188,6 +1508,7 @@
     w.prepTick = 0;
     w.lnkTick = -1;
     w.flySheetTick = 0;
+    w.dieTick = 0;
     w.walkPhase = 0;
     w.teleported = false;
     w.hopped = false;
@@ -1209,8 +1530,13 @@
       w.vy = 0;
     } else if (state.mode === 'portal') {
       var pv = PORTAL_VARIATIONS[state.varIndex % PORTAL_VARIATIONS.length];
+      state.portal.leftX = CENTER_X - WALL_HALF_W - 2;
+      state.portal.rightX = pv.rightX !== undefined ? pv.rightX : (CENTER_X + WALL_HALF_W + 2);
       state.portal.leftY = pv.leftY;
       state.portal.rightY = pv.rightY;
+      state.portal.leftAngle = pv.leftAngle || 0;
+      state.portal.rightAngle = pv.rightAngle || 0;
+      state.portal.rightOnGround = !!pv.rightOnGround;
       state.portal.leftColor = pv.leftColor;
       state.portal.rightColor = pv.rightColor;
       state.portal.entryFlash = 0;
@@ -1429,6 +1755,202 @@
         flying: false,
         blinkOffset: 0
       });
+    } else if (state.mode === 'respawn_zone') {
+      var rv = RESPAWN_VARIATIONS[state.varIndex % RESPAWN_VARIATIONS.length];
+      var rz = state.respawn;
+      rz.active = true;
+      rz.kind = rv.kind;
+      rz.stageTick = 0;
+      rz.flashTick = -999;
+      rz.girderX1 = rv.girderX1;
+      rz.girderX2 = rv.girderX2;
+      rz.girderY = rv.girderY;
+      rz.zoneX1 = rv.zoneX1;
+      rz.zoneY1 = rv.zoneY1;
+      rz.zoneX2 = rv.zoneX2;
+      rz.zoneY2 = rv.zoneY2;
+      rz.spawnX = rv.spawnX;
+      rz.respawnAlpha = 1;
+      rz.missile.active = false;
+
+      if (rv.kind === 'bazooka') {
+        rz.stage = 'baz_aim_in';
+        rz.attacker.active = true;
+        rz.attacker.x = rv.attackerX;
+        rz.attacker.y = FLOOR_Y;
+        rz.attacker.facing = rv.attackerFacing;
+        rz.attacker.phase = 'baz_lnk';
+        rz.attacker.tick = 0;
+        rz.attacker.aimFrame = 16;
+        w.phase = 'idle';
+        w.facing = rv.facing;
+        w.x = rv.targetX;
+        w.walkStartX = rv.targetX;
+        w.y = FLOOR_Y;
+      } else {
+        rz.stage = 'idle_girder';
+        rz.attacker.active = false;
+        w.phase = 'idle';
+        w.facing = rv.facing;
+        w.x = rv.spawnX;
+        w.walkStartX = rv.spawnX;
+        w.y = rv.girderY;
+      }
+      w.vx = 0;
+      w.vy = 0;
+    } else if (state.mode === 'water_zone') {
+      var wv = WATER_ZONE_VARIATIONS[state.varIndex % WATER_ZONE_VARIATIONS.length];
+      var wz = state.waterZone;
+      wz.active = true;
+      wz.kind = wv.kind;
+      wz.stage = 'intro';
+      wz.stageTick = 0;
+      wz.targetY = FLOOR_Y + 8;
+      wz.wavePhase = 0;
+      wz.settledTicks = 0;
+      wz.wormBreath = 0;
+      wz.victimBreath = 0;
+      wz.drownTick = 0;
+      wz.victimDrownTick = 0;
+      wz.swimPhase = 0;
+      wz.swimMode = 'float';
+      wz.swimSuit = (wv.kind === 'swim_suit');
+      wz.throwPhase = 'none';
+      wz.throwTick = 0;
+      wz.throwAimFrame = 22;
+      setActivePit(wv.kind === 'swim_suit');
+      fluidClear();
+
+      if (wv.kind === 'barrel_drown') {
+        wz.levelY = FLOOR_Y + PIT_DEPTH + 4;
+        wz.barrel.active = true;
+        wz.barrel.x = 264;
+        wz.barrel.y = pitFloorY(264) - 2;
+        w.phase = 'idle';
+        w.facing = 1;
+        w.x = 166;
+        w.walkStartX = 166;
+        w.y = FLOOR_Y;
+      } else if (wv.kind === 'swim_suit') {
+        fluidFillPit(FLOOR_Y + 10);
+        wz.levelY = FLOOR_Y + 10;
+        wz.barrel.active = false;
+        w.phase = 'walk';
+        w.facing = 1;
+        w.x = 122;
+        w.walkStartX = 122;
+        w.y = FLOOR_Y;
+      } else {
+        wz.levelY = FLOOR_Y + PIT_DEPTH + 4;
+        wz.barrel.active = false;
+        w.phase = 'idle';
+        w.facing = 1;
+        w.x = 166;
+        w.walkStartX = 166;
+        w.y = FLOOR_Y;
+
+        state.victim.active = true;
+        state.victim.phase = 'idle';
+        state.victim.x = CENTER_X;
+        state.victim.y = pitFloorY(CENTER_X);
+        state.victim.vx = 0;
+        state.victim.vy = 0;
+        state.victim.facing = -1;
+        state.victim.alpha = 1;
+      }
+      w.vx = 0;
+      w.vy = 0;
+    } else if (state.mode === 'wind_zone') {
+      var wnv = WIND_ZONE_VARIATIONS[state.varIndex % WIND_ZONE_VARIATIONS.length];
+      var wnz = state.windZone;
+      wnz.active = true;
+      wnz.kind = wnv.kind;
+      wnz.zoneX1 = wnv.zoneX1;
+      wnz.zoneY1 = wnv.zoneY1;
+      wnz.zoneX2 = wnv.zoneX2;
+      wnz.zoneY2 = wnv.zoneY2;
+      wnz.dx = wnv.dx;
+      wnz.dy = wnv.dy;
+      wnz.push = wnv.push;
+      wnz.inZoneTicks = 0;
+      wnz.jet.active = (wnv.kind === 'jetpack');
+      wnz.jet.thrustUp = false;
+      wnz.jet.thrustHoriz = false;
+      wnz.jet.stage = 'takeoff';
+      wnz.jet.tick = 0;
+
+      if (wnv.kind === 'heli') {
+        w.visible = false;
+        state.heli.active = true;
+        state.heli.x = wnv.startX;
+        state.heli.y = wnv.startY;
+        state.heli.vx = wnv.baseVx;
+        state.heli.vy = 0;
+        state.heli.facing = wnv.facing;
+        state.heli.angle = wnv.facing * 9;
+        state.heli.frame = 0;
+        state.heli.speed = Math.abs(wnv.baseVx);
+        state.heli.flow = 0;
+      } else {
+        state.heli.active = false;
+        w.visible = true;
+        w.phase = 'jetpack';
+        w.facing = wnv.facing;
+        w.x = wnv.startX;
+        w.walkStartX = wnv.startX;
+        w.y = wnv.startY;
+        w.vx = 0;
+        w.vy = 0;
+      }
+    } else if (state.mode === 'low_gravity_zone') {
+      var lgv = LOW_GRAV_VARIATIONS[state.varIndex % LOW_GRAV_VARIATIONS.length];
+      var lg = state.lowGrav;
+      lg.active = true;
+      lg.zoneX1 = lgv.zoneX1;
+      lg.zoneY1 = lgv.zoneY1;
+      lg.zoneX2 = lgv.zoneX2;
+      lg.zoneY2 = lgv.zoneY2;
+      lg.keep = lgv.keep;
+      lg.inZone = false;
+      lg.wasInZone = false;
+
+      w.phase = 'walk';
+      w.facing = lgv.facing;
+      w.x = lgv.startX;
+      w.walkStartX = lgv.startX;
+      w.y = FLOOR_Y;
+      w.vx = 0;
+      w.vy = 0;
+    } else if (state.mode === 'kill_the_king') {
+      var kv = KTK_VARIATIONS[state.varIndex % KTK_VARIATIONS.length];
+      var ktk = state.ktk;
+      ktk.active = true;
+      ktk.stage = 'aim_in';
+      ktk.stageTick = 0;
+      ktk.aimFrame = 16;
+      ktk.king.active = true;
+      ktk.king.x = kv.kingX;
+      ktk.king.y = FLOOR_Y;
+      ktk.king.facing = kv.kingFacing;
+      ktk.missile.active = false;
+      ktk.defenders = [];
+      for (var di = 0; di < kv.defenders.length; di++) {
+        ktk.defenders.push({
+          x: kv.defenders[di],
+          y: FLOOR_Y,
+          facing: kv.kingFacing,
+          phase: 'idle',
+          tick: 0
+        });
+      }
+
+      w.phase = 'baz_lnk';
+      w.facing = kv.attackerFacing;
+      w.x = kv.attackerX;
+      w.walkStartX = kv.attackerX;
+      w.y = FLOOR_Y;
+      w.vx = 0;
+      w.vy = 0;
     }
     syncUiStatus();
   }
@@ -1567,6 +2089,16 @@
       stepGravityGunScenario(w);
     } else if (state.mode === 'bowling_ball') {
       stepBowlingBallScenario(w);
+    } else if (state.mode === 'respawn_zone') {
+      stepRespawnZoneScenario(w);
+    } else if (state.mode === 'water_zone') {
+      stepWaterZoneScenario(w);
+    } else if (state.mode === 'wind_zone') {
+      stepWindZoneScenario();
+    } else if (state.mode === 'low_gravity_zone') {
+      stepLowGravityScenario(w);
+    } else if (state.mode === 'kill_the_king') {
+      stepKillTheKingScenario(w);
     }
   }
 
@@ -1680,15 +2212,23 @@
         spawnPortalBurst(state.portal.leftX, state.portal.leftY, state.portal.leftColor);
         state.portal.entryFlash = 14;
 
-        var nvx = w.vx;
-        if (nvx < 2.2) nvx = Math.max(2.4, Math.abs(nvx));
-        var nvy = w.vy > 0 ? -Math.max(1.8, Math.min(2.6, w.vy)) : Math.min(-1.6, w.vy);
+        if (state.portal.rightOnGround) {
+          // Momentum redirects upward out of horizontal ground portal
+          w.x = state.portal.rightX;
+          w.y = state.portal.rightY - 14;
+          w.vx = 2.2;
+          w.vy = -6.0;
+        } else {
+          var nvx = w.vx;
+          if (nvx < 2.2) nvx = Math.max(2.4, Math.abs(nvx));
+          var nvy = w.vy > 0 ? -Math.max(1.8, Math.min(2.6, w.vy)) : Math.min(-1.6, w.vy);
 
-        var offsetFromCenter = Math.max(-10, Math.min(10, bodyY - state.portal.leftY));
-        w.x = state.portal.rightX + 8;
-        w.y = state.portal.rightY + offsetFromCenter + WORM_FEET_OFFSET;
-        w.vx = nvx;
-        w.vy = nvy;
+          var offsetFromCenter = Math.max(-10, Math.min(10, bodyY - state.portal.leftY));
+          w.x = state.portal.rightX + 8;
+          w.y = state.portal.rightY + offsetFromCenter + WORM_FEET_OFFSET;
+          w.vx = nvx;
+          w.vy = nvy;
+        }
         w.facing = 1;
         w.lnkTick = -1;
 
@@ -2705,6 +3245,1080 @@
     }
   }
 
+  /* ---- 8x8 Gravity Columns + Symmetric Span Relaxation Fluid Grid (wf-lib/water_zones/lib/fluid_grid.lua) ---- */
+  var FG_CELL = 8;
+  var FG_COLS = Math.ceil(W / FG_CELL);   // 90
+  var FG_ROWS = Math.ceil(H / FG_CELL);   // 44
+  var FG_MAX = 16;                        // 1 unit = 0.5 px in 8x8 cell
+  var FG_MIN_DRAW = 2;
+  var fgLevel = new Int16Array(FG_COLS * FG_ROWS);
+  var fgSolid = new Uint8Array(FG_COLS * FG_ROWS);
+  var fgRowBuf = new Int16Array(FG_COLS);
+  var fgRowOpen = new Uint8Array(FG_COLS);
+  var fgFlux = new Int16Array(FG_COLS);
+  var fgIsDrop = new Uint8Array(FG_COLS);
+  var fgSolidReady = false;
+  var fgSolidIsWide = false;
+
+  function setActivePit(isWide) {
+    var wantWide = !!isWide;
+    PIT_LEFT = wantWide ? PIT_WIDE_LEFT : PIT_SMALL_LEFT;
+    PIT_RIGHT = wantWide ? PIT_WIDE_RIGHT : PIT_SMALL_RIGHT;
+    if (fgSolidIsWide !== wantWide) {
+      fgSolidIsWide = wantWide;
+      fgSolidReady = false;
+    }
+  }
+
+  function pitIsSolidPx(x, y) {
+    if (y >= PLAT_BOT_Y) return false;
+    if (y < pitRockY(x)) return false;
+    var t = (y - PLAT_Y) / (PLAT_BOT_Y - PLAT_Y);
+    if (t < 0) t = 0;
+    if (t > 1) t = 1;
+    var leftX = PLAT_LEFT + (PLAT_BOT_LEFT - PLAT_LEFT) * t;
+    var rightX = PLAT_RIGHT + (PLAT_BOT_RIGHT - PLAT_RIGHT) * t;
+    return x >= leftX && x <= rightX;
+  }
+
+  function ensurePitFluidSolid() {
+    if (fgSolidReady) return;
+    fgSolidReady = true;
+    var cx, cy, sx, sy, hits;
+    for (cy = 0; cy < FG_ROWS; cy++) {
+      for (cx = 0; cx < FG_COLS; cx++) {
+        hits = 0;
+        for (sy = 0; sy < 4; sy++) {
+          for (sx = 0; sx < 4; sx++) {
+            if (pitIsSolidPx(cx * FG_CELL + sx * 2 + 1, cy * FG_CELL + sy * 2 + 1)) hits++;
+          }
+        }
+        // fluid_grid.lua: SOLID_THRESHOLD = 6 out of 16
+        fgSolid[cy * FG_COLS + cx] = (hits >= 6) ? 1 : 0;
+      }
+    }
+  }
+
+  function fluidClear() {
+    ensurePitFluidSolid();
+    for (var i = 0; i < fgLevel.length; i++) fgLevel[i] = 0;
+  }
+
+  function fluidDeposit(wx, wy, amount) {
+    ensurePitFluidSolid();
+    var scx = Math.max(0, Math.min(FG_COLS - 1, Math.floor(wx / FG_CELL)));
+    var scy = Math.max(0, Math.min(FG_ROWS - 1, Math.floor(wy / FG_CELL)));
+    var visited = new Uint8Array(FG_COLS * FG_ROWS);
+    var qx = [scx];
+    var qy = [scy];
+    var head = 0;
+    var rem = amount;
+    visited[scy * FG_COLS + scx] = 1;
+    var dirs = [[0, 0], [0, -1], [-1, 0], [1, 0], [0, 1]];
+    while (head < qx.length && rem > 0) {
+      var cx = qx[head];
+      var cy = qy[head];
+      head++;
+      var idx = cy * FG_COLS + cx;
+      if (!fgSolid[idx]) {
+        var room = FG_MAX - fgLevel[idx];
+        if (room > 0) {
+          var add = rem < room ? rem : room;
+          fgLevel[idx] += add;
+          rem -= add;
+        }
+      }
+      for (var d = 1; d < dirs.length; d++) {
+        var nx = cx + dirs[d][0];
+        var ny = cy + dirs[d][1];
+        if (nx >= 0 && nx < FG_COLS && ny >= 0 && ny < FG_ROWS) {
+          var nidx = ny * FG_COLS + nx;
+          if (!visited[nidx] && !fgSolid[nidx]) {
+            visited[nidx] = 1;
+            qx.push(nx);
+            qy.push(ny);
+          }
+        }
+      }
+    }
+  }
+
+  function fluidFillPit(surfaceY) {
+    fluidClear();
+    var cx, cy, cellTop, cellBot, fillPx, lv;
+    for (cy = 0; cy < FG_ROWS; cy++) {
+      cellTop = cy * FG_CELL;
+      cellBot = cellTop + FG_CELL;
+      if (cellBot <= surfaceY) continue;
+      for (cx = Math.floor(PIT_LEFT / FG_CELL); cx <= Math.ceil(PIT_RIGHT / FG_CELL); cx++) {
+        var idx = cy * FG_COLS + cx;
+        if (fgSolid[idx]) continue;
+        var midX = cx * FG_CELL + 4;
+        if (midX < PIT_LEFT || midX > PIT_RIGHT) continue;
+        if (cellTop >= pitRockY(midX)) continue;
+        fillPx = Math.min(FG_CELL, cellBot - surfaceY);
+        lv = Math.min(FG_MAX, Math.round(fillPx * 2));
+        if (lv > 0) fgLevel[idx] = lv;
+      }
+    }
+  }
+
+  function fluidSampleSurfaceY(wx) {
+    var cx = Math.max(0, Math.min(FG_COLS - 1, Math.floor(wx / FG_CELL)));
+    for (var cy = 0; cy < FG_ROWS; cy++) {
+      var lv = fgLevel[cy * FG_COLS + cx];
+      if (lv >= FG_MIN_DRAW) {
+        return (cy + 1) * FG_CELL - lv * 0.5;
+      }
+    }
+    return FLOOR_Y + PIT_DEPTH + 10;
+  }
+
+  // Exact wf-lib/water_zones/lib/fluid_grid.lua solver (fast mode: max_flow = 6, Bresenham prefix-sum flux + flat-pool snap)
+  function stepFluidGrid() {
+    var cy, cx, base, belowBase, i, bi, lv, blv, room, amt, k;
+    var moved = 0;
+    var maxFlow = 6; // drain_speed = "fast" (relax_sweeps = 3 -> max_flow = 6)
+
+    // Pass 1: Vertical gravity (bottom-to-top)
+    for (cy = FG_ROWS - 2; cy >= 0; cy--) {
+      base = cy * FG_COLS;
+      belowBase = (cy + 1) * FG_COLS;
+      for (cx = 0; cx < FG_COLS; cx++) {
+        i = base + cx;
+        lv = fgLevel[i];
+        if (lv > 0) {
+          bi = belowBase + cx;
+          if (!fgSolid[bi]) {
+            blv = fgLevel[bi];
+            room = FG_MAX - blv;
+            if (room > 0) {
+              amt = lv < room ? lv : room;
+              fgLevel[i] = lv - amt;
+              fgLevel[bi] = blv + amt;
+              moved += amt;
+            }
+          }
+        }
+      }
+    }
+
+    // Pass 2: Unified Drop-Aware Bresenham Prefix-Sum Flux + Flat-Pool Snap (fluid_grid.lua lines 2151-2360)
+    for (cy = FG_ROWS - 2; cy >= 0; cy--) {
+      base = cy * FG_COLS;
+      belowBase = (cy + 1) * FG_COLS;
+      for (cx = 0; cx < FG_COLS; cx++) {
+        i = base + cx;
+        if (fgSolid[i]) {
+          fgRowOpen[cx] = 0;
+        } else {
+          bi = belowBase + cx;
+          fgRowOpen[cx] = (!fgSolid[bi] && fgLevel[bi] < FG_MAX) ? 2 : 1;
+        }
+      }
+
+      cx = 0;
+      while (cx < FG_COLS) {
+        var st = fgRowOpen[cx];
+        var canEnter = (st === 1) || (st === 2 && ((cx > 0 && fgRowOpen[cx - 1] === 1) || (cx + 1 < FG_COLS && fgRowOpen[cx + 1] === 1)));
+        if (!canEnter) {
+          cx++;
+          continue;
+        }
+        var rx0 = cx;
+        var runHasWater = false;
+        var runTotal = 0;
+        var runMin = FG_MAX;
+        var runMax = 0;
+        var supported = true;
+        while (cx < FG_COLS) {
+          var rst = fgRowOpen[cx];
+          if (rst === 0) break;
+          if (rst === 2 && !((cx > 0 && fgRowOpen[cx - 1] === 1) || (cx + 1 < FG_COLS && fgRowOpen[cx + 1] === 1))) {
+            break;
+          }
+          lv = fgLevel[base + cx];
+          if (lv > 0) runHasWater = true;
+          runTotal += lv;
+          if (lv < runMin) runMin = lv;
+          if (lv > runMax) runMax = lv;
+          if (rst === 2) supported = false;
+          cx++;
+        }
+        var rlen = cx - rx0;
+        if (!runHasWater || rlen < 2) continue;
+
+        if (supported && (runMax - runMin) <= 2) {
+          // Fast flat-pool snap: uniform Bresenham target so surface settles dead-flat
+          var halfR = rlen >> 1;
+          var prevT = 0;
+          for (k = 0; k < rlen; k++) {
+            var curT = Math.floor((runTotal * (k + 1) + halfR) / rlen);
+            var target = curT - prevT;
+            prevT = curT;
+            i = base + rx0 + k;
+            if (fgLevel[i] !== target) {
+              moved += Math.abs(fgLevel[i] - target);
+              fgLevel[i] = target;
+            }
+          }
+        } else {
+          // Drop-aware prefix-sum flux across entire contiguous run
+          var dropCnt = 0;
+          for (k = 0; k < rlen; k++) {
+            fgRowBuf[k] = fgLevel[base + rx0 + k];
+            var isD = (fgRowOpen[rx0 + k] === 2) ? 1 : 0;
+            fgIsDrop[k] = isD;
+            if (isD) dropCnt++;
+          }
+          var restCnt = rlen - dropCnt;
+          var dcap = dropCnt * FG_MAX;
+          var dropTotal = dropCnt > 0 ? (runTotal < dcap ? runTotal : dcap) : 0;
+          var restTotal = runTotal - dropTotal;
+          var halfD = dropCnt >> 1;
+          var halfN = restCnt >> 1;
+          var actualCum = 0;
+          var dSeen = 0;
+          var nSeen = 0;
+          for (k = 0; k < rlen - 1; k++) {
+            actualCum += fgRowBuf[k];
+            if (fgIsDrop[k]) dSeen++;
+            else nSeen++;
+            var targetDropCum = dropCnt > 0 ? Math.floor((dropTotal * dSeen + halfD) / dropCnt) : 0;
+            var targetRestCum = restCnt > 0 ? Math.floor((restTotal * nSeen + halfN) / restCnt) : 0;
+            var cum = actualCum - (targetDropCum + targetRestCum);
+            if (cum > maxFlow) fgFlux[k] = maxFlow;
+            else if (cum < -maxFlow) fgFlux[k] = -maxFlow;
+            else fgFlux[k] = cum;
+          }
+          // Sweep 1 (flowing right): right-to-left opens room first
+          for (k = rlen - 2; k >= 0; k--) {
+            var f = fgFlux[k];
+            if (f > 0) {
+              var a = fgRowBuf[k];
+              var b = fgRowBuf[k + 1];
+              var cap = FG_MAX - b;
+              if (f > a) f = a;
+              if (f > cap) f = cap;
+              if (f > 0) {
+                fgRowBuf[k] = a - f;
+                fgRowBuf[k + 1] = b + f;
+                moved += f;
+              }
+            }
+          }
+          // Sweep 2 (flowing left): left-to-right opens room first
+          for (k = 0; k < rlen - 1; k++) {
+            var fl = fgFlux[k];
+            if (fl < 0) {
+              var a2 = fgRowBuf[k];
+              var b2 = fgRowBuf[k + 1];
+              var m = -fl;
+              var cap2 = FG_MAX - a2;
+              if (m > b2) m = b2;
+              if (m > cap2) m = cap2;
+              if (m > 0) {
+                fgRowBuf[k] = a2 + m;
+                fgRowBuf[k + 1] = b2 - m;
+                moved += m;
+              }
+            }
+          }
+          for (k = 0; k < rlen; k++) {
+            fgLevel[base + rx0 + k] = fgRowBuf[k];
+          }
+        }
+      }
+    }
+    return moved;
+  }
+
+  /* ---- Respawn Zone Simulation (Var 1: Bazooka blast -> fall off -> respawn; Var 2: Fall damage -> wdie -> respawn) ---- */
+  function triggerRespawnAtGirder(w, rv, rz) {
+    rz.stage = 'respawned';
+    rz.stageTick = 0;
+    rz.flashTick = state.tick;
+    w.visible = true;
+    w.phase = 'idle';
+    w.facing = rv.facing;
+    w.x = rv.spawnX;
+    w.walkStartX = rv.spawnX;
+    w.y = rv.girderY;
+    w.vx = 0;
+    w.vy = 0;
+    w.alpha = 1;
+    for (var i = 0; i < 16; i++) {
+      var a = rand(0, Math.PI * 2);
+      var sp = rand(1.2, 4.2);
+      spawnSpark(w.x, w.y - 12, Math.cos(a) * sp, Math.sin(a) * sp - 1.2, 60, 224, 100, Math.floor(rand(18, 32)), rand(2.2, 4.0), 0.06);
+    }
+  }
+
+  function stepRespawnZoneScenario(w) {
+    var rv = RESPAWN_VARIATIONS[state.varIndex % RESPAWN_VARIATIONS.length];
+    var rz = state.respawn;
+    var att = rz.attacker;
+    var ms = rz.missile;
+    rz.stageTick++;
+
+    if (rz.kind === 'bazooka') {
+      if (rz.stage === 'baz_aim_in') {
+        att.phase = 'baz_lnk';
+        att.tick++;
+        if (rz.stageTick >= 14) {
+          rz.stage = 'baz_aim_hold';
+          rz.stageTick = 0;
+          att.phase = 'baz_aim';
+        }
+      } else if (rz.stage === 'baz_aim_hold') {
+        att.phase = 'baz_aim';
+        // WA wbaz: frame 16 = horizontal, 31 = straight UP; aim UP to ~29 deg -> frame 21
+        att.aimFrame = Math.round(16 + Math.min(1, rz.stageTick / 12) * 5);
+        if (rz.stageTick >= 18) {
+          rz.stage = 'baz_fly';
+          rz.stageTick = 0;
+          ms.active = true;
+          ms.x = att.x + rv.attackerFacing * 14;
+          ms.y = att.y - 16;
+          ms.vx = rv.shotVx;
+          ms.vy = rv.shotVy;
+          spawnSmokePuff(ms.x, ms.y, -rv.attackerFacing * 0.8, -0.5, 235, 18, 5, 14, 0.65);
+        }
+      } else if (rz.stage === 'baz_fly') {
+        if (rz.stageTick >= 10) att.phase = 'idle';
+        if (ms.active) {
+          ms.x += ms.vx;
+          ms.y += ms.vy;
+          ms.vy += GRAVITY;
+          if (state.tick % 2 === 0) {
+            spawnSmokePuff(ms.x, ms.y, rand(-0.3, 0.3), rand(-0.4, 0.1), 232, 16, 4, 11, 0.55);
+          }
+          var dx = ms.x - w.x;
+          var dy = ms.y - (w.y - 12);
+          if (dx * dx + dy * dy <= 22 * 22 || ms.x <= w.x + 8) {
+            ms.active = false;
+            state.explosion.active = true;
+            state.explosion.x = w.x + 6;
+            state.explosion.y = w.y - 12;
+            state.explosion.tick = 0;
+            w.phase = 'hurt_fly';
+            w.vx = -5.8;
+            w.vy = -4.6;
+            rz.stage = 'target_fly_down';
+            rz.stageTick = 0;
+          }
+        }
+      } else if (rz.stage === 'target_fly_down') {
+        att.phase = 'idle';
+        w.x += w.vx;
+        w.y += w.vy;
+        w.vy += GRAVITY;
+        if (w.y >= H + 18 || w.x < -20) {
+          w.visible = false;
+          triggerRespawnAtGirder(w, rv, rz);
+        }
+      } else if (rz.stage === 'respawned') {
+        if (rz.stageTick >= 68) {
+          state.pauseTicks = 18;
+        }
+      }
+      return;
+    }
+
+    // Var 2: Fall damage death -> wdie (60f @ 35 fps) -> explosion -> respawn on girder
+    if (rz.stage === 'idle_girder') {
+      w.phase = 'idle';
+      w.y = rv.girderY;
+      if (rz.stageTick >= 20) {
+        rz.stage = 'walk_girder';
+        rz.stageTick = 0;
+        w.phase = 'walk';
+        w.walkStartX = w.x;
+        w.walkPhase = 0;
+      }
+    } else if (rz.stage === 'walk_girder') {
+      stepWalkCycle(w);
+      w.y = rv.girderY;
+      var edgeX = rv.facing > 0 ? (rv.girderX2 - 12) : (rv.girderX1 + 12);
+      var reachedEdge = rv.facing > 0 ? (w.x >= edgeX) : (w.x <= edgeX);
+      if (reachedEdge) {
+        w.x = edgeX;
+        rz.stage = 'jump_prep';
+        rz.stageTick = 0;
+        w.phase = 'jump_prep';
+        w.prepTick = 0;
+      }
+    } else if (rz.stage === 'jump_prep') {
+      w.prepTick++;
+      if (w.prepTick >= 10) {
+        rz.stage = 'jump_air';
+        rz.stageTick = 0;
+        w.phase = 'jump_air';
+        w.vx = rv.jumpVx;
+        w.vy = rv.jumpVy;
+        w.lnkTick = -1;
+      }
+    } else if (rz.stage === 'jump_air') {
+      w.x += w.vx;
+      w.y += w.vy;
+      w.vy += GRAVITY;
+      if (w.lnkTick < 0 && w.vy >= -0.8) {
+        w.lnkTick = 0;
+      } else if (w.lnkTick >= 0 && w.lnkTick < 14) {
+        w.lnkTick++;
+      }
+      if (w.vy > 0 && w.y >= FLOOR_Y) {
+        w.y = FLOOR_Y;
+        w.vx = 0;
+        w.vy = 0;
+        // Fall damage puff + wdie
+        for (var p = 0; p < 6; p++) {
+          spawnSmokePuff(w.x + rand(-8, 8), FLOOR_Y - 2, rand(-1.3, 1.3), rand(-1.0, -0.2), 228, 16, 4.5, 11, 0.55);
+        }
+        rz.stage = 'die';
+        rz.stageTick = 0;
+        w.phase = 'die';
+        w.dieTick = 0;
+      }
+    } else if (rz.stage === 'die') {
+      // Authentic WA wdie.spr: 60 frames @ 35 fps -> ceil(60 * 50 / 35) = 86 ticks
+      w.dieTick++;
+      if (w.dieTick >= 86) {
+        state.explosion.active = true;
+        state.explosion.x = w.x;
+        state.explosion.y = w.y - 12;
+        state.explosion.tick = 0;
+        triggerRespawnAtGirder(w, rv, rz);
+      }
+    } else if (rz.stage === 'respawned') {
+      if (rz.stageTick >= 68) {
+        state.pauseTicks = 18;
+      }
+    }
+  }
+
+  /* ---- Water Zone Simulation (wf-lib/water_zones + wf-lib/px oil_drums + swim_suit + thrownFireAnim.ts) ---- */
+  function spawnWaterSplash(x, y, count, power) {
+    var wz = state.waterZone;
+    var i, a, sp;
+    for (i = 0; i < count; i++) {
+      a = (Math.random() - 0.5) * 2.2;
+      sp = (1.5 + Math.random() * 3.5) * power;
+      wz.globs.push({
+        x: x + (Math.random() - 0.5) * 10,
+        y: y,
+        vx: Math.sin(a) * sp,
+        vy: -Math.abs(Math.cos(a)) * sp * 1.1 - 1.2,
+        age: 0,
+        life: 14 + Math.floor(Math.random() * 18),
+        size: 3 + Math.random() * 4
+      });
+    }
+  }
+
+  function spawnWaterBubble(x, y, surfY) {
+    var wz = state.waterZone;
+    if (wz.bubbles.length > 48) return;
+    wz.bubbles.push({
+      x: x + (Math.random() - 0.5) * 6,
+      y: y,
+      vy: -(0.6 + Math.random() * 0.8),
+      surfaceY: surfY || (FLOOR_Y + 8),
+      age: 0,
+      life: 55 + Math.floor(Math.random() * 45),
+      frame: Math.floor(Math.random() * 4)
+    });
+  }
+
+  // Authentic Weapon Editor thrown sequence: wthrow (9 ticks) -> wthrbak (20 ticks @ 25 Hz) -> idle
+  function stepThrowRecovery(w, wz) {
+    if (wz.throwPhase === 'throw') {
+      wz.throwTick++;
+      w.phase = 'grn_throw';
+      if (wz.throwTick >= 9) {
+        wz.throwPhase = 'back';
+        wz.throwTick = 0;
+        w.phase = 'grn_back';
+      }
+    } else if (wz.throwPhase === 'back') {
+      wz.throwTick++;
+      w.phase = 'grn_back';
+      if (wz.throwTick >= 20) {
+        wz.throwPhase = 'none';
+        wz.throwTick = 0;
+        w.phase = 'idle';
+      }
+    }
+  }
+
+  function stepWaterZoneScenario(w) {
+    var wz = state.waterZone;
+    var v = state.victim;
+    wz.stageTick++;
+    // Authentic wave speed: WAVE_SPEED = 0x7AE / 65536 cycles/frame (water_render.lua)
+    wz.wavePhase = (wz.wavePhase + (0x7AE / 65536)) % 1;
+    var fluidMoved = stepFluidGrid();
+    if (fluidMoved <= 2) wz.settledTicks++;
+    else wz.settledTicks = 0;
+    wz.levelY = fluidSampleSurfaceY(CENTER_X);
+
+    var i, g, b;
+    for (i = wz.globs.length - 1; i >= 0; i--) {
+      g = wz.globs[i];
+      g.age++;
+      g.vy += GRAVITY;
+      g.x += g.vx;
+      g.y += g.vy;
+      if (g.age >= g.life) {
+        wz.globs.splice(i, 1);
+      }
+    }
+    for (i = wz.bubbles.length - 1; i >= 0; i--) {
+      b = wz.bubbles[i];
+      b.age++;
+      b.y += b.vy;
+      if (b.age >= b.life || b.y <= b.surfaceY) {
+        wz.bubbles.splice(i, 1);
+      }
+    }
+
+    if (wz.kind === 'barrel_drown') {
+      if (wz.stage === 'intro') {
+        w.phase = 'idle';
+        if (wz.stageTick >= 16) {
+          wz.stage = 'grn_lnk';
+          wz.stageTick = 0;
+          w.phase = 'grn_lnk';
+        }
+      } else if (wz.stage === 'grn_lnk') {
+        if (wz.stageTick >= 20) {
+          wz.stage = 'grn_aim';
+          wz.stageTick = 0;
+          wz.throwAimFrame = 22;
+          w.phase = 'grn_aim';
+        }
+      } else if (wz.stage === 'grn_aim') {
+        w.phase = 'grn_aim';
+        if (wz.stageTick >= 10) {
+          wz.stage = 'throw_barrel';
+          wz.stageTick = 0;
+          wz.throwPhase = 'throw';
+          wz.throwTick = 0;
+          w.phase = 'grn_throw';
+          wz.proj.active = true;
+          wz.proj.kind = 'grenade';
+          wz.proj.x = w.x + 8;
+          wz.proj.y = w.y - 16;
+          wz.proj.vx = 3.5;
+          wz.proj.vy = -4.1;
+          wz.proj.rot = 0;
+        }
+      } else if (wz.stage === 'throw_barrel') {
+        stepThrowRecovery(w, wz);
+        if (wz.proj.active) {
+          wz.proj.x += wz.proj.vx;
+          wz.proj.y += wz.proj.vy;
+          wz.proj.vy += GRAVITY;
+          wz.proj.rot += 0.25;
+          var bdx = wz.proj.x - wz.barrel.x;
+          var bdy = wz.proj.y - (wz.barrel.y - 10);
+          if (bdx * bdx + bdy * bdy <= 24 * 24 || wz.proj.x >= wz.barrel.x - 4) {
+            wz.proj.active = false;
+            wz.barrel.active = false;
+            state.explosion.active = true;
+            state.explosion.x = wz.barrel.x;
+            state.explosion.y = wz.barrel.y - 12;
+            state.explosion.tick = 0;
+            // wf-lib/px/lib/oil_drums.lua BURST.water: deposit directly into fluid grid + 22 splash droplets
+            fluidDeposit(wz.barrel.x, wz.barrel.y - 8, 125 * FG_MAX);
+            wz.settledTicks = 0;
+            spawnWaterSplash(wz.barrel.x, wz.barrel.y - 6, 22, 1.35);
+            wz.stage = 'fill_pit';
+            wz.stageTick = 0;
+          }
+        }
+      } else if (wz.stage === 'fill_pit') {
+        stepThrowRecovery(w, wz);
+        if (wz.throwPhase === 'none' && ((wz.stageTick >= 30 && wz.settledTicks >= 8) || wz.stageTick >= 120)) {
+          wz.stage = 'walk_to_pit';
+          wz.stageTick = 0;
+          w.phase = 'walk';
+          w.walkStartX = w.x;
+          w.walkPhase = 0;
+        }
+      } else if (wz.stage === 'walk_to_pit') {
+        stepWalkCycle(w);
+        w.y = pitFloorY(w.x);
+        if (w.x >= 230) {
+          wz.stage = 'jump_prep';
+          wz.stageTick = 0;
+          w.phase = 'jump_prep';
+          w.prepTick = 0;
+        }
+      } else if (wz.stage === 'jump_prep') {
+        w.prepTick++;
+        if (w.prepTick >= 10) {
+          wz.stage = 'jump_in';
+          wz.stageTick = 0;
+          w.phase = 'jump_air';
+          w.vx = 2.65;
+          w.vy = -4.2;
+          w.lnkTick = -1;
+        }
+      } else if (wz.stage === 'jump_in') {
+        w.x += w.vx;
+        w.y += w.vy;
+        w.vy += GRAVITY;
+        if (w.lnkTick < 0 && w.vy >= -0.8) w.lnkTick = 0;
+        else if (w.lnkTick >= 0 && w.lnkTick < 14) w.lnkTick++;
+        var surfHere = fluidSampleSurfaceY(w.x);
+        if (w.y >= surfHere + 4) {
+          spawnWaterSplash(w.x, surfHere, 14, 1.0);
+          // Airborne jump into deep pit -> instadrown on impact
+          wz.stage = 'drown';
+          wz.stageTick = 0;
+          wz.drownTick = 0;
+          w.phase = 'drown';
+        }
+      } else if (wz.stage === 'drown') {
+        // water_physics.lua step_sink_rec: DRAG = 0.8, SINK_ACC = 0.3, NO floor stop (disappears behind terrain!)
+        wz.drownTick++;
+        w.vx *= 0.8;
+        w.vy = w.vy * 0.8 + 0.3;
+        w.x += w.vx;
+        w.y += w.vy;
+        var sY = fluidSampleSurfaceY(w.x);
+        if (wz.drownTick % 4 === 0 && w.y < pitRockY(w.x) + 18) {
+          spawnWaterBubble(w.x + w.facing * 3, w.y - 12, sY);
+        }
+        if (wz.drownTick >= 68 || w.y > pitRockY(w.x) + 46) {
+          w.visible = false;
+          state.pauseTicks = 20;
+        }
+      }
+    } else if (wz.kind === 'swim_suit') {
+      if (wz.stage === 'intro') {
+        stepWalkCycle(w);
+        w.y = pitFloorY(w.x);
+        if (w.x >= 184) {
+          wz.stage = 'jump_prep';
+          wz.stageTick = 0;
+          w.phase = 'jump_prep';
+          w.prepTick = 0;
+        }
+      } else if (wz.stage === 'jump_prep') {
+        w.prepTick++;
+        if (w.prepTick >= 10) {
+          wz.stage = 'jump_in';
+          wz.stageTick = 0;
+          w.phase = 'jump_air';
+          w.vx = 2.4;
+          w.vy = -3.8;
+          w.lnkTick = -1;
+        }
+      } else if (wz.stage === 'jump_in') {
+        w.x += w.vx;
+        w.y += w.vy;
+        w.vy += GRAVITY;
+        if (w.lnkTick < 0 && w.vy >= -0.8) w.lnkTick = 0;
+        else if (w.lnkTick >= 0 && w.lnkTick < 14) w.lnkTick++;
+        if (w.y >= wz.levelY + 14) {
+          spawnWaterSplash(w.x, wz.levelY, 12, 0.85);
+          wz.stage = 'swim';
+          wz.stageTick = 0;
+          wz.swimMode = 'float';
+          wz.swimPhase = 0;
+          w.phase = 'swim';
+          w.vx = 1.6;
+          w.vy = 0.6;
+        }
+      } else if (wz.stage === 'swim') {
+        if (wz.stageTick < 18) {
+          wz.swimMode = 'float';
+          wz.swimPhase = (wz.swimPhase + 0.0099 * 2.4) % 1;
+          w.vx = w.vx / 1.05;
+          w.vy = (wz.levelY + 24 - w.y) * 0.12;
+        } else {
+          wz.swimMode = 'swim';
+          wz.swimPhase = (wz.swimPhase + 0.032) % 1;
+          w.vx = Math.min(3.2, (w.vx + 0.2) / 1.05);
+          var maxSafeY = pitFloorY(w.x) - 6;
+          var targetSwimY = Math.min(maxSafeY, wz.levelY + 20 + Math.sin(wz.stageTick * 0.14) * 4);
+          w.vy = (targetSwimY - w.y) * 0.14;
+        }
+        w.x += w.vx;
+        w.y += w.vy;
+        if (w.y > pitFloorY(w.x) - 4) w.y = pitFloorY(w.x) - 4;
+        if (wz.stageTick % 5 === 0) {
+          spawnWaterBubble(w.x - 10, w.y - 8, wz.levelY);
+        }
+        if (w.x >= 468) {
+          spawnWaterSplash(w.x, wz.levelY, 10, 0.8);
+          wz.stage = 'jump_out';
+          wz.stageTick = 0;
+          w.phase = 'jump_air';
+          w.vx = 2.6;
+          w.vy = -5.2;
+          w.lnkTick = -1;
+        }
+      } else if (wz.stage === 'jump_out') {
+        w.x += w.vx;
+        w.y += w.vy;
+        w.vy += GRAVITY;
+        if (w.lnkTick < 0 && w.vy >= -0.8) w.lnkTick = 0;
+        else if (w.lnkTick >= 0 && w.lnkTick < 14) w.lnkTick++;
+        if (w.vy > 0 && w.x >= 538 && w.y >= FLOOR_Y) {
+          w.y = FLOOR_Y;
+          w.vx = 0;
+          w.vy = 0;
+          wz.stage = 'walk_out';
+          wz.stageTick = 0;
+          w.phase = 'walk_out';
+          w.walkStartX = w.x;
+          w.walkPhase = 0;
+        }
+      } else if (wz.stage === 'walk_out') {
+        stepWalkCycle(w);
+        var ed = (PLAT_RIGHT - 16) - w.x;
+        if (ed < 42) w.alpha = Math.max(0, ed / 42);
+        if (ed <= 0) {
+          w.visible = false;
+          state.pauseTicks = 20;
+        }
+      }
+    } else {
+      // balloon_enemy: throw Water Balloon -> deposits into fluid grid -> floods pit & drowns enemy behind terrain
+      if (wz.stage === 'intro') {
+        w.phase = 'idle';
+        if (wz.stageTick >= 16) {
+          wz.stage = 'grn_lnk';
+          wz.stageTick = 0;
+          w.phase = 'grn_lnk';
+        }
+      } else if (wz.stage === 'grn_lnk') {
+        if (wz.stageTick >= 20) {
+          wz.stage = 'grn_aim';
+          wz.stageTick = 0;
+          wz.throwAimFrame = 23;
+          w.phase = 'grn_aim';
+        }
+      } else if (wz.stage === 'grn_aim') {
+        w.phase = 'grn_aim';
+        if (wz.stageTick >= 10) {
+          wz.stage = 'throw_balloon';
+          wz.stageTick = 0;
+          wz.throwPhase = 'throw';
+          wz.throwTick = 0;
+          w.phase = 'grn_throw';
+          wz.proj.active = true;
+          wz.proj.kind = 'balloon';
+          wz.proj.x = w.x + 8;
+          wz.proj.y = w.y - 16;
+          wz.proj.vx = 4.25;
+          wz.proj.vy = -4.9;
+          wz.proj.rot = 0;
+        }
+      } else if (wz.stage === 'throw_balloon') {
+        stepThrowRecovery(w, wz);
+        if (wz.proj.active) {
+          wz.proj.x += wz.proj.vx;
+          wz.proj.y += wz.proj.vy;
+          wz.proj.vy += GRAVITY;
+          wz.proj.rot += 0.14;
+          var fY = pitFloorY(wz.proj.x);
+          var vdx = wz.proj.x - v.x;
+          var vdy = wz.proj.y - (v.y - 10);
+          if (wz.proj.y >= fY - 6 || (vdx * vdx + vdy * vdy <= 22 * 22)) {
+            wz.proj.active = false;
+            fluidDeposit(wz.proj.x, wz.proj.y - 8, 130 * FG_MAX);
+            wz.settledTicks = 0;
+            spawnWaterSplash(wz.proj.x, wz.proj.y - 4, 20, 1.35);
+            wz.stage = 'fill_and_drown';
+            wz.stageTick = 0;
+          }
+        }
+      } else if (wz.stage === 'fill_and_drown') {
+        stepThrowRecovery(w, wz);
+        var vSurf = fluidSampleSurfaceY(v.x);
+        if (v.active && v.phase === 'idle' && vSurf <= v.y - 10) {
+          v.phase = 'hold_breath';
+          wz.victimBreath = 300;
+          spawnWaterSplash(v.x, vSurf, 8, 0.75);
+        }
+        if (v.active && v.phase === 'hold_breath') {
+          wz.victimBreath = Math.max(0, wz.victimBreath - 3);
+          if (wz.stageTick % 12 === 0 && vSurf < v.y - 4) {
+            spawnWaterBubble(v.x + v.facing * 3, v.y - 14, vSurf);
+          }
+          if (wz.victimBreath <= 0) {
+            v.phase = 'drown';
+            wz.victimDrownTick = 0;
+            v.vx = 0;
+            v.vy = 0.2;
+          }
+        }
+        if (v.active && v.phase === 'drown') {
+          // Sinks continuously past pit floor and disappears behind terrain
+          wz.victimDrownTick++;
+          v.vx *= 0.8;
+          v.vy = v.vy * 0.8 + 0.3;
+          v.y += v.vy;
+          if (wz.victimDrownTick % 4 === 0 && v.y < pitRockY(v.x) + 18) {
+            spawnWaterBubble(v.x + v.facing * 3, v.y - 12, vSurf);
+          }
+          if (wz.victimDrownTick >= 68 || v.y > pitRockY(v.x) + 46) {
+            v.active = false;
+            state.pauseTicks = 22;
+          }
+        }
+      }
+    }
+  }
+
+  /* ---- Wind Zone Simulation (map_zones.lua: Var 1 Helicopter no wiggle, Var 2 WA Jetpack worm) ---- */
+  function stepWindZoneScenario() {
+    var wnv = WIND_ZONE_VARIATIONS[state.varIndex % WIND_ZONE_VARIATIONS.length];
+    var wnz = state.windZone;
+
+    if (wnv.kind === 'heli') {
+      var h = state.heli;
+      if (!h.active) return;
+      h.frame = (h.frame + 1) % 3;
+      var inZone = (h.x >= wnz.zoneX1 && h.x <= wnz.zoneX2 && h.y >= wnz.zoneY1 && h.y <= wnz.zoneY2);
+      if (inZone) {
+        wnz.inZoneTicks++;
+        var ax = GRAVITY * wnz.push * wnz.dx;
+        var fightThrottle = wnv.facing * 0.25;
+        h.vx += fightThrottle + ax;
+        h.vx = Math.max(0.65, Math.min(1.55, h.vx));
+        h.vy = 0; // steady altitude, no artificial sine wiggle
+        h.angle += (wnv.facing * 20 - h.angle) * 0.14;
+      } else {
+        h.vx += (wnv.baseVx - h.vx) * 0.10;
+        h.vy = 0;
+        h.angle += (wnv.facing * 9 - h.angle) * 0.14;
+      }
+      h.x += h.vx;
+      h.y += h.vy;
+      h.speed = inZone ? 10.5 : Math.abs(h.vx) * 1.6;
+      h.flow += Math.max(2, h.speed);
+      if (h.x >= wnv.exitX) {
+        h.active = false;
+        state.pauseTicks = 20;
+      }
+      return;
+    }
+
+    // Var 2: Physics-accurate WA Jetpack worm flying into the Wind Zone
+    var w = state.worm;
+    var jt = wnz.jet;
+    if (!jt.active) return;
+    jt.tick++;
+
+    if (jt.stage === 'takeoff') {
+      w.phase = 'jetpack';
+      jt.thrustUp = true;
+      jt.thrustHoriz = (jt.tick >= 12);
+      w.vy += GRAVITY - 0.42;
+      if (jt.thrustHoriz) w.vx = Math.min(3.2, (w.vx + 0.22) * 0.98);
+      if (w.vy < -2.6) w.vy = -2.6;
+      w.x += w.vx;
+      w.y += w.vy;
+      if (w.y <= 126) {
+        jt.stage = 'fly';
+        jt.tick = 0;
+      }
+    } else if (jt.stage === 'fly') {
+      var jIn = (w.x >= wnz.zoneX1 && w.x <= wnz.zoneX2 && (w.y - 12) >= wnz.zoneY1 && (w.y - 12) <= wnz.zoneY2);
+      // WA Jetpack hover thrust pulses UP whenever falling below target cruise height
+      jt.thrustUp = (w.vy > -0.35 && w.y > 118) || (w.y > 142);
+      jt.thrustHoriz = true;
+      w.vy += GRAVITY + (jt.thrustUp ? -0.44 : 0);
+      w.vx = (w.vx + 0.225) * 0.96;
+      if (jIn) {
+        // map_zones.lua: ax = g * push * dx
+        w.vx += GRAVITY * wnz.push * wnz.dx;
+        w.vy += GRAVITY * wnz.push * wnz.dy;
+        if (w.vx < 0.45) w.vx = 0.45;
+      }
+      if (w.vx > 3.2) w.vx = 3.2;
+      if (w.vy < -2.8) w.vy = -2.8;
+      if (w.vy > 2.8) w.vy = 2.8;
+      w.x += w.vx;
+      w.y += w.vy;
+      if (w.x >= wnv.exitX - 38) {
+        jt.stage = 'land';
+        jt.tick = 0;
+      }
+    } else if (jt.stage === 'land') {
+      jt.thrustUp = (w.vy > 1.4);
+      jt.thrustHoriz = false;
+      w.vx *= 0.92;
+      w.vy += GRAVITY + (jt.thrustUp ? -0.38 : 0);
+      w.x += w.vx;
+      w.y += w.vy;
+      if (w.y >= FLOOR_Y) {
+        w.y = FLOOR_Y;
+        w.vx = 0;
+        w.vy = 0;
+        w.phase = 'idle';
+        jt.thrustUp = false;
+        jt.thrustHoriz = false;
+        jt.stage = 'done';
+        jt.tick = 0;
+      }
+    } else if (jt.stage === 'done') {
+      if (jt.tick >= 24) {
+        state.pauseTicks = 20;
+      }
+    }
+  }
+
+  /* ---- Low Gravity Zone Simulation (map_zones.lua: effective gravity = g * z.keep) ---- */
+  function stepLowGravityScenario(w) {
+    var lgv = LOW_GRAV_VARIATIONS[state.varIndex % LOW_GRAV_VARIATIONS.length];
+    var lg = state.lowGrav;
+
+    if (w.phase === 'walk') {
+      stepWalkCycle(w);
+      var fadeEdge = lgv.facing > 0 ? (w.x - (PLAT_LEFT + 14)) : ((PLAT_RIGHT - 14) - w.x);
+      w.alpha = Math.min(1, Math.max(0, fadeEdge / 32));
+      var reachJump = lgv.facing > 0 ? (w.x >= lgv.jumpAtX) : (w.x <= lgv.jumpAtX);
+      if (reachJump) {
+        w.alpha = 1;
+        w.phase = 'jump_prep';
+        w.prepTick = 0;
+      }
+    } else if (w.phase === 'jump_prep') {
+      w.prepTick++;
+      if (w.prepTick >= 10) {
+        w.phase = 'jump_air';
+        w.vx = lgv.jumpVx;
+        w.vy = lgv.jumpVy;
+        w.lnkTick = -1;
+      }
+    } else if (w.phase === 'jump_air') {
+      var inZone = (w.x >= lg.zoneX1 && w.x <= lg.zoneX2 && (w.y - 12) >= lg.zoneY1 && (w.y - 12) <= lg.zoneY2);
+      lg.inZone = inZone;
+      if (inZone && !lg.wasInZone) {
+        lg.wasInZone = true;
+        for (var i = 0; i < 8; i++) {
+          spawnSpark(w.x + rand(-6, 6), w.y - 10, rand(-0.8, 0.8), rand(-1.8, -0.4), 156, 196, 255, Math.floor(rand(14, 24)), rand(2.2, 3.6), -0.02);
+        }
+      }
+      var effG = inZone ? (GRAVITY * lg.keep) : GRAVITY;
+      w.x += w.vx;
+      w.y += w.vy;
+      w.vy += effG;
+
+      if (w.lnkTick < 0 && w.vy >= -0.6) w.lnkTick = 0;
+      else if (w.lnkTick >= 0 && w.lnkTick < 14) w.lnkTick++;
+
+      if (w.vy > 0 && w.y >= FLOOR_Y) {
+        w.y = FLOOR_Y;
+        w.vx = 0;
+        w.vy = 0;
+        for (var d = 0; d < 6; d++) {
+          spawnSmokePuff(w.x + rand(-8, 8), FLOOR_Y - 2, rand(-1.2, 1.2), rand(-0.9, -0.2), 225, 16, 4.5, 11, 0.5);
+        }
+        w.phase = 'walk_out';
+        w.walkStartX = w.x;
+        w.walkPhase = 0;
+      }
+    } else if (w.phase === 'walk_out') {
+      stepWalkCycle(w);
+      var ed = lgv.facing > 0 ? ((PLAT_RIGHT - 16) - w.x) : (w.x - (PLAT_LEFT + 16));
+      if (ed < 40) w.alpha = Math.max(0, ed / 40);
+      if (ed <= 0) {
+        w.visible = false;
+        w.phase = 'done';
+        state.pauseTicks = 20;
+      }
+    }
+  }
+
+  /* ---- Kill the King Simulation (wf-lib/px/lib/king.lua: shoot Map Object King -> 3 enemy defenders surrender) ---- */
+  function stepKillTheKingScenario(w) {
+    var kv = KTK_VARIATIONS[state.varIndex % KTK_VARIATIONS.length];
+    var ktk = state.ktk;
+    ktk.stageTick++;
+
+    // Advance defender surrender animations (wsurlnk 10f @ 25fps -> wsurndr 16f @ 25fps loop)
+    for (var i = 0; i < ktk.defenders.length; i++) {
+      var df = ktk.defenders[i];
+      if (df.phase === 'surrender_lnk') {
+        df.tick++;
+        if (df.tick >= 20) {
+          df.phase = 'surrender';
+          df.tick = 0;
+        }
+      } else if (df.phase === 'surrender') {
+        df.tick++;
+      }
+    }
+
+    if (ktk.stage === 'aim_in') {
+      // wbazlnk: 7 frames @ 25 fps = 14 ticks
+      w.phase = 'baz_lnk';
+      if (ktk.stageTick >= 14) {
+        ktk.stage = 'aim_hold';
+        ktk.stageTick = 0;
+        w.phase = 'baz_aim';
+      }
+    } else if (ktk.stage === 'aim_hold') {
+      w.phase = 'baz_aim';
+      // WA wbaz 32-frame sheet: 0 = down, 16 = horizontal, 31 = up. Aim UP to ~22 deg -> frame 20
+      ktk.aimFrame = Math.round(16 + Math.min(1, ktk.stageTick / 14) * 4);
+      if (ktk.stageTick >= 22) {
+        ktk.stage = 'missile_fly';
+        ktk.stageTick = 0;
+        ktk.missile.active = true;
+        ktk.missile.x = w.x + kv.attackerFacing * 14;
+        ktk.missile.y = w.y - 16;
+        ktk.missile.vx = kv.shotVx;
+        ktk.missile.vy = kv.shotVy;
+        spawnSmokePuff(ktk.missile.x, ktk.missile.y, -kv.attackerFacing * 0.8, -0.5, 235, 18, 5, 14, 0.65);
+      }
+    } else if (ktk.stage === 'missile_fly') {
+      if (ktk.stageTick >= 10) w.phase = 'idle';
+      var ms = ktk.missile;
+      if (ms.active) {
+        ms.x += ms.vx;
+        ms.y += ms.vy;
+        ms.vy += GRAVITY;
+        if (state.tick % 2 === 0) {
+          spawnSmokePuff(ms.x, ms.y, rand(-0.3, 0.3), rand(-0.4, 0.1), 232, 16, 4, 11, 0.55);
+        }
+        var dx = ms.x - ktk.king.x;
+        var dy = ms.y - (ktk.king.y - 28);
+        if (Math.abs(dx) <= 24 && Math.abs(dy) <= 30) {
+          ms.active = false;
+          ktk.king.active = false;
+          state.explosion.active = true;
+          state.explosion.x = ktk.king.x;
+          state.explosion.y = ktk.king.y - 26;
+          state.explosion.tick = 0;
+          for (var s = 0; s < 18; s++) {
+            var a = rand(0, Math.PI * 2);
+            var sp = rand(1.6, 5.2);
+            spawnSpark(ktk.king.x, ktk.king.y - 30, Math.cos(a) * sp, Math.sin(a) * sp - 1.5, 255, Math.floor(rand(195, 235)), 50, Math.floor(rand(20, 36)), rand(2.4, 4.4), 0.14);
+          }
+          for (var j = 0; j < ktk.defenders.length; j++) {
+            ktk.defenders[j].phase = 'surrender_lnk';
+            ktk.defenders[j].tick = 0;
+          }
+          ktk.stage = 'surrender';
+          ktk.stageTick = 0;
+        }
+      }
+    } else if (ktk.stage === 'surrender') {
+      w.phase = 'idle';
+      if (ktk.stageTick >= 96) {
+        state.pauseTicks = 22;
+      }
+    }
+  }
+
   /* ---- Rendering ---- */
   function drawSawBehindTerrain() {
     var sheet = imgs.sawsheet;
@@ -2724,9 +4338,10 @@
     ctx.restore();
   }
 
-  function drawPortalQuad(x, y, colour, flash) {
+  function drawPortalQuad(x, y, colour, flash, angle) {
     var img = colour === 1 ? imgs.portal_orange : imgs.portal_blue;
     if (!img) return;
+    var rot = angle || 0;
     var pulse = 1 + Math.sin(state.tick * 0.18 + colour * 2) * 0.04 + (flash > 0 ? (flash / 14) * 0.14 : 0);
     var pw = 34 * pulse;
     var ph = 86 * pulse;
@@ -2734,21 +4349,25 @@
 
     if (glows.length > 0) {
       ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      if (rot) ctx.rotate(rot);
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.55 + (flash > 0 ? (flash / 14) * 0.45 : 0);
       var haloW = 74 * pulse;
       var haloH = 120 * pulse;
-      ctx.drawImage(glows[1], Math.round(x - haloW * 0.5), Math.round(y - haloH * 0.5), haloW, haloH);
+      ctx.drawImage(glows[1], Math.round(-haloW * 0.5), Math.round(-haloH * 0.5), haloW, haloH);
       if (flash > 0) {
         var burstSz = 88 + flash * 3.5;
         ctx.globalAlpha = Math.min(1, flash / 10);
-        ctx.drawImage(glows[0], Math.round(x - burstSz * 0.5), Math.round(y - burstSz * 0.5), burstSz, burstSz);
+        ctx.drawImage(glows[0], Math.round(-burstSz * 0.5), Math.round(-burstSz * 0.5), burstSz, burstSz);
       }
       ctx.restore();
     }
 
     ctx.save();
-    ctx.drawImage(img, Math.round(x - pw * 0.5), Math.round(y - ph * 0.5), pw, ph);
+    ctx.translate(Math.round(x), Math.round(y));
+    if (rot) ctx.rotate(rot);
+    ctx.drawImage(img, Math.round(-pw * 0.5), Math.round(-ph * 0.5), pw, ph);
     ctx.restore();
   }
 
@@ -3010,6 +4629,476 @@
     }
   }
 
+  function zoneHash(n) {
+    var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  /* ---- Respawn Zone (zone_glow.lua + steel girder) ---- */
+  function drawRespawnZoneBehind() {
+    var rz = state.respawn;
+    if (!rz.active) return;
+    var x1 = rz.zoneX1, y1 = rz.zoneY1;
+    var zw = rz.zoneX2 - x1, zh = rz.zoneY2 - y1;
+    var dt = state.tick - rz.flashTick;
+    var flashAdd = (dt >= 0 && dt < 25) ? (0x90 * (1 - dt / 25)) : 0;
+    var baseA = (0x38 + 0x14 * Math.sin(state.tick * 0.05) + flashAdd) / 255;
+    if (baseA > 0.92) baseA = 0.92;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(60, 224, 100, ' + baseA.toFixed(3) + ')';
+    ctx.fillRect(x1, y1, zw, zh);
+    ctx.strokeStyle = 'rgba(92, 245, 132, ' + Math.min(1, baseA + 0.35).toFixed(3) + ')';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x1 + 1, y1 + 1, zw - 2, zh - 2);
+
+    // Rising additive green motes (zone_glow.lua)
+    var mote = tintedMoteGreen || imgs.zone_mote;
+    if (mote) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (var k = 0; k < 9; k++) {
+        var h1 = zoneHash(k * 3 + 1);
+        var h2 = zoneHash(k * 3 + 2);
+        var speed = 0.45 + 0.55 * h2;
+        var travel = (h1 * zh + state.tick * speed) % zh;
+        var my = rz.zoneY2 - travel;
+        var mx = x1 + h2 * zw + 4 * Math.sin(state.tick * 0.02 + k);
+        var fade = Math.min(1, Math.min(travel / 14, (zh - travel) / 16));
+        var sz = 10 + 8 * zoneHash(k * 3 + 3);
+        ctx.globalAlpha = 0.55 * fade;
+        ctx.drawImage(mote, mx - sz * 0.5, my - sz * 0.5, sz, sz);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawRespawnGirder() {
+    var rz = state.respawn;
+    if (!rz.active) return;
+    var x1 = rz.girderX1, x2 = rz.girderX2, y = rz.girderY;
+    var gw = x2 - x1;
+    var gh = 13;
+    ctx.save();
+    // Authentic WA steel girder beam with top/bottom flanges and diagonal cross-bracing
+    ctx.fillStyle = '#3b424d';
+    ctx.fillRect(x1, y, gw, gh);
+    ctx.fillStyle = '#8b96a6';
+    ctx.fillRect(x1, y, gw, 3);
+    ctx.fillStyle = '#c8d2de';
+    ctx.fillRect(x1 + 1, y, gw - 2, 1);
+    ctx.fillStyle = '#606b7a';
+    ctx.fillRect(x1, y + gh - 3, gw, 3);
+    ctx.strokeStyle = '#737f90';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (var bx = x1 + 6; bx < x2 - 6; bx += 14) {
+      ctx.moveTo(bx, y + 3);
+      ctx.lineTo(bx + 10, y + gh - 3);
+      ctx.moveTo(bx + 10, y + 3);
+      ctx.lineTo(bx, y + gh - 3);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#20252c';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x1 + 0.5, y + 0.5, gw - 1, gh - 1);
+    ctx.restore();
+  }
+
+  /* ---- Low Gravity Zone (map_zones.lua: blue #3A7BFF field + rising #9CC4FF additive motes) ---- */
+  function drawLowGravZone() {
+    var lg = state.lowGrav;
+    if (!lg.active) return;
+    var x1 = lg.zoneX1, y1 = lg.zoneY1;
+    var zw = lg.zoneX2 - x1, zh = lg.zoneY2 - y1;
+    var pulseA = (0x38 + 0x0A * Math.sin(state.tick * 0.05)) / 255;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(58, 123, 255, ' + pulseA.toFixed(3) + ')';
+    ctx.fillRect(x1, y1, zw, zh);
+    ctx.strokeStyle = 'rgba(130, 185, 255, 0.52)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(x1 + 0.5, y1 + 0.5, zw - 1, zh - 1);
+    ctx.setLineDash([]);
+
+    var mote = tintedMoteBlue || imgs.zone_mote;
+    if (mote) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (var k = 0; k < 16; k++) {
+        var h1 = zoneHash(k * 5 + 11);
+        var h2 = zoneHash(k * 5 + 12);
+        var speed = 0.55 + 0.75 * h2;
+        var travel = (h1 * zh + state.tick * speed) % zh;
+        var my = lg.zoneY2 - travel;
+        var mx = x1 + h2 * zw + 4 * Math.sin(state.tick * 0.02 + k);
+        var fade = Math.min(1, Math.min(travel / 18, (zh - travel) / 20));
+        var sz = 12 + 10 * zoneHash(k * 5 + 13);
+        ctx.globalAlpha = 0.62 * fade;
+        ctx.drawImage(mote, mx - sz * 0.5, my - sz * 0.5, sz, sz);
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ---- Wind Zone (map_zones.lua: deterministic hashed wavy white streaks) ---- */
+  function drawWindZone() {
+    var wnz = state.windZone;
+    if (!wnz.active) return;
+    var x1 = wnz.zoneX1, y1 = wnz.zoneY1;
+    var zw = wnz.zoneX2 - x1, zh = wnz.zoneY2 - y1;
+    var dx = wnz.dx, dy = wnz.dy;
+    var px = -dy, py = dx;
+    var cx = x1 + zw * 0.5, cy = y1 + zh * 0.5;
+    var span = Math.abs(dx) * zw + Math.abs(dy) * zh;
+    var perpSpan = Math.abs(px) * zw + Math.abs(py) * zh;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(205, 232, 255, 0.14)';
+    ctx.fillRect(x1, y1, zw, zh);
+    ctx.strokeStyle = 'rgba(220, 240, 255, 0.42)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 5]);
+    ctx.strokeRect(x1 + 0.5, y1 + 0.5, zw - 1, zh - 1);
+    ctx.setLineDash([]);
+
+    // Clip wind streaks neatly to the wind zone rectangle
+    ctx.beginPath();
+    ctx.rect(x1, y1, zw, zh);
+    ctx.clip();
+    ctx.lineCap = 'round';
+
+    for (var k = 0; k < 22; k++) {
+      var h1 = zoneHash(k * 7 + 3);
+      var h2 = zoneHash(k * 7 + 4);
+      var h3 = zoneHash(k * 7 + 5);
+      var len = 40 + 40 * h1;
+      var speed = (2 + 4 * h2) * (0.5 + wnz.push);
+      var travel = (h3 * (span + len) + state.tick * speed) % (span + len);
+      var head = -span * 0.5 + travel;
+      var side = (h1 - 0.5) * (perpSpan - 16);
+      var wave = 3.5 + 3.5 * h2;
+      var endFade = Math.min(1, Math.min(travel / 28, (span + len - travel) / 28));
+      var alpha = (200 / 255) * endFade * (0.55 + 0.45 * h3);
+      if (alpha <= 0.03) continue;
+
+      ctx.strokeStyle = 'rgba(242, 250, 255, ' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = 1.4 + h3 * 0.9;
+      ctx.beginPath();
+      for (var s = 0; s <= 6; s++) {
+        var along = head - (s / 6) * len;
+        var off = side + wave * Math.sin(along * 0.04 + k);
+        var sx = cx + dx * along + px * off;
+        var sy = cy + dy * along + py * off;
+        if (s === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRespawnBazooka() {
+    var rz = state.respawn;
+    if (!rz.active || rz.kind !== 'bazooka') return;
+    var att = rz.attacker;
+    if (att.active) {
+      if (att.phase === 'baz_lnk') {
+        var blf = Math.min(6, Math.floor(att.tick / 2));
+        drawWormSprite(imgs.wbazlnk || imgs.wbrth1, blf, att.x, att.y, att.facing, 1);
+      } else if (att.phase === 'baz_aim') {
+        drawWormSprite(imgs.wbaz || imgs.wbrth1, att.aimFrame, att.x, att.y, att.facing, 1);
+      } else {
+        var bf = pingpongFrame(state.tick, 3, 20);
+        drawWormSprite(imgs.wbrth1 || imgs.wwalk, bf, att.x, att.y, att.facing, 1);
+      }
+    }
+    var ms = rz.missile;
+    if (ms.active && imgs.missile) {
+      var mAngle = Math.atan2(ms.vx, -ms.vy);
+      if (mAngle < 0) mAngle += Math.PI * 2;
+      var mf = Math.round((mAngle / (Math.PI * 2)) * 32) % 32;
+      ctx.drawImage(imgs.missile, 0, mf * 60, 60, 60, Math.round(ms.x - 30), Math.round(ms.y - 30), 60, 60);
+    }
+  }
+
+  /* ---- Water Zone (wf-lib/water_zones/lib/water_render.lua + wf-lib/px/lib/oil_drums.lua) ---- */
+  function clipToOpenAirAbovePit() {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, PLAT_Y);
+    ctx.lineTo(PLAT_RIGHT, PLAT_Y);
+    for (var x = PLAT_RIGHT; x >= PLAT_LEFT; x -= 4) {
+      ctx.lineTo(x, pitRockY(x) + 1);
+    }
+    ctx.lineTo(0, PLAT_Y);
+    ctx.closePath();
+    ctx.clip();
+  }
+
+  function drawWaterDrum() {
+    var wz = state.waterZone;
+    if (!wz.active || !wz.barrel.active) return;
+    var bx = wz.barrel.x;
+    var by = wz.barrel.y - 12;
+    var a = state.tick * 0.02;
+    // wf-lib/px/lib/oil_drums.lua: icy1 body sheet (90x90 x 20f) tinted 0x5872FF
+    var drum = tintedWaterDrum || imgs.water_drum;
+    if (drum) {
+      var df = Math.floor((a % 1) * 20) % 20;
+      ctx.drawImage(drum, 0, df * 90, 90, 90, Math.round(bx - 45), Math.round(by - 45), 90, 90);
+    }
+    // 3 untinted water_bubble.png (12x12 x 4f) orbiting inside the drum's glass
+    var bSheet = imgs.water_bubble;
+    if (bSheet) {
+      var specs = [
+        { ox: -4, oy: 4, sc: 0.85, alpha: 225 / 255, p: a * 1.4, rx: 2.0, ry: 5.0 },
+        { ox: 3, oy: -1, sc: 0.70, alpha: 215 / 255, p: a * 1.9 + 0.35, rx: 2.5, ry: 4.5 },
+        { ox: -1, oy: -6, sc: 0.60, alpha: 200 / 255, p: a * 2.3 + 0.70, rx: 1.5, ry: 3.5 }
+      ];
+      ctx.save();
+      for (var i = 0; i < specs.length; i++) {
+        var sp = specs[i];
+        var ex = bx + sp.ox + Math.cos(a * 4) * sp.rx;
+        var ey = by + sp.oy + Math.sin(a * 3) * sp.ry;
+        var fr = Math.floor((((sp.p % 1) + 1) % 1) * 4) % 4;
+        var sz = 12 * sp.sc;
+        ctx.globalAlpha = sp.alpha;
+        ctx.drawImage(bSheet, 0, fr * 12, 12, 12, Math.round(ex - sz * 0.5), Math.round(ey - sz * 0.5), sz, sz);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawBreathBar(wx, wy, breath) {
+    if (breath <= 0 || breath >= 300) return;
+    var bf = Math.max(0, Math.min(1, breath / 300));
+    var cx = Math.round(wx);
+    var cy = Math.round(wy - WORM_FEET_OFFSET - 17);
+    // Exact water_render.lua draw_breath_bars geometry & colors (24x6 border, 22x4 track/fill)
+    ctx.fillStyle = 'rgba(8, 16, 32, 0.847)';
+    ctx.fillRect(cx - 12, cy - 3, 24, 6);
+    ctx.fillStyle = 'rgba(20, 36, 58, 0.847)';
+    ctx.fillRect(cx - 11, cy - 2, 22, 4);
+    var fw = Math.max(1, Math.round(22 * bf));
+    if (bf > 0.5) {
+      ctx.fillStyle = '#40D8FF';
+    } else if (bf > 0.25) {
+      ctx.fillStyle = '#FFC830';
+    } else {
+      ctx.fillStyle = (Math.floor(state.tick * 0.25) % 2 === 0) ? '#FF3838' : '#FF8888';
+    }
+    ctx.fillRect(cx - 11, cy - 2, fw, 4);
+  }
+
+  // Drawn BEHIND terrainPitCanvas so rock & snow/grass rim always sit cleanly in front of water
+  function drawWaterZoneFluid() {
+    var wz = state.waterZone;
+    if (!wz.active) return;
+
+    ctx.save();
+    var waveSheet = tintedWaterWave || imgs.water_wave;
+    var rowPhase = (wz.wavePhase + 0.35) % 1;
+    var waveFrame = Math.floor(rowPhase * 16) % 16;
+    var waveShift = (rowPhase * 48) % 48;
+
+    var colTopY = new Float32Array(FG_COLS);
+    var colDepth = new Float32Array(FG_COLS);
+    var cx, cy, lv, cellBot, topY;
+    for (cx = 0; cx < FG_COLS; cx++) {
+      colTopY[cx] = -1;
+      colDepth[cx] = 0;
+      for (cy = 0; cy < FG_ROWS; cy++) {
+        lv = fgLevel[cy * FG_COLS + cx];
+        if (lv >= FG_MIN_DRAW) {
+          cellBot = (cy + 1) * FG_CELL;
+          topY = cellBot - lv * 0.5;
+          if (colTopY[cx] < 0) colTopY[cx] = topY;
+          colDepth[cx] += lv * 0.5;
+        }
+      }
+    }
+
+    for (cy = 0; cy < FG_ROWS; cy++) {
+      for (cx = 0; cx < FG_COLS; cx++) {
+        lv = fgLevel[cy * FG_COLS + cx];
+        if (lv < FG_MIN_DRAW) continue;
+        var x0 = cx * FG_CELL;
+        var yBot = (cy + 1) * FG_CELL;
+        var yTop = yBot - lv * 0.5;
+        var isWaterfall = (cy + 1 < FG_ROWS) && !fgSolid[(cy + 1) * FG_COLS + cx] && fgLevel[(cy + 1) * FG_COLS + cx] < FG_MAX;
+        if (isWaterfall) {
+          ctx.fillStyle = 'rgba(142, 155, 255, 0.80)'; // theme.waterfall 0xCC8E9BFF
+          ctx.fillRect(x0, yTop, FG_CELL, yBot - yTop);
+        } else {
+          var hasWave = (colDepth[cx] >= 10 && colTopY[cx] >= 0);
+          var bodyStart = hasWave ? Math.max(yTop, colTopY[cx] + 16) : yTop;
+          if (yBot > bodyStart) {
+            ctx.fillStyle = 'rgba(124, 136, 242, 0.83)'; // theme.body 0xD47C88F2
+            ctx.fillRect(x0, bodyStart, FG_CELL, yBot - bodyStart);
+          }
+        }
+      }
+    }
+
+    if (waveSheet) {
+      ctx.globalAlpha = 0xD4 / 255; // theme.wave_front 0xD4838FFF
+      for (cx = 0; cx < FG_COLS; cx++) {
+        if (colTopY[cx] < 0 || colDepth[cx] < 10) continue;
+        var wx0 = cx * FG_CELL;
+        var wy0 = colTopY[cx];
+        var uPx = ((wx0 + waveShift) % 48 + 48) % 48;
+        var srcX = Math.floor((uPx / 48) * 64);
+        var srcW = Math.max(1, Math.min(64 - srcX, Math.ceil((FG_CELL / 48) * 64)));
+        var drawH = Math.min(16, colDepth[cx]);
+        var srcH = Math.max(1, Math.round((drawH / 16) * 24));
+        ctx.drawImage(waveSheet, srcX, waveFrame * 24, srcW, srcH, wx0, Math.round(wy0), FG_CELL, drawH);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Drawn IN FRONT of terrain: bubbles, splash globs, thrown projectile, and breath bars
+  function drawWaterZoneOverlay() {
+    var wz = state.waterZone;
+    if (!wz.active) return;
+
+    var bSheet = tintedWaterBubble || imgs.water_bubble;
+    if (bSheet && wz.bubbles.length > 0) {
+      ctx.save();
+      clipToOpenAirAbovePit();
+      for (var bi = 0; bi < wz.bubbles.length; bi++) {
+        var b = wz.bubbles[bi];
+        var bAlpha = Math.max(0, 1 - b.age / b.life);
+        ctx.globalAlpha = bAlpha * 0.94;
+        ctx.drawImage(bSheet, 0, b.frame * 12, 12, 12, Math.round(b.x - 6), Math.round(b.y - 6), 12, 12);
+      }
+      ctx.restore();
+    }
+
+    var gImg = tintedWaterGlob || imgs.water_glob;
+    if (gImg && wz.globs.length > 0) {
+      for (var gi = 0; gi < wz.globs.length; gi++) {
+        var g = wz.globs[gi];
+        var gAlpha = Math.max(0, 1 - g.age / g.life);
+        ctx.save();
+        ctx.globalAlpha = gAlpha * 0.9;
+        ctx.drawImage(gImg, Math.round(g.x - g.size), Math.round(g.y - g.size), g.size * 2, g.size * 2);
+        ctx.restore();
+      }
+    }
+
+    var pr = wz.proj;
+    if (pr.active) {
+      ctx.save();
+      ctx.translate(Math.round(pr.x), Math.round(pr.y));
+      ctx.rotate(pr.rot);
+      if (pr.kind === 'balloon') {
+        ctx.fillStyle = 'rgba(68, 156, 255, 0.94)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(210, 240, 255, 0.9)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.beginPath();
+        ctx.arc(-2, -2.2, 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#4e6e32';
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#233315';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = '#c8c8c8';
+        ctx.fillRect(-2, -7.5, 4, 3);
+      }
+      ctx.restore();
+    }
+
+    // Breath timer bars (water_render.lua)
+    if (wz.stage === 'hold_breath' && wz.wormBreath > 0 && state.worm.visible) {
+      drawBreathBar(state.worm.x, state.worm.y, wz.wormBreath);
+    }
+    if (state.victim.active && state.victim.phase === 'hold_breath' && wz.victimBreath > 0) {
+      drawBreathBar(state.victim.x, state.victim.y, wz.victimBreath);
+    }
+  }
+
+  function drawSwimSuitRing() {
+    var wz = state.waterZone;
+    var w = state.worm;
+    if (state.mode !== 'water_zone' || !wz.swimSuit || !w.visible || w.alpha <= 0.01) return;
+    if (!imgs.swim_ring) return;
+    ctx.save();
+    ctx.globalAlpha = w.alpha * 0.92;
+    ctx.drawImage(imgs.swim_ring, Math.round(w.x - 25), Math.round(w.y - WORM_FEET_OFFSET - 25), 50, 50);
+    ctx.restore();
+  }
+
+  /* ---- Kill the King (wf-lib/px/lib/king.lua + king_art.lua: Map Object King 52x56 x 38f @ 25fps + gold glow) ---- */
+  function drawKillTheKing() {
+    var ktk = state.ktk;
+    if (!ktk.active) return;
+
+    // 1. Authentic PX Map Object King (king_blue.png 52x56 x 38f @ 25fps, art faces LEFT, feet_y=55, feet_x={left:27,right:23})
+    if (ktk.king.active) {
+      var kf = Math.floor(state.tick / 2) % 38;
+      var f = ktk.king.facing;
+      var feetX = f === 1 ? 23 : 27;
+      var cx = ktk.king.x - feetX + 26;
+      var cy = ktk.king.y - 55 + 28;
+
+      // Gold pulse glow behind King (king.lua: GLOW_RGB = 0xFFC832, period 150 frames)
+      var glow = tintedKingGlow || imgs.king_glow;
+      if (glow) {
+        var gp = (state.tick % 150) / 150;
+        var gAlpha = 0.825 + 0.175 * Math.sin(gp * Math.PI * 2);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = gAlpha * 0.65;
+        ctx.translate(Math.round(cx), Math.round(cy));
+        if (f > 0) ctx.scale(-1, 1);
+        ctx.drawImage(glow, -34, -36, 68, 72);
+        ctx.restore();
+      }
+      if (imgs.king_blue) {
+        ctx.save();
+        ctx.translate(Math.round(cx), Math.round(cy));
+        if (f > 0) ctx.scale(-1, 1);
+        ctx.drawImage(imgs.king_blue, 0, kf * 56, 52, 56, -26, -28, 52, 56);
+        ctx.restore();
+      }
+    }
+
+    // 2. 3 enemy defender worms (idle -> wsurlnk 10f @ 25fps -> wsurndr 16f @ 25fps loop)
+    for (var i = 0; i < ktk.defenders.length; i++) {
+      var df = ktk.defenders[i];
+      if (df.phase === 'idle') {
+        var bf = pingpongFrame(state.tick + i * 7, 3, 20);
+        drawWormSprite(imgs.wbrth1 || imgs.wwalk, bf, df.x, df.y, df.facing, 1);
+      } else if (df.phase === 'surrender_lnk') {
+        var lf = Math.min(9, Math.floor(df.tick / 2));
+        drawWormSprite(imgs.wsurlnk || imgs.wbrth1, lf, df.x, df.y, df.facing, 1);
+      } else {
+        var sf = Math.floor(df.tick / 2) % 16;
+        drawWormSprite(imgs.wsurndr || imgs.wbrth1, sf, df.x, df.y, df.facing, 1);
+      }
+    }
+
+    // 3. WA Bazooka missile (missile.png 60x60 x 32 angles)
+    var ms = ktk.missile;
+    if (ms.active && imgs.missile) {
+      var mAngle = Math.atan2(ms.vx, -ms.vy);
+      if (mAngle < 0) mAngle += Math.PI * 2;
+      var mf = Math.round((mAngle / (Math.PI * 2)) * 32) % 32;
+      ctx.drawImage(imgs.missile, 0, mf * 60, 60, 60, Math.round(ms.x - 30), Math.round(ms.y - 30), 60, 60);
+    }
+  }
+
   function drawWormSprite(sheet, frameIdx, drawX, drawY, facing, alpha) {
     if (!sheet) return;
     var maxFrames = Math.floor(sheet.height / 60);
@@ -3079,15 +5168,57 @@
       if (angleFrame < 0) angleFrame = 0;
       if (angleFrame > 31) angleFrame = 31;
       drawWormSprite(flySheet, angleFrame, w.x, w.y, flyFacing, w.alpha);
+    } else if (w.phase === 'die') {
+      // Authentic WA wdie.spr: 60 frames @ 35 fps
+      var dieFrame = Math.min(59, Math.floor((w.dieTick * 35) / 50));
+      drawWormSprite(imgs.wdie || imgs.wbrth1, dieFrame, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'drown') {
+      // Authentic WA wdrown.spr: 10 frames ping-pong @ 25 fps (period 18)
+      var drFrame = pingpongFrame(state.waterZone.drownTick, 2, 10);
+      drawWormSprite(imgs.wdrown || imgs.wbrth1, drFrame, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'swim') {
+      var swSheet = state.waterZone.swimMode === 'swim' ? (imgs.swim_swim || imgs.swim_float) : (imgs.swim_float || imgs.swim_swim);
+      var swFrame = Math.floor((state.waterZone.swimPhase % 1) * 20) % 20;
+      drawWormSprite(swSheet || imgs.wbrth1, swFrame, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'grn_lnk') {
+      var glf = Math.min(9, Math.floor(state.waterZone.stageTick / 2));
+      drawWormSprite(imgs.wgrnlnk || imgs.wbrth1, glf, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'grn_aim') {
+      drawWormSprite(imgs.wthrgrn || imgs.wbrth1, state.waterZone.throwAimFrame, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'grn_throw') {
+      drawWormSprite(imgs.wthrow || imgs.wthrgrn, state.waterZone.throwAimFrame, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'grn_back') {
+      var gbf = Math.min(9, Math.floor(state.waterZone.throwTick / 2));
+      drawWormSprite(imgs.wthrbak || imgs.wbrth1, gbf, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'baz_lnk') {
+      var blf = Math.min(6, Math.floor(state.ktk.stageTick / 2));
+      drawWormSprite(imgs.wbazlnk || imgs.wbrth1, blf, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'baz_aim') {
+      drawWormSprite(imgs.wbaz || imgs.wbrth1, state.ktk.aimFrame, w.x, w.y, w.facing, w.alpha);
+    } else if (w.phase === 'jetpack') {
+      var jt = state.windZone.jet;
+      var flmF = Math.floor(state.tick / 5) % 6;
+      // WA engine order & pixel offsets (OpenWorms legacy/entities.rs): flames draw BEHIND worm
+      if (jt.thrustUp && imgs.wjetflmd) {
+        drawWormSprite(imgs.wjetflmd, flmF, w.x - w.facing * 7, w.y + 16, -1, w.alpha);
+      }
+      if (jt.thrustHoriz && imgs.wjetflmb) {
+        drawWormSprite(imgs.wjetflmb, flmF, w.x - w.facing * 14, w.y + 3, w.facing, w.alpha);
+      }
+      var jSheet = jt.thrustHoriz ? (imgs.wjetfly2 || imgs.wjetfly1) : imgs.wjetfly1;
+      drawWormSprite(jSheet || imgs.wbrth1, 0, w.x, w.y, w.facing, w.alpha);
     }
   }
 
   function drawVictimWorm() {
     var v = state.victim;
     if (!v.active || v.alpha <= 0.01) return;
-    if (v.phase === 'idle') {
+    if (v.phase === 'idle' || v.phase === 'hold_breath') {
       var bf = pingpongFrame(state.tick, 3, 20);
       drawWormSprite(imgs.wbrth1 || imgs.wwalk, bf, v.x, v.y, v.facing, v.alpha);
+    } else if (v.phase === 'drown') {
+      var vdf = pingpongFrame(state.waterZone.victimDrownTick, 2, 10);
+      drawWormSprite(imgs.wdrown || imgs.wbrth1, vdf, v.x, v.y, v.facing, v.alpha);
     } else if (v.phase === 'pulled' || v.phase === 'held') {
       var hf = Math.floor(state.tick / 3) % 2;
       drawWormSprite(imgs.wflyup, hf, v.x, v.y, v.facing, v.alpha);
@@ -3215,28 +5346,50 @@
     ctx.clearRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = false;
 
-    // 1. Behind-terrain layer (Saw blade + Sentry base tripod tucked behind grass)
+    // 1. Behind-terrain layer (Saw blade, Sentry base tripod, Map Zones behind terrain)
     if (state.mode === 'saw') {
       drawSawBehindTerrain();
     } else if (state.mode === 'sentry' || state.mode === 'emp') {
       drawSentryBase();
+    } else if (state.mode === 'respawn_zone') {
+      drawRespawnZoneBehind();
+    } else if (state.mode === 'wind_zone') {
+      drawWindZone();
+    } else if (state.mode === 'low_gravity_zone') {
+      drawLowGravZone();
     }
 
-    // 2. Terrain platform (flat, center-walled Portal, or rolling Hill for Bowling Ball)
+    // 1b. Water Zone submerged/pit worms & fluid grid draw BEHIND terrainPitCanvas
+    var wzWormBehind = (state.mode === 'water_zone' && (state.worm.phase === 'drown' || state.worm.phase === 'swim' || state.waterZone.stage === 'hold_breath'));
+    if (state.mode === 'water_zone') {
+      if (state.victim.active) drawVictimWorm();
+      if (wzWormBehind) drawWorm();
+      drawWaterZoneFluid();
+    }
+
+    // 2. Terrain platform (flat, center-walled Portal, rolling Hill, or concave Pit)
     var terrain = state.mode === 'portal'
       ? terrainPortalCanvas
-      : (state.mode === 'bowling_ball' ? terrainHillCanvas : terrainBaseCanvas);
+      : (state.mode === 'bowling_ball'
+        ? terrainHillCanvas
+        : (state.mode === 'water_zone'
+          ? (state.waterZone.kind === 'swim_suit' ? terrainPitWideCanvas : terrainPitCanvas)
+          : terrainBaseCanvas));
     if (terrain) {
       ctx.drawImage(terrain, 0, 0);
     }
 
-    // 3. Portals on center wall faces
+    // 3. Portals, Respawn Girder, & Water Drum
     if (state.mode === 'portal') {
-      drawPortalQuad(state.portal.leftX, state.portal.leftY, state.portal.leftColor, state.portal.entryFlash);
-      drawPortalQuad(state.portal.rightX, state.portal.rightY, state.portal.rightColor, state.portal.exitFlash);
+      drawPortalQuad(state.portal.leftX, state.portal.leftY, state.portal.leftColor, state.portal.entryFlash, state.portal.leftAngle);
+      drawPortalQuad(state.portal.rightX, state.portal.rightY, state.portal.rightColor, state.portal.exitFlash, state.portal.rightAngle);
+    } else if (state.mode === 'respawn_zone') {
+      drawRespawnGirder();
+    } else if (state.mode === 'water_zone') {
+      drawWaterDrum();
     }
 
-    // 4. Ground objects & actors (Mines, Trampolines, Victim, Worm, Bowling Ball, Gravity Gun, Sentry, Heli, Bee)
+    // 4. Ground objects & actors
     if (state.mode === 'emp' || state.mode === 'gravity_gun' || state.mode === 'bowling_ball') {
       drawMines();
     } else if (state.mode === 'trampoline') {
@@ -3245,14 +5398,23 @@
     if (state.mode === 'gravity_gun' || state.mode === 'bowling_ball') {
       drawVictimWorm();
     }
-    drawWorm();
-    if (state.mode === 'bowling_ball') {
+    if (!wzWormBehind) {
+      drawWorm();
+    }
+    if (state.mode === 'respawn_zone') {
+      drawRespawnBazooka();
+    } else if (state.mode === 'water_zone') {
+      drawSwimSuitRing();
+      drawWaterZoneOverlay();
+    } else if (state.mode === 'kill_the_king') {
+      drawKillTheKing();
+    } else if (state.mode === 'bowling_ball') {
       drawBowlingBall();
     } else if (state.mode === 'gravity_gun') {
       drawGravityGun();
     } else if (state.mode === 'sentry' || state.mode === 'emp') {
       drawSentryHeadAndFX();
-    } else if (state.mode === 'heli') {
+    } else if (state.mode === 'heli' || (state.mode === 'wind_zone' && state.windZone.kind === 'heli')) {
       drawHeli();
     } else if (state.mode === 'bee') {
       drawBee();
@@ -3313,6 +5475,12 @@
           }
           state.autoCycle = false;
           resetScenario();
+          if (canvas && canvas.getBoundingClientRect) {
+            var rect = canvas.getBoundingClientRect();
+            if (rect.top < 0 || rect.bottom > (window.innerHeight || 800)) {
+              canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
         });
       })(btns[i]);
     }
@@ -3363,6 +5531,11 @@
     terrainBaseCanvas = bakeTerrain('flat');
     terrainPortalCanvas = bakeTerrain('portal');
     terrainHillCanvas = bakeTerrain('hill');
+    setActivePit(false);
+    terrainPitCanvas = bakeTerrain('pit');
+    setActivePit(true);
+    terrainPitWideCanvas = bakeTerrain('pit');
+    setActivePit(false);
     ready = true;
     resetScenario();
     wireControls();

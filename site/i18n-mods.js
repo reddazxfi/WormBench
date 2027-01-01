@@ -48,6 +48,30 @@
       'mods.bowling_ball.author': '_Kilburn',
       'mods.bowling_ball.short': 'Heavy iron bowling ball that rolls down slopes with real inertia, crushing and knocking worms, mines, and crates right off the terrain.',
 
+      'mods.sec.weapons': 'Weapons & Gadgets',
+      'mods.sec.zones': 'Map Objects & Zones',
+      'mods.badge.soon': 'Coming Soon™',
+
+      'mods.respawn_zone.name': 'Respawn Zone',
+      'mods.respawn_zone.author': 'WormBench',
+      'mods.respawn_zone.short': 'Designates a glowing spawn platform on the map. Instead of being eliminated, dying worms explode and respawn right back at their checkpoint.',
+
+      'mods.water_zone.name': 'Water Zone',
+      'mods.water_zone.author': 'WormBench',
+      'mods.water_zone.short': 'Real simulated water anywhere on land. Break a water barrel or toss a Water Balloon to flood pits and drown enemies, or dive straight in with the Swim Suit.',
+
+      'mods.wind_zone.name': 'Wind Zone',
+      'mods.wind_zone.author': 'PX / WormBench',
+      'mods.wind_zone.short': 'Localized directional wind currents painted onto the map. Flying helicopters, worms, and projectiles fight against powerful gusts inside the zone.',
+
+      'mods.low_gravity_zone.name': 'Low Gravity Zone',
+      'mods.low_gravity_zone.author': 'PX / WormBench',
+      'mods.low_gravity_zone.short': 'Translucent blue low-gravity field with rising motes. Jump in to soar high across the map, then drop rapidly the moment you exit back into full WA gravity.',
+
+      'mods.kill_the_king.name': 'Kill the King',
+      'mods.kill_the_king.author': 'PX Auto-KtK',
+      'mods.kill_the_king.short': 'Classic objective map object. Protect your giant King at all costs — the moment the enemy destroys him, every surviving defender surrenders.',
+
       'mods.install.title': 'How to Try These Mods Right Now',
       'mods.install.copy': 'Open the <strong>WormBench Modloader</strong>, click <strong>Check online</strong> on the Profiles tab, and hit <strong>Install all</strong> to download the entire community catalogue in seconds. Want to build your own mod? Check out the <a class="guide-inline-link" href="weapon-editor.html">Weapon Editor Guide</a>!'
     },
@@ -96,6 +120,30 @@
       'mods.bowling_ball.name': 'Bola de Bolos',
       'mods.bowling_ball.author': '_Kilburn',
       'mods.bowling_ball.short': 'Pesada bola de bolos que rueda cuesta abajo con inercia real, aplastando y empujando gusanos, minas y cajas fuera del terreno.',
+
+      'mods.sec.weapons': 'Armas y Utilidades',
+      'mods.sec.zones': 'Objetos de Mapa y Zonas',
+      'mods.badge.soon': 'Proximamente™',
+
+      'mods.respawn_zone.name': 'Zona de Respawn',
+      'mods.respawn_zone.author': 'WormBench',
+      'mods.respawn_zone.short': 'Designa una plataforma de reaparicion brillante en el mapa. En lugar de morir, el gusano explota y reaparece justo en su punto designado.',
+
+      'mods.water_zone.name': 'Zona de Agua',
+      'mods.water_zone.author': 'WormBench',
+      'mods.water_zone.short': 'Agua simulada real en cualquier parte de la tierra. Rompe un barril o lanza un Globo de Agua para inundar pozos y ahogar enemigos, o nada con el Traje de Bano.',
+
+      'mods.wind_zone.name': 'Zona de Viento',
+      'mods.wind_zone.author': 'PX / WormBench',
+      'mods.wind_zone.short': 'Corrientes de viento direccionales pintadas en el mapa. Helicopteros, gusanos y proyectiles luchan contra fuertes rafagas dentro de la zona.',
+
+      'mods.low_gravity_zone.name': 'Zona de Baja Gravedad',
+      'mods.low_gravity_zone.author': 'PX / WormBench',
+      'mods.low_gravity_zone.short': 'Campo azul translucido con particulas ascendentes. Salta para elevarte muy alto y cae rapido en cuanto sales de nuevo a la gravedad normal de WA.',
+
+      'mods.kill_the_king.name': 'Kill the King',
+      'mods.kill_the_king.author': 'PX Auto-KtK',
+      'mods.kill_the_king.short': 'Objeto clasico de mapa. Protege a tu Rey gigante a toda costa: en cuanto el enemigo lo destruye, todos los defensores sobrevivientes se rinden.',
 
       'mods.install.title': 'Como Probar Estos Mods Ahora Mismo',
       'mods.install.copy': 'Abre el <strong>WormBench Modloader</strong>, haz clic en <strong>Check online</strong> en la pestana Perfiles y pulsa <strong>Install all</strong> para descargar todo el catalogo en segundos. Quieres crear tu propio mod? Mira la <a class="guide-inline-link" href="weapon-editor.html">Guia del Editor de Armas</a>!'
@@ -146,6 +194,30 @@
       'mods.bowling_ball.author': '_Kilburn',
       'mods.bowling_ball.short': 'Pesada bola de boliche que rola ladeira abaixo com inercia real, esmagando e jogando minhocas, minas e caixas para fora do terreno.',
 
+      'mods.sec.weapons': 'Armas e Utilitarios',
+      'mods.sec.zones': 'Objetos de Mapa e Zonas',
+      'mods.badge.soon': 'Em Breve™',
+
+      'mods.respawn_zone.name': 'Zona de Respawn',
+      'mods.respawn_zone.author': 'WormBench',
+      'mods.respawn_zone.short': 'Define uma plataforma de reaparicao brilhante no mapa. Em vez de morrer de vez, a minhoca explode e reaparece direto no ponto marcado.',
+
+      'mods.water_zone.name': 'Zona de Agua',
+      'mods.water_zone.author': 'WormBench',
+      'mods.water_zone.short': 'Agua simulada real em qualquer lugar da terra. Quebre um barril ou jogue um Balao de Agua para inundar buracos e afogar inimigos, ou nade usando o Traje de Mergulho.',
+
+      'mods.wind_zone.name': 'Zona de Vento',
+      'mods.wind_zone.author': 'PX / WormBench',
+      'mods.wind_zone.short': 'Correntes de vento direcionais pintadas no mapa. Helicopteros, minhocas e projeteis lutam contra rajadas fortes dentro da zona.',
+
+      'mods.low_gravity_zone.name': 'Zona de Baixa Gravidade',
+      'mods.low_gravity_zone.author': 'PX / WormBench',
+      'mods.low_gravity_zone.short': 'Campo azul translucido com particulas subindo. Pule para flutuar alto pelo mapa e caia rapido assim que sair de volta para a gravidade normal do WA.',
+
+      'mods.kill_the_king.name': 'Kill the King',
+      'mods.kill_the_king.author': 'PX Auto-KtK',
+      'mods.kill_the_king.short': 'Objeto classico de mapa. Proteja seu Rei gigante a todo custo: no instante em que o inimigo o destroi, todos os defensores se rendem.',
+
       'mods.install.title': 'Como Testar Esses Mods Agora Mesmo',
       'mods.install.copy': 'Abra o <strong>WormBench Modloader</strong>, clique em <strong>Check online</strong> na aba Perfis e aperte <strong>Install all</strong> para baixar todo o catalogo em segundos. Quer criar seu proprio mod? Veja o <a class="guide-inline-link" href="weapon-editor.html">Guia do Editor de Armas</a>!'
     },
@@ -194,6 +266,30 @@
       'mods.bowling_ball.name': 'Шар для боулинга',
       'mods.bowling_ball.author': '_Kilburn',
       'mods.bowling_ball.short': 'Тяжёлый шар для боулинга катится вниз по склону с реальной инерцией, сбивая и сталкивая червей, мины и ящики с острова.',
+
+      'mods.sec.weapons': 'Оружие и гаджеты',
+      'mods.sec.zones': 'Объекты карты и зоны',
+      'mods.badge.soon': 'Скоро™',
+
+      'mods.respawn_zone.name': 'Зона возрождения',
+      'mods.respawn_zone.author': 'WormBench',
+      'mods.respawn_zone.short': 'Задаёт светящуюся точку появления на карте. Вместо гибели червь взрывается и мгновенно возрождается обратно на платформе.',
+
+      'mods.water_zone.name': 'Водная зона',
+      'mods.water_zone.author': 'WormBench',
+      'mods.water_zone.short': 'Настоящая симулируемая вода в любом месте на суше. Разбейте бочку или бросьте Водяной шар, чтобы затопить яму и утопить врагов, либо плывите в Гидрокостюме.',
+
+      'mods.wind_zone.name': 'Зона ветра',
+      'mods.wind_zone.author': 'PX / WormBench',
+      'mods.wind_zone.short': 'Направленные потоки ветра прямо на карте. Вертолёты, черви и снаряды с трудом пробиваются сквозь сильные порывы внутри зоны.',
+
+      'mods.low_gravity_zone.name': 'Зона низкой гравитации',
+      'mods.low_gravity_zone.author': 'PX / WormBench',
+      'mods.low_gravity_zone.short': 'Полупрозрачное синее поле с поднимающимися частицами. Прыгайте внутрь, чтобы взлететь высоко, а на выходе резко падайте при полной гравитации WA.',
+
+      'mods.kill_the_king.name': 'Kill the King',
+      'mods.kill_the_king.author': 'PX Auto-KtK',
+      'mods.kill_the_king.short': 'Классический объект карты. Защищайте своего огромного Короля любой ценой — как только враг уничтожит его, все оставшиеся защитники сдаются.',
 
       'mods.install.title': 'Как попробовать эти моды прямо сейчас',
       'mods.install.copy': 'Откройте <strong>WormBench Modloader</strong>, нажмите <strong>Check online</strong> на вкладке Профили и кликните <strong>Install all</strong>, чтобы скачать весь каталог за секунды. Хотите сделать свой мод? Откройте <a class="guide-inline-link" href="weapon-editor.html">Руководство по редактору оружия</a>!'
